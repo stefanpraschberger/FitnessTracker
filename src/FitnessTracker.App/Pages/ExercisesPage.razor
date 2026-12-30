@@ -1,0 +1,60 @@
+@page "/uebungen"
+@using FitnessTracker.Domain
+@using FitnessTracker.Domain.Exercises
+@using FitnessTracker.Storage
+@inject IAppDataStore Store
+
+<PageTitle>Übungen</PageTitle>
+
+<h1>Übungen</h1>
+
+<form class="mb-4" @onsubmit="AddAsync">
+    <label class="form-label" for="exercise-name">Name der Übung</label>
+    <div class="input-group">
+        <input id="exercise-name" class="form-control" autocomplete="off" @bind="_name" @bind:event="oninput" />
+        <button type="submit" class="btn btn-primary">Übung anlegen</button>
+    </div>
+    @if (_reason is not null)
+    {
+        <div class="text-danger mt-2" role="alert">@_reason</div>
+    }
+</form>
+
+<label class="form-label" for="exercise-search">Suchen</label>
+<input id="exercise-search" type="search" class="form-control mb-3" @bind="_searchText" @bind:event="oninput" />
+
+<ul class="list-group">
+    @foreach (var exercise in _data.OwnExercises.Search(_searchText))
+    {
+        <li class="list-group-item" data-testid="exercise" @key="exercise.Id">@exercise.Name</li>
+    }
+</ul>
+
+@code {
+    private AppData _data = AppData.Empty;
+    private string _name = "";
+    private string _searchText = "";
+    private string? _reason;
+
+    protected override async Task OnInitializedAsync() => _data = await Store.LoadAsync();
+
+    private async Task AddAsync()
+    {
+        _reason = _data.OwnExercises.CheckName(_name) switch
+        {
+            NameProblem.Empty => "Bitte gib einen Namen ein.",
+            NameProblem.Duplicate => "Es gibt schon eine Übung mit diesem Namen.",
+            _ => null,
+        };
+        if (_reason is not null)
+        {
+            return;
+        }
+
+        var updated = _data with { OwnExercises = _data.OwnExercises.Add(Guid.NewGuid(), _name) };
+        await Store.SaveAsync(updated);
+        _data = updated;
+        _name = "";
+        _searchText = "";
+    }
+}

@@ -120,8 +120,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
   Anlegen und Namensprüfung (R12, R13).
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC009|FullyQualifiedName~AC038"`, darunter ein
   Browsertest, der nach Neuladen die gespeicherte Übung findet
-- [ ] **Verified (T-004):** —
-- **Notes:** —
+- [x] **Verified (T-004):** 2026-12-30 · rot: 15 Regel- und Seitentests (`Not implemented`, Eingabefeld fehlt) und der Browsertest (Link „Übungen“ fehlt) · grün: `dotnet test` 22 von 22 (17 Regeln und Oberfläche, 5 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Begonnen, während T-003 auf GitHub wartet (Störung bei Actions). Umbenennen gibt es bisher nur als Regel in `ExerciseLibrary.Rename`, die Bedienung folgt in T-005. Die Suche umfasst nur eigene Übungen. Leere Namen (AC-039) sind hier schon geprüft.
 
 ### T-005 — Übungskatalog durchsuchen und überschreiben
 
