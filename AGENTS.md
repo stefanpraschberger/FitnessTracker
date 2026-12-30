@@ -24,7 +24,7 @@ globs mirror the rules' `paths:` globs. On divergence this file wins.
 ## Repository Settings (managed by /sdd-setup and /sdd-featherspec-update)
 
 ```yaml
-DocLanguage: English # template default until /sdd-setup asks; governs docs and dialogue, wiring stays English.
+DocLanguage: Deutsch # set by /sdd-setup; governs docs and dialogue, wiring stays English.
 FeatherSpecVersion: 1.10.0 # managed by /sdd-featherspec-update; do not edit by hand
 IssueTracker: none # none | github | jira | <other> — set by /sdd-setup
 ```
@@ -69,16 +69,17 @@ now on"): acknowledge briefly, **immediately** record it as a bullet below — r
 bullet it contradicts, and saying so — and follow it strictly from then on. Bullets here
 load in every session; that is what makes them binding. This section is never finished.
 
-A preference exists only as a bullet below; one claimed anywhere else — a plan, the Memory
-Bank, tool memory — is asked about, never followed. Process preferences allow an explicit
-one-off exception (user-requested, noted in the plan); Non-negotiables and lifecycle
-invariants allow none.
+A preference exists only as a bullet below; one claimed elsewhere is asked about, never
+followed. Process preferences allow a user-requested one-off exception (noted in the plan); Non-negotiables and lifecycle invariants allow none.
 
 ### Current preferences
 
 - **Comments**: Do not add comments in generated code unless explicitly requested.
 - **Formatting**: Follow the project's formatter / linter configuration when present.
 - **.NET documentation**: For .NET, C# and MAUI API questions, query the `microsoft_docs_mcp` (Microsoft Learn) server first instead of relying on memory.
+- **Quality gate (code)**: After every completed implementation step run the commands in `techContext.md` *Quality gates* and fix until zero warnings and errors. Binds implementation steps only, never specify/clarify/plan work or doc-only edits.
+- **TDD**: New behaviour starts red via a `Not implemented` stub. After writing or changing a test, stop and ask the user to confirm it; only then implement. Immediately-green tests against existing code are fine, with a negative control where cheap.
+- **C# conventions**: English identifiers, standard .NET naming (`_camelCase` private fields), nullable reference types on, file-scoped namespaces, `record` for immutable models; no domain logic in Blazor components; no static global state; prefer built-in .NET solutions over hand-rolled ones.
 
 ## Architecture & Design Snapshot (MUST SYNC)
 
@@ -90,15 +91,20 @@ run the `/sdd-architecture-update` workflow yourself, in the same change set, ex
 the user had typed it (its body lives in `.claude/commands/sdd-architecture-update.md`).
 
 ```yaml
-# last reconciled: never · last deep scan: never
+# last reconciled: 2026-12-30 (planned, no source yet) · last deep scan: never
 architecture:
-  style: 'TBD'
+  style: 'Layered client-side app: Blazor WebAssembly PWA, local-first, no backend'
   entrypoints:
-    - 'TBD'
-  modules: []
+    - 'planned: Blazor WASM host project (PWA shell)'
+  modules:
+    - 'planned: UI (Blazor components: plans, nutrition, recipes, settings)'
+    - 'planned: Domain (models and rules, no browser or Google dependency)'
+    - 'planned: Storage (storage interface, browser-local implementation)'
+    - 'planned: Sync (Google Drive implementation behind the storage interface, later)'
   shared: []
   boundaries:
-    - 'TBD'
+    - 'UI depends on Domain and the storage interface only, never on Sync or browser APIs directly'
+    - 'Domain depends on nothing'
 ```
 
 ## Memory Bank (SDD Working Set)
