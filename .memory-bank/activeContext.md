@@ -5,7 +5,7 @@ Current branch: main
 Current phase: specify
 
 ## Now
-Die erste Spec (Trainingsplan und Gym-Protokoll) ist als Entwurf geschrieben und wartet auf die Prüfung.
+Spec 0001 ist geprüft und mit den Entscheidungen des Projekteigners überarbeitet; sie ist bereit für den Plan.
 
 ## Active Spec
 - Spec: [0001 Trainingsplan und Gym-Protokoll](../.specs/backlog/0001-trainingsplan-und-gym-protokoll.md) (Draft, Backlog)
@@ -14,6 +14,7 @@ Die erste Spec (Trainingsplan und Gym-Protokoll) ist als Entwurf geschrieben und
 - Acceptance criteria in focus: –
 
 ## Changed Recently
+- `/sdd-clarify` für Spec 0001: 40 Befunde, 29 entschieden und eingearbeitet, 11 als offene Punkte in der Spec.
 - Spec 0001 geschrieben; übrige Ideen in [Ausbaustufen](../.specs/backlog/ideen-ausbaustufen.md) gesammelt.
 - `/sdd-setup`: Memory Bank, Architektur-Snapshot (geplant), Stil-Vorgaben und Quality Gate angelegt.
 - Microsoft-Learn-MCP-Server in `.mcp.json` eingerichtet.
@@ -23,12 +24,10 @@ Die erste Spec (Trainingsplan und Gym-Protokoll) ist als Entwurf geschrieben und
 - Datenformat und Speichertechnik im Browser (IndexedDB oder SQLite im Browser) noch offen.
 
 ## Blockers / Questions
-- Offene Punkte in Spec 0001: Übungen nach Zeit, ungeplante Übungen im Training, Katalogbilder offline.
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. `/sdd-clarify` für Spec 0001, am besten in einer neuen Sitzung.
-2. `/sdd-plan`; im ersten Plan Solution, Testprojekt und PWA-Gerüst anlegen.
+1. `/sdd-plan` für Spec 0001, in Etappen geteilt, am besten in einer neuen Sitzung; darin Solution, Testprojekt und PWA-Gerüst anlegen.
 
 ## Validation
 - Done: –
