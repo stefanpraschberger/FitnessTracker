@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FitnessTracker.App/FitnessTracker.App.csproj" />
+    <Project Path="src/FitnessTracker.Domain/FitnessTracker.Domain.csproj" />
+    <Project Path="src/FitnessTracker.Storage/FitnessTracker.Storage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FitnessTracker.BrowserTests/FitnessTracker.BrowserTests.csproj" />
+    <Project Path="tests/FitnessTracker.Tests/FitnessTracker.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -8,10 +8,13 @@
 - Nicht nötig: MAUI-Workload, Android-SDK, Synology (DS218j unterstützt kein Docker).
 
 ## Build / Run
-Noch keine Solution vorhanden. Wird im ersten Plan angelegt (`dotnet new`).
+- Solution: `FitnessTracker.slnx`; gemeinsame Einstellungen in `Directory.Build.props` (Warnungen sind Fehler).
+- Bauen: `dotnet build`; lokal starten: `dotnet run --project src/FitnessTracker.App`.
 
 ## Test
-xUnit-Testprojekt, wird im ersten Plan angelegt. Tests laufen mit `dotnet test`.
+- `tests/FitnessTracker.Tests`: xUnit und bUnit für Regeln und Oberfläche.
+- `tests/FitnessTracker.BrowserTests`: Playwright mit installiertem Chrome gegen die veröffentlichte App.
+- Alle Tests laufen mit `dotnet test`.
 
 ## Quality gates
 Nach jedem abgeschlossenen Umsetzungsschritt, in dieser Reihenfolge, bis zu null Warnungen und Fehlern:

@@ -10,7 +10,7 @@ Umsetzung von Spec 0001, Etappe 1: Gerüst, das offline im echten Browser starte
 ## Active Spec
 - Spec: [0001 Trainingsplan und Gym-Protokoll](../.specs/active/0001-trainingsplan-und-gym-protokoll.md) (In Progress)
 - Plan: [0001 Plan](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md) (In Progress, 23 Schritte in 10 Etappen)
-- Current task: T-001
+- Current task: T-002
 - Acceptance criteria in focus: AC-020
 
 ## Changed Recently
@@ -27,8 +27,7 @@ Umsetzung von Spec 0001, Etappe 1: Gerüst, das offline im echten Browser starte
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. T-001: Solution mit Projekten und Quality Gates anlegen.
-2. T-002: App startet offline im echten Browser.
+1. T-002: App startet offline im echten Browser.
 
 ## Validation
 - Done: –

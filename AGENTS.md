@@ -91,15 +91,15 @@ run the `/sdd-architecture-update` workflow yourself, in the same change set, ex
 the user had typed it (its body lives in `.claude/commands/sdd-architecture-update.md`).
 
 ```yaml
-# last reconciled: 2026-12-30 (planned, no source yet) · last deep scan: never
+# last reconciled: 2026-12-30 · last deep scan: never
 architecture:
   style: 'Layered client-side app: Blazor WebAssembly PWA, local-first, no backend'
   entrypoints:
-    - 'planned: Blazor WASM host project (PWA shell)'
+    - 'src/FitnessTracker.App/Program.cs (Blazor WebAssembly PWA)'
   modules:
-    - 'planned: UI (Blazor components: plans, nutrition, recipes, settings)'
-    - 'planned: Domain (models and rules, no browser or Google dependency)'
-    - 'planned: Storage (storage interface, browser-local implementation)'
+    - 'src/FitnessTracker.App: UI (Blazor components)'
+    - 'src/FitnessTracker.Domain: models and rules, no browser or Google dependency'
+    - 'src/FitnessTracker.Storage: storage interface, IndexedDB implementation'
     - 'planned: Sync (Google Drive implementation behind the storage interface, later)'
   shared: []
   boundaries:

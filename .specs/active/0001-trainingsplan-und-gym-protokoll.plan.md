@@ -89,8 +89,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
   - boundaries: unverändert
 - **Verify:** `dotnet format --verify-no-changes; dotnet build -warnaserror; dotnet test` mit je einem
   Starttest für Domain und App
-- [ ] **Verified (T-001):** —
-- **Notes:** —
+- [x] **Verified (T-001):** 2026-12-30 · rot: `Home_shows_the_app_name` (kein `h1` gefunden) · grün: `dotnet build -warnaserror` 0 Warnungen, 0 Fehler; `dotnet format --verify-no-changes` ohne Befund; `dotnet test` 2 von 2 bestanden · Gegenprobe: `Domain_references_only_the_base_class_library` wird bei einer ASP.NET-Abhängigkeit in Domain rot
+- **Notes:** `coverlet.collector` aus der xUnit-Vorlage entfernt. `FitnessTracker.BrowserTests` enthält noch keinen Test, der erste kommt mit T-002. `manifest.webmanifest` trägt noch den Vorlagennamen `FitnessTracker.App`, T-002 ersetzt ihn.
 
 ### T-002 — App startet offline im echten Browser
 
