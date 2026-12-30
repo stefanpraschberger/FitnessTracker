@@ -111,7 +111,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
   installiert die App am Handy und startet sie im Flugmodus, weil das Zielgerät nicht automatisiert
   erreichbar ist
 - [ ] **Verified (T-003):** —
-- **Notes:** —
+- **Notes:** Der Basispfad `/FitnessTracker/` steht mit Zustimmung des Projekteigners fest in `index.html`, `service-worker.published.js` und `launchSettings.json`, statt beim Veröffentlichen ersetzt zu werden; so prüfen die Browsertests die ausgelieferte Fassung. `404.html` entsteht im Workflow als Kopie von `index.html`. `.nojekyll` entfällt voraussichtlich, weil das Pages-Artefakt nicht durch Jekyll läuft; nach dem ersten Lauf am Abruf von `_framework` prüfen.
 
 ### T-004 — Eigene Übungen dauerhaft speichern
 

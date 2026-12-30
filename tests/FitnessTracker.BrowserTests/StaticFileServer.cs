@@ -7,11 +7,13 @@ namespace FitnessTracker.BrowserTests;
 
 public sealed class StaticFileServer : IAsyncDisposable
 {
+    private const string GitHubPagesPath = "/FitnessTracker";
+
     private readonly WebApplication _app;
 
     private StaticFileServer(WebApplication app) => _app = app;
 
-    public string Url => _app.Urls.First().Replace("127.0.0.1", "localhost");
+    public string Url => $"{_app.Urls.First().Replace("127.0.0.1", "localhost")}{GitHubPagesPath}/";
 
     public static async Task<StaticFileServer> StartAsync(string webRootPath)
     {
@@ -21,8 +23,11 @@ public sealed class StaticFileServer : IAsyncDisposable
 
         var app = builder.Build();
         var files = new PhysicalFileProvider(webRootPath);
-        app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
-        app.UseStaticFiles(new StaticFileOptions { FileProvider = files, ServeUnknownFileTypes = true });
+        app.Map(GitHubPagesPath, site =>
+        {
+            site.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+            site.UseStaticFiles(new StaticFileOptions { FileProvider = files, ServeUnknownFileTypes = true });
+        });
         await app.StartAsync();
 
         return new StaticFileServer(app);

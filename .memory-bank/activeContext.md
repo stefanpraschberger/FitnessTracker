@@ -10,7 +10,7 @@ Etappe 1 von Spec 0001 ist fertig: Die App startet im echten Browser ohne Netz. 
 ## Active Spec
 - Spec: [0001 Trainingsplan und Gym-Protokoll](../.specs/active/0001-trainingsplan-und-gym-protokoll.md) (In Progress)
 - Plan: [0001 Plan](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md) (In Progress, 23 Schritte in 10 Etappen)
-- Current task: T-003 (noch nicht begonnen)
+- Current task: T-003 (umgesetzt, Veröffentlichung steht aus)
 - Acceptance criteria in focus: AC-020
 
 ## Changed Recently
@@ -21,14 +21,13 @@ Etappe 1 von Spec 0001 ist fertig: Die App startet im echten Browser ohne Netz. 
 - `/sdd-setup`: Memory Bank, Architektur-Snapshot (geplant), Stil-Vorgaben und Quality Gate angelegt.
 
 ## Decisions in Flight
-- Repo öffentlich machen? Voraussetzung für GitHub Pages, vor T-003 zu klären.
+–
 
 ## Blockers / Questions
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. Klären, ob das Repo öffentlich werden darf.
-2. T-003: Auf GitHub Pages veröffentlichen und am Handy installieren.
+1. T-003: Pages-Quelle auf „GitHub Actions“ stellen, pushen, Workflow und Start am Handy prüfen.
 
 ## Validation
 - Done: Build, Format und 5 von 5 Tests grün (2026-12-30, nach T-002).

@@ -14,13 +14,30 @@ public class OfflineTests(PublishedApp app)
 
         await using (var server = await StaticFileServer.StartAsync(app.WebRootPath))
         {
-            await page.GotoAsync(server.Url);
-            await page.EvaluateAsync("() => navigator.serviceWorker.ready.then(() => true)");
+            await LoadForOfflineUseAsync(page, server);
         }
 
         await page.ReloadAsync();
 
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "FitnessTracker" })).ToBeVisibleAsync();
+        await ExpectHeadingAsync(page, "FitnessTracker");
+    }
+
+    [Fact]
+    public async Task AC020_deep_link_opens_without_network_after_first_load()
+    {
+        await using var context = await app.Browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        string url;
+
+        await using (var server = await StaticFileServer.StartAsync(app.WebRootPath))
+        {
+            url = server.Url;
+            await LoadForOfflineUseAsync(page, server);
+        }
+
+        await page.GotoAsync($"{url}not-found");
+
+        await ExpectHeadingAsync(page, "Seite nicht gefunden");
     }
 
     [Fact]
@@ -33,7 +50,7 @@ public class OfflineTests(PublishedApp app)
         await using var server = await StaticFileServer.StartAsync(app.WebRootPath);
 
         await page.GotoAsync(server.Url);
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "FitnessTracker" })).ToBeVisibleAsync();
+        await ExpectHeadingAsync(page, "FitnessTracker");
 
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.persistCalls"));
     }
@@ -49,4 +66,14 @@ public class OfflineTests(PublishedApp app)
         Assert.Equal("FitnessTracker", root.GetProperty("short_name").GetString());
         Assert.Equal("de", root.GetProperty("lang").GetString());
     }
+
+    private static async Task LoadForOfflineUseAsync(IPage page, StaticFileServer server)
+    {
+        await page.GotoAsync(server.Url);
+        await ExpectHeadingAsync(page, "FitnessTracker");
+        await page.EvaluateAsync("() => navigator.serviceWorker.ready.then(() => true)");
+    }
+
+    private static Task ExpectHeadingAsync(IPage page, string name) =>
+        Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = name })).ToBeVisibleAsync();
 }
