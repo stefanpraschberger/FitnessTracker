@@ -3,7 +3,7 @@
 **Spec:** [0001-trainingsplan-und-gym-protokoll.md](0001-trainingsplan-und-gym-protokoll.md)
 **Status:** In Progress
 **Last updated:** 2026-12-30
-**Current step:** T-001
+**Current step:** T-003
 
 ## Approach
 
@@ -97,10 +97,9 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Covers:** AC-020
 - **Do:** Deutsche App-Hülle mit Navigation und Manifest. Browsertest, der die App veröffentlicht, lokal
   ausliefert, einmal lädt, das Netz abschaltet und neu lädt. Dauerhaften Speicher beim Start anfordern.
-  Deutsche Zahlen- und Datumsformate im Browser prüfen.
 - **Verify:** `dotnet test tests/FitnessTracker.BrowserTests --filter "FullyQualifiedName~AC020"`
-- [ ] **Verified (T-002):** —
-- **Notes:** —
+- [x] **Verified (T-002):** 2026-12-30 · rot: `AC020_app_requests_persistent_storage_on_start` (0 statt 1 Aufruf), `AC020_app_installs_under_its_own_name` („FitnessTracker.App“) · sofort grün: `AC020_app_starts_without_network_after_first_load` (Blazor-Vorlage), Gegenprobe ohne Service Worker schlägt mit `ERR_CONNECTION_REFUSED` fehl · grün: Browsertests 3 von 3, `dotnet test` gesamt 5 von 5, Build 0 Warnungen, Format ohne Befund
+- **Notes:** Die Prüfung deutscher Zahlen- und Datumsformate ist mit Zustimmung des Projekteigners nach T-006 verschoben, weil die App noch keine anzeigt. Browsertests veröffentlichen die App selbst (etwa 20 bis 40 Sekunden).
 
 ### T-003 — Auf GitHub Pages veröffentlichen
 
@@ -137,7 +136,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 - **Covers:** AC-001, AC-002, AC-003
 - **Do:** Modell für Plan, Trainingstag und Wochenziele, Prüfung nach R1, Planeditor für Kopfdaten und
-  sortierbare Trainingstage.
+  sortierbare Trainingstage. Browsertest für deutsche Datums- und Zahlenformate (aus T-002).
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC001|FullyQualifiedName~AC002|FullyQualifiedName~AC003"`
 - [ ] **Verified (T-006):** —
 - **Notes:** —
@@ -318,7 +317,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-017 | T-009, T-011, T-023 | — | — | open |
 | AC-018 | T-012, T-023 | — | — | open |
 | AC-019 | T-018, T-023 | — | — | open |
-| AC-020 | T-001, T-002, T-003, T-011, T-014, T-023 | — | — | open |
+| AC-020 | T-001, T-002, T-003, T-011, T-014, T-023 | `src/FitnessTracker.App/wwwroot/service-worker.published.js`, `src/FitnessTracker.Storage/BrowserStorage.cs` | `OfflineTests.AC020_*` (App-Start; weitere Bereiche in T-011, T-014) | open |
 | AC-021 | T-014, T-023 | — | — | open |
 | AC-022 | T-014, T-015, T-023 | — | — | open |
 | AC-023 | T-014, T-023 | — | — | open |
@@ -356,8 +355,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 ## Session handoff
 
-- **Done so far:** —
-- **Next action:** T-001
+- **Done so far:** Etappe 1 (T-001, T-002): Gerüst, Startseite, Offline-Start im Browser nachgewiesen
+- **Next action:** T-003, vorher Repo-Sichtbarkeit klären
 - **Open decisions:** Repo-Sichtbarkeit für GitHub Pages (vor T-003)
 - **Baseline:** 8c60ceb
 - **Environment:** `dotnet` fehlt im Suchpfad der Claude-Sitzung; vollständiger Pfad

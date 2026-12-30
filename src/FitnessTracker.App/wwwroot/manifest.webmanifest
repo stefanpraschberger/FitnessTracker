@@ -1,6 +1,7 @@
 {
-  "name": "FitnessTracker.App",
-  "short_name": "FitnessTracker.App",
+  "name": "FitnessTracker",
+  "short_name": "FitnessTracker",
+  "lang": "de",
   "id": "./",
   "start_url": "./",
   "display": "standalone",
