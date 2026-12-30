@@ -3,8 +3,7 @@
 ## Stack
 - C# auf .NET 10 (SDK 10.0.405 installiert), Blazor WebAssembly als PWA (Manifest + Service Worker).
 - Daten: lokal im Browser (zuerst); später Sync und Backup über Google Drive mit Google-Anmeldung.
-- Hosting: statisch und kostenlos, kein eigener Server (Anbieter noch offen, z. B. GitHub Pages
-  oder Cloudflare Pages; Limits nicht geprüft).
+- Hosting: GitHub Pages, statisch und kostenlos, kein eigener Server (Einrichtung in Plan 0001, T-003).
 - Werkzeuge: `dotnet` CLI, NuGet, Git/GitHub (`stefanpraschberger/FitnessTracker`), Microsoft-Learn-MCP-Server (`.mcp.json`).
 - Nicht nötig: MAUI-Workload, Android-SDK, Synology (DS218j unterstützt kein Docker).
 

@@ -1,13 +1,13 @@
 # Trainingsplan und Gym-Protokoll
 
-**Status:** Draft
-**Plan:** _none yet_
+**Status:** In Progress
+**Plan:** [0001-trainingsplan-und-gym-protokoll.plan.md](0001-trainingsplan-und-gym-protokoll.plan.md)
 
 ## 1. Zusammenfassung
 Der Nutzer legt für eine Periode einen Trainingsplan mit Trainingstagen, Übungen und
 Ersatzübungen an und protokolliert seine Trainings am Handy. Bekannte Werte sind vorausgefüllt; er gibt
 nur ein, was abweicht. Andere Aktivitäten (HIIT, Mobilität, Skifahren usw.) hakt er ab und sieht
-den Wochenstand. Es ist der erste von sechs Teilen, siehe [Ausbaustufen](ideen-ausbaustufen.md).
+den Wochenstand. Es ist der erste von sechs Teilen, siehe [Ausbaustufen](../backlog/ideen-ausbaustufen.md).
 
 ## 2. Ziel und Problem
 Die bisherige Tabelle in Google Docs ist während des Trainings am Handy umständlich. Der Nutzer
@@ -257,7 +257,7 @@ nächsten gleichen Trainingstag, zusätzliche Einheit Skifahren, Export und Einl
 - Katalogkandidat: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (laut README
   Unlicense, über 800 Übungen als JSON mit Bildern). Bilder werden je Übung nachgeladen und lokal
   gehalten (AC-047), nicht als Ganzes mitgeliefert.
-- Browser können lokale Daten verwerfen; dauerhaften Speicher anfordern. Speichertechnik ist offen.
+- Browser können lokale Daten verwerfen; dauerhaften Speicher anfordern. Speichertechnik: siehe Plan.
 - Die Sicherungsdatei braucht eine Formatversion, damit spätere Versionen sie lesen können.
 - Verweise einer Sicherung auf Katalogübungen gelten als vorhanden, weil der Katalog Teil der App ist.
 - Protokolle müssen Namen selbst enthalten, damit sie das Löschen überstehen (AC-034).

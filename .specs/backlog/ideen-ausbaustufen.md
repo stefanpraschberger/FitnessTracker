@@ -6,7 +6,7 @@ Keine Spec, sondern die gesammelten Ideen des Projekteigners vom 2026-12-30. Jed
 über `/sdd-specify` eine eigene Spec; danach wird sein Abschnitt hier durch den Link ersetzt.
 
 ## 1. Trainingsplan und Gym-Protokoll
-Siehe [Spec 0001](0001-trainingsplan-und-gym-protokoll.md).
+Siehe [Spec 0001](../active/0001-trainingsplan-und-gym-protokoll.md).
 
 ## 2. Ziele und Messungen
 - Ziel je Periode, z. B. Muskelerhalt, Fokus Schultern, gelenkschonend, Reduktion Bauchfett

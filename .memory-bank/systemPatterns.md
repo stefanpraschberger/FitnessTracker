@@ -10,6 +10,10 @@ Diese Datei hält das *Warum*: Entscheidungen und Muster.
 - Local-first, kein eigener Server · 2026-12-30 · Hosting muss kostenlos sein; DS218j taugt nicht als Server · provenance: human (/sdd-setup)
 - Google Drive als späterer Sync und Backup, Google-Konto als Anmeldung · 2026-12-30 · Daten liegen bereits bei Google, Ehefrau hat Konto · provenance: human (/sdd-setup)
 - Version 1 nur ein Nutzer; Mehrbenutzer ergibt sich später über getrennte Konten und Daten pro Konto · 2026-12-30 · provenance: human (/sdd-setup)
+- Hosting auf GitHub Pages · 2026-12-30 · kostenlos, kein weiteres Konto; braucht im Gratis-Tarif voraussichtlich ein öffentliches Repo · provenance: human (/sdd-plan) · [Plan 0001](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md)
+- Lokale Daten in IndexedDB über ein eigenes kleines JavaScript-Modul · 2026-12-30 · kein Zusatzpaket nötig · provenance: /sdd-plan · [Plan 0001](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md)
+- Übungskatalog Free Exercise DB: Texte in der App, Bilder nur für Übungen in Plänen lokal · 2026-12-30 · alle Bilder wären 94 MB · provenance: human (/sdd-clarify) · [Plan 0001](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md)
+- Tests mit xUnit, bUnit und Playwright · 2026-12-30 · Offline-Betrieb und Speichern sind nur im echten Browser nachweisbar · provenance: /sdd-plan · [Plan 0001](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md)
 
 ## Muster
 - Vier Bausteine: UI, Domain, Storage (Schnittstelle plus lokale Implementierung), Sync (Google Drive, später). Domain hängt von nichts ab; UI kennt nur Domain und die Storage-Schnittstelle.
