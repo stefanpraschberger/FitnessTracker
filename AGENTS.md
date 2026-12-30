@@ -78,6 +78,7 @@ invariants allow none.
 
 - **Comments**: Do not add comments in generated code unless explicitly requested.
 - **Formatting**: Follow the project's formatter / linter configuration when present.
+- **.NET documentation**: For .NET, C# and MAUI API questions, query the `microsoft_docs_mcp` (Microsoft Learn) server first instead of relying on memory.
 
 ## Architecture & Design Snapshot (MUST SYNC)
 
