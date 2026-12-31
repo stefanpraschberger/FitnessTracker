@@ -13,7 +13,9 @@ public sealed class ExerciseLibrary(IReadOnlyList<Exercise> catalog, SavedExerci
 
     public SavedExercises Saved => saved;
 
-    public IReadOnlyList<Exercise> Exercises => saved.Exercises;
+    public IReadOnlyList<Exercise> Exercises { get; } = Merge(catalog, saved);
+
+    public Exercise? Find(string id) => Exercises.FirstOrDefault(exercise => exercise.Id == id);
 
     public NameProblem CheckName(string name, string? renamedExerciseId = null)
     {
@@ -39,18 +41,43 @@ public sealed class ExerciseLibrary(IReadOnlyList<Exercise> catalog, SavedExerci
     public ExerciseLibrary Rename(string id, string name)
     {
         EnsureValidName(name, id);
-        return new(catalog, new([.. saved.Exercises.Select(exercise =>
-            exercise.Id == id ? exercise with { Name = name.Trim() } : exercise)]));
+        return Change(id, exercise => exercise with { Name = name.Trim() });
     }
 
     public ExerciseLibrary Describe(string id, string? description) =>
-        throw new NotImplementedException("Not implemented");
+        Change(id, exercise => exercise with
+        {
+            Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+        });
 
     public ExerciseLibrary CountIn(string id, CountingMode mode) =>
-        throw new NotImplementedException("Not implemented");
+        Change(id, exercise => exercise with { CountingMode = mode });
 
-    public IReadOnlyList<Exercise> Search(string text) =>
-        [.. Exercises.Where(exercise => exercise.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase))];
+    public IReadOnlyList<Exercise> Search(string text)
+    {
+        var trimmed = text.Trim();
+        return [.. Exercises.Where(exercise => Matches(exercise.Name, trimmed) || Matches(exercise.OriginalName, trimmed))];
+    }
+
+    private static bool Matches(string? name, string text) =>
+        name is not null && name.Contains(text, StringComparison.OrdinalIgnoreCase);
+
+    private static IReadOnlyList<Exercise> Merge(IReadOnlyList<Exercise> catalog, SavedExercises saved)
+    {
+        var savedIds = saved.Exercises.Select(exercise => exercise.Id).ToHashSet();
+        return [.. catalog
+            .Where(exercise => !savedIds.Contains(exercise.Id))
+            .Concat(saved.Exercises)
+            .OrderBy(exercise => exercise.Name, StringComparer.CurrentCultureIgnoreCase)];
+    }
+
+    private ExerciseLibrary Change(string id, Func<Exercise, Exercise> change)
+    {
+        var current = Find(id) ?? throw new ArgumentException($"Unknown exercise: {id}.", nameof(id));
+        var changed = change(current);
+        var others = saved.Exercises.Where(exercise => exercise.Id != id);
+        return new(catalog, new(catalog.Contains(changed) ? [.. others] : [.. others, changed]));
+    }
 
     private void EnsureValidName(string name, string? renamedExerciseId = null)
     {

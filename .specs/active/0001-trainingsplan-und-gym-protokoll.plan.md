@@ -2,8 +2,8 @@
 
 **Spec:** [0001-trainingsplan-und-gym-protokoll.md](0001-trainingsplan-und-gym-protokoll.md)
 **Status:** In Progress
-**Last updated:** 2026-12-30
-**Current step:** T-003
+**Last updated:** 2026-12-31
+**Current step:** T-006
 
 ## Approach
 
@@ -110,8 +110,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Verify:** Workflow-Lauf grün (`gh run list` oder Actions-Seite); manual: Der Projekteigner öffnet und
   installiert die App am Handy und startet sie im Flugmodus, weil das Zielgerät nicht automatisiert
   erreichbar ist
-- [ ] **Verified (T-003):** —
-- **Notes:** Der Basispfad `/FitnessTracker/` steht mit Zustimmung des Projekteigners fest in `index.html`, `service-worker.published.js` und `launchSettings.json`, statt beim Veröffentlichen ersetzt zu werden; so prüfen die Browsertests die ausgelieferte Fassung. `404.html` entsteht im Workflow als Kopie von `index.html`. `.nojekyll` entfällt voraussichtlich, weil das Pages-Artefakt nicht durch Jekyll läuft; nach dem ersten Lauf am Abruf von `_framework` prüfen.
+- [x] **Verified (T-003):** 2026-12-31 · Workflow-Läufe 52844130452 und 52916731204 grün; alle 54 Offline-Dateien passen zu ihren Prüfsummen; manuell: Projekteigner bestätigt den Start am Handy mit und ohne WLAN
+- **Notes:** Der Basispfad `/FitnessTracker/` steht mit Zustimmung des Projekteigners fest in `index.html`, `service-worker.published.js` und `launchSettings.json`, statt beim Veröffentlichen ersetzt zu werden; so prüfen die Browsertests die ausgelieferte Fassung. `404.html` entsteht im Workflow als Kopie von `index.html`. `.nojekyll` ist nicht nötig: `_framework` ist live abrufbar.
 
 ### T-004 — Eigene Übungen dauerhaft speichern
 
@@ -129,8 +129,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Katalog-JSON mit der App ausliefern, Suche über Originalnamen und eigenen Namen,
   Übungsdetails mit überschreibbarem Namen und Text und Umstellung auf Sekunden.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC007|FullyQualifiedName~AC008|FullyQualifiedName~AC037"`
-- [ ] **Verified (T-005):** —
-- **Notes:** —
+- [x] **Verified (T-005):** 2026-12-31 · rot: 14 neue Tests · grün: `dotnet test` 36 von 36 (29 Regeln und Oberfläche, 7 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Katalog aus Free Exercise DB, Commit `a304abf2afcf2d2e89db658431f2a1ae52b5ebf1`, gekürzt auf Id, Name und Anleitung (661 KB). Bildpfade fehlen bewusst: Sie lauten immer `<Id>/<Nummer>.jpg` (für T-022). Die Übungsseite zeigt das Formular erst nach dem Laden, damit frühes Speichern keine Daten überschreibt.
 
 ### T-006 — Plan mit Zeitraum, Zielen und Trainingstagen anlegen
 
@@ -304,9 +304,9 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-004 | T-009, T-023 | — | — | open |
 | AC-005 | T-020, T-023 | — | — | open |
 | AC-006 | T-020, T-023 | — | — | open |
-| AC-007 | T-005, T-023 | — | — | open |
-| AC-008 | T-005, T-023 | — | — | open |
-| AC-009 | T-004, T-023 | — | — | open |
+| AC-007 | T-005, T-023 | `ExerciseLibrary.Search`, `HttpExerciseCatalog`, `ExercisesPage.razor` | `AC007_*` (Tests, BrowserTests) | green |
+| AC-008 | T-005, T-023 | `ExerciseLibrary.Rename`/`Describe`, `ExerciseDetailsPage.razor` | `AC008_*`, `AC007_AC008_*` (Browser) | green |
+| AC-009 | T-004, T-023 | `ExerciseLibrary.Add`, `IndexedDbAppDataStore` | `AC009_*` (Tests, BrowserTests) | green |
 | AC-010 | T-008, T-012, T-023 | — | — | open |
 | AC-011 | T-009, T-023 | — | — | open |
 | AC-012 | T-010, T-023 | — | — | open |
@@ -335,7 +335,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-035 | T-021, T-023 | — | — | open |
 | AC-036 | T-007, T-023 | — | — | open |
 | AC-037 | T-005, T-007, T-023 | — | — | open |
-| AC-038 | T-004, T-023 | — | — | open |
+| AC-038 | T-004, T-023 | `ExerciseLibrary.CheckName` | `AC038_*` | green |
 | AC-039 | T-007, T-010, T-023 | — | — | open |
 | AC-040 | T-010, T-023 | — | — | open |
 | AC-041 | T-013, T-023 | — | — | open |
@@ -355,9 +355,9 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 ## Session handoff
 
-- **Done so far:** Etappe 1 (T-001, T-002): Gerüst, Startseite, Offline-Start im Browser nachgewiesen
-- **Next action:** T-003, vorher Repo-Sichtbarkeit klären
-- **Open decisions:** Repo-Sichtbarkeit für GitHub Pages (vor T-003)
+- **Done so far:** T-001 bis T-005: Gerüst, Veröffentlichung, eigene Übungen, Übungskatalog mit Suche und Detailseite
+- **Next action:** T-006, zuerst rote Tests schreiben und bestätigen lassen
+- **Open decisions:** –
 - **Baseline:** 8c60ceb
 - **Environment:** `dotnet` fehlt im Suchpfad der Claude-Sitzung; vollständiger Pfad
   `C:\Program Files\dotnet\dotnet.exe`. Python und Node sind nicht installiert.

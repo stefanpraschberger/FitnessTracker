@@ -1,6 +1,103 @@
 @page "/uebungen/{Id}"
+@using FitnessTracker.App.Catalog
+@using FitnessTracker.Domain
+@using FitnessTracker.Domain.Exercises
+@using FitnessTracker.Storage
+@inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+
+<PageTitle>Übung</PageTitle>
+
+<p><a href="uebungen">Zurück zur Liste</a></p>
+
+@if (_library is null)
+{
+    <p>Übung wird geladen …</p>
+}
+else if (_exercise is null)
+{
+    <div class="text-danger" role="alert">Diese Übung gibt es nicht.</div>
+}
+else
+{
+    <h1>@_exercise.Name</h1>
+
+    @if (_exercise.OriginalName is not null && _exercise.OriginalName != _exercise.Name)
+    {
+        <p class="text-secondary">Im Katalog: @_exercise.OriginalName</p>
+    }
+
+    <form @onsubmit="SaveAsync" @oninput="() => _isSaved = false">
+        <div class="mb-3">
+            <label class="form-label" for="exercise-name">Name der Übung</label>
+            <input id="exercise-name" class="form-control" autocomplete="off" @bind="_name" @bind:event="oninput" />
+            @if (_reason is not null)
+            {
+                <div class="text-danger mt-2" role="alert">@_reason</div>
+            }
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="exercise-description">Beschreibung</label>
+            <textarea id="exercise-description" class="form-control" rows="10" @bind="_description" @bind:event="oninput"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="exercise-counting-mode">Zählweise</label>
+            <select id="exercise-counting-mode" class="form-select" @bind="_countingMode">
+                <option value="@CountingMode.Repetitions">Wiederholungen</option>
+                <option value="@CountingMode.Seconds">Sekunden</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Speichern</button>
+        @if (_isSaved)
+        {
+            <span class="text-success ms-3" role="status">Gespeichert.</span>
+        }
+    </form>
+}
 
 @code {
+    private AppData _data = AppData.Empty;
+    private ExerciseLibrary? _library;
+    private Exercise? _exercise;
+    private string _name = "";
+    private string? _description;
+    private CountingMode _countingMode;
+    private string? _reason;
+    private bool _isSaved;
+
     [Parameter, EditorRequired]
     public string Id { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var catalog = await Catalog.LoadAsync();
+        _data = await Store.LoadAsync();
+        Show(new(catalog, _data.OwnExercises));
+    }
+
+    private void Show(ExerciseLibrary library)
+    {
+        _library = library;
+        _exercise = library.Find(Id);
+        _name = _exercise?.Name ?? "";
+        _description = _exercise?.Description;
+        _countingMode = _exercise?.CountingMode ?? CountingMode.Repetitions;
+    }
+
+    private async Task SaveAsync()
+    {
+        _isSaved = false;
+        _reason = _library!.CheckName(_name, Id).ToMessage();
+        if (_reason is not null)
+        {
+            return;
+        }
+
+        var library = _library.Rename(Id, _name).Describe(Id, _description).CountIn(Id, _countingMode);
+        var updated = _data with { OwnExercises = library.Saved };
+        await Store.SaveAsync(updated);
+        _data = updated;
+        Show(library);
+        _isSaved = true;
+    }
 }
