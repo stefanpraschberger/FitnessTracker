@@ -9,6 +9,8 @@ public enum PlanProblem
     InvalidGoal,
     DayMissing,
     DayNameMissing,
+    DuplicateExercise,
+    InvalidTarget,
 }
 
 public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
@@ -42,7 +44,20 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
             return PlanProblem.DayMissing;
         }
 
-        return plan.Days.Any(day => string.IsNullOrWhiteSpace(day.Name)) ? PlanProblem.DayNameMissing : PlanProblem.None;
+        if (plan.Days.Any(day => string.IsNullOrWhiteSpace(day.Name)))
+        {
+            return PlanProblem.DayNameMissing;
+        }
+
+        if (plan.Days.Any(HasDuplicateExercise))
+        {
+            return PlanProblem.DuplicateExercise;
+        }
+
+        var hasInvalidTarget = plan.Days
+            .SelectMany(day => day.Targets())
+            .Any(target => target.Sets < 1 || target.Amount < 1);
+        return hasInvalidTarget ? PlanProblem.InvalidTarget : PlanProblem.None;
     }
 
     public TrainingPlan? Find(string id) => Plans.FirstOrDefault(plan => plan.Id == id);
@@ -60,4 +75,7 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
 
         return new([.. Plans.Where(other => other.Id != plan.Id), plan]);
     }
+
+    private static bool HasDuplicateExercise(TrainingDay day) =>
+        day.Targets().GroupBy(target => target.ExerciseId).Any(group => group.Count() > 1);
 }

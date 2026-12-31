@@ -1,3 +1,4 @@
+using FitnessTracker.Domain.Exercises;
 using FitnessTracker.Domain.Plans;
 
 namespace FitnessTracker.App.Pages;
@@ -5,6 +6,21 @@ namespace FitnessTracker.App.Pages;
 public static class PlanTexts
 {
     public const string DatesMissing = "Bitte gib Start- und Enddatum an.";
+
+    public const string InvalidNumber = "Bitte gib eine ganze Zahl ab 1 ein.";
+
+    public static string UnitText(this Exercise? exercise) =>
+        exercise?.CountingMode == CountingMode.Seconds ? "Sekunden" : "Wiederholungen";
+
+    public static string TargetText(this ExerciseLibrary library, ExerciseTarget target)
+    {
+        var exercise = library.Find(target.ExerciseId);
+        var unit = exercise?.CountingMode == CountingMode.Seconds ? "Sek." : "Wdh.";
+        return $"{exercise?.Name ?? "Unbekannte Übung"}: {target.Sets} × {target.Amount} {unit}";
+    }
+
+    public static string AlreadyPlannedText(this Exercise exercise) =>
+        $"{exercise.Name} ist an diesem Trainingstag schon als Haupt- oder Ersatzübung eingetragen.";
 
     public static string PeriodText(this TrainingPlan plan) => $"{plan.Start:d} – {plan.End:d}";
 
@@ -16,6 +32,8 @@ public static class PlanTexts
         PlanProblem.InvalidGoal => "Wochenziele sind ganze Zahlen ab 0.",
         PlanProblem.DayMissing => "Bitte lege mindestens einen Trainingstag an.",
         PlanProblem.DayNameMissing => "Bitte gib jedem Trainingstag einen Namen.",
+        PlanProblem.DuplicateExercise => "Eine Übung darf je Trainingstag nur einmal vorkommen.",
+        PlanProblem.InvalidTarget => "Sätze, Wiederholungen und Sekunden sind ganze Zahlen ab 1.",
         _ => null,
     };
 

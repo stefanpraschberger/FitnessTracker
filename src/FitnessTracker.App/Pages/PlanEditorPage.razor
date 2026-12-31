@@ -1,9 +1,12 @@
 @page "/plaene/neu"
 @page "/plaene/{Id}"
+@using FitnessTracker.App.Catalog
 @using FitnessTracker.Domain
+@using FitnessTracker.Domain.Exercises
 @using FitnessTracker.Domain.Plans
 @using FitnessTracker.Storage
 @inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
 @inject NavigationManager Navigation
 
 <PageTitle>Plan</PageTitle>
@@ -59,7 +62,7 @@ else
         {
             var day = _plan.Days[index];
             var label = $"Trainingstag {index + 1}";
-            <div class="mb-3" @key="day.Id">
+            <div class="mb-4" @key="day.Id">
                 <label class="form-label" for="@($"day-{index + 1}")">@label</label>
                 <div class="input-group">
                     <input id="@($"day-{index + 1}")" class="form-control" autocomplete="off" value="@day.Name"
@@ -74,6 +77,8 @@ else
                                 @onclick="() => RemoveDay(day.Id)">✕</button>
                     }
                 </div>
+                <PlannedExercises Day="day" Number="index + 1" Library="_library" FormId="@NoSubmitFormId"
+                                  DayChanged="changed => _plan = _plan.ReplaceDay(changed)" />
             </div>
         }
         <button id="add-day" type="button" class="btn btn-outline-primary mb-4" @onclick="AddDay">Trainingstag hinzufügen</button>
@@ -86,10 +91,14 @@ else
             <button type="submit" class="btn btn-primary">Speichern</button>
         </div>
     </form>
+    <form id="@NoSubmitFormId" @onsubmit="() => { }"></form>
 }
 
 @code {
+    private const string NoSubmitFormId = "no-submit";
+
     private AppData _data = AppData.Empty;
+    private ExerciseLibrary _library = ExerciseLibrary.Empty;
     private HashSet<string> _savedDayIds = [];
     private TrainingPlan? _plan;
     private bool _isLoaded;
@@ -106,7 +115,9 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        var catalog = await Catalog.LoadAsync();
         _data = await Store.LoadAsync();
+        _library = new(catalog, _data.OwnExercises);
         if (Id is null)
         {
             _plan = new(NewId(), "", default, default, WeeklyGoals.Default, [new(NewId(), "")]);

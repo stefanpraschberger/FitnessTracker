@@ -1,0 +1,168 @@
+@using FitnessTracker.Domain.Exercises
+@using FitnessTracker.Domain.Plans
+
+<ul class="list-group mt-2">
+    @for (var index = 0; index < Day.Exercises.Count; index++)
+    {
+        var planned = Day.Exercises[index];
+        var mainId = planned.Main.ExerciseId;
+        var prefix = $"day-{Number}-exercise-{index + 1}";
+        <li class="list-group-item" @key="mainId">
+            <button type="button" class="btn btn-link p-0 text-start" data-testid="planned"
+                    aria-expanded="@(_openId == mainId ? "true" : "false")" @onclick="() => Toggle(mainId)">
+                @Library.TargetText(planned.Main)
+            </button>
+            @if (planned.Substitute is not null)
+            {
+                <div class="text-secondary" data-testid="substitute">Ersatz: @Library.TargetText(planned.Substitute)</div>
+            }
+            @if (_openId == mainId)
+            {
+                @TargetFields(prefix, planned.Main)
+                @if (planned.Substitute is { } substitute)
+                {
+                    <h3 class="h6 mt-3">Ersatzübung: @Library.Find(substitute.ExerciseId)?.Name</h3>
+                    @TargetFields($"{prefix}-substitute", substitute)
+                    <button id="@($"{prefix}-remove-substitute")" type="button" class="btn btn-sm btn-outline-danger mt-2 me-2"
+                            @onclick="() => ChangeAsync(Day.RemoveSubstitute(mainId))">Ersatzübung entfernen</button>
+                }
+                else
+                {
+                    <button id="@($"{prefix}-add-substitute")" type="button" class="btn btn-sm btn-outline-primary mt-2 me-2"
+                            @onclick="() => OpenSearch(mainId)">Ersatzübung wählen</button>
+                }
+                <button id="@($"{prefix}-remove")" type="button" class="btn btn-sm btn-outline-danger mt-2"
+                        @onclick="() => ChangeAsync(Day.Remove(mainId))">Übung entfernen</button>
+            }
+        </li>
+    }
+</ul>
+
+@if (_reason is not null)
+{
+    <div class="text-danger mt-2" role="alert">@_reason</div>
+}
+
+<button id="@($"day-{Number}-add")" type="button" class="btn btn-sm btn-outline-primary mt-2" @onclick="() => OpenSearch(null)">Übung hinzufügen</button>
+
+@if (_isSearching)
+{
+    var results = Library.Search(_searchText);
+    <div class="mt-2">
+        <label class="form-label" for="@($"day-{Number}-search")">@(_substituteFor is null ? "Übung suchen" : "Ersatzübung suchen")</label>
+        <div class="input-group">
+            <input id="@($"day-{Number}-search")" type="search" class="form-control" autocomplete="off" form="@FormId"
+                   @bind="_searchText" @bind:event="oninput" />
+            <button type="button" class="btn btn-outline-secondary" @onclick="() => _isSearching = false">Abbrechen</button>
+        </div>
+        <div class="list-group mt-2">
+            @foreach (var exercise in results.Take(MaxResults))
+            {
+                <button type="button" class="list-group-item list-group-item-action" data-testid="pick" @key="exercise.Id"
+                        @onclick="() => PickAsync(exercise)">@exercise.Name</button>
+            }
+        </div>
+        @if (results.Count > MaxResults)
+        {
+            <div class="text-secondary mt-1">@(results.Count - MaxResults) weitere Treffer, bitte Suche verfeinern.</div>
+        }
+        else if (results.Count == 0)
+        {
+            <div class="text-secondary mt-1">Keine Übung gefunden.</div>
+        }
+    </div>
+}
+
+@code {
+    private const int MaxResults = 20;
+
+    private string? _openId;
+    private string? _substituteFor;
+    private bool _isSearching;
+    private string _searchText = "";
+    private string? _reason;
+
+    [Parameter, EditorRequired]
+    public TrainingDay Day { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public int Number { get; set; }
+
+    [Parameter, EditorRequired]
+    public ExerciseLibrary Library { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string FormId { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<TrainingDay> DayChanged { get; set; }
+
+    private RenderFragment TargetFields(string prefix, ExerciseTarget target) =>
+        @<div>
+            <div class="row mt-2">
+                <div class="col">
+                    <label class="form-label" for="@($"{prefix}-sets")">Sätze</label>
+                    <input id="@($"{prefix}-sets")" type="number" inputmode="numeric" class="form-control" form="@FormId"
+                           @bind:get="target.Sets.ToString()"
+                           @bind:set="text => SetNumberAsync(text, sets => target with { Sets = sets })" />
+                </div>
+                <div class="col">
+                    <label class="form-label" for="@($"{prefix}-amount")">@Library.Find(target.ExerciseId).UnitText()</label>
+                    <input id="@($"{prefix}-amount")" type="number" inputmode="numeric" class="form-control" form="@FormId"
+                           @bind:get="target.Amount.ToString()"
+                           @bind:set="text => SetNumberAsync(text, amount => target with { Amount = amount })" />
+                </div>
+            </div>
+            <label class="form-label mt-2" for="@($"{prefix}-comment")">Kommentar</label>
+            <input id="@($"{prefix}-comment")" class="form-control" autocomplete="off" form="@FormId"
+                   @bind:get="target.Comment" @bind:set="text => SetCommentAsync(target, text)" />
+        </div>;
+
+    private void Toggle(string mainId)
+    {
+        _openId = _openId == mainId ? null : mainId;
+        _reason = null;
+    }
+
+    private void OpenSearch(string? substituteFor)
+    {
+        _substituteFor = substituteFor;
+        _isSearching = true;
+        _searchText = "";
+        _reason = null;
+    }
+
+    private async Task PickAsync(Exercise exercise)
+    {
+        if (Day.Contains(exercise.Id))
+        {
+            _reason = exercise.AlreadyPlannedText();
+            return;
+        }
+
+        var changed = _substituteFor is null ? Day.Add(exercise) : Day.SetSubstitute(_substituteFor, exercise);
+        _openId = _substituteFor ?? exercise.Id;
+        _isSearching = false;
+        await ChangeAsync(changed);
+    }
+
+    private async Task SetNumberAsync(string? text, Func<int, ExerciseTarget> change)
+    {
+        if (!PositiveNumber.TryParse(text, out var value))
+        {
+            _reason = PlanTexts.InvalidNumber;
+            return;
+        }
+
+        await ChangeAsync(Day.Change(change(value)));
+    }
+
+    private Task SetCommentAsync(ExerciseTarget target, string? text) =>
+        ChangeAsync(Day.Change(target with { Comment = string.IsNullOrWhiteSpace(text) ? null : text.Trim() }));
+
+    private Task ChangeAsync(TrainingDay changed)
+    {
+        _reason = null;
+        return DayChanged.InvokeAsync(changed);
+    }
+}

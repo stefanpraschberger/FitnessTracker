@@ -3,7 +3,7 @@
 **Spec:** [0001-trainingsplan-und-gym-protokoll.md](0001-trainingsplan-und-gym-protokoll.md)
 **Status:** In Progress
 **Last updated:** 2026-12-31
-**Current step:** T-007
+**Current step:** T-008
 
 ## Approach
 
@@ -147,8 +147,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Im Planeditor Übungen je Trainingstag mit Sätzen, Wiederholungen oder Sekunden, Kommentar und
   optionaler Ersatzübung; Eindeutigkeit nach R10, Eingabeprüfung nach R12.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC001|FullyQualifiedName~AC036|FullyQualifiedName~AC037|FullyQualifiedName~AC039"`
-- [ ] **Verified (T-007):** —
-- **Notes:** —
+- [x] **Verified (T-007):** 2026-12-31 · rot: 24 neue Testfälle (`Not implemented`, Bedienelemente fehlen) · sofort grün: Pläne ohne Übungen bleiben lesbar · grün: `dotnet test` 91 von 91 (80 Regeln und Oberfläche, 11 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Startwerte im Plan sind 3 × 10 Wiederholungen oder 3 × 30 Sekunden wie in R14. Übungen stehen in der Reihenfolge des Hinzufügens, Umsortieren ist nicht verlangt. Die Eingabefelder der Übungen gehören zu einem leeren zweiten Formular, damit die Eingabetaste am Handy nicht den ganzen Plan speichert. `PositiveNumber` ist für AC-039 in T-010 wiederverwendbar.
 
 ### T-008 — Startseite mit Trainingstagen und Planstatus
 
@@ -298,7 +298,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 | Acceptance criterion | Steps | Code / files | Test | State |
 | --- | --- | --- | --- | --- |
-| AC-001 | T-006, T-007, T-023 | `TrainingPlans.Save`, `PlanEditorPage.razor` | `AC001_*` (Tests, BrowserTests; Übungen folgen in T-007) | open |
+| AC-001 | T-006, T-007, T-023 | `TrainingPlans.Save`, `TrainingDay.cs`, `PlanEditorPage.razor`, `PlannedExercises.razor` | `AC001_*` (Tests, BrowserTests) | green |
 | AC-002 | T-006, T-023 | `WeeklyGoals.Default`, `PlanEditorPage.razor` | `AC002_*` | green |
 | AC-003 | T-006, T-023 | `TrainingPlans.Check`, `PlanTexts.cs` | `AC003_*` | green |
 | AC-004 | T-009, T-023 | — | — | open |
@@ -333,10 +333,10 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-033 | T-008, T-014, T-023 | — | — | open |
 | AC-034 | T-021, T-023 | — | — | open |
 | AC-035 | T-021, T-023 | — | — | open |
-| AC-036 | T-007, T-023 | — | — | open |
-| AC-037 | T-005, T-007, T-023 | — | — | open |
+| AC-036 | T-007, T-023 | `TrainingDay.Contains`, `PlannedExercises.razor` | `AC036_*` | green |
+| AC-037 | T-005, T-007, T-023 | `ExerciseLibrary.CountIn`, `PlanTexts.TargetText` | `AC037_*`, `AC001_AC037_*` (Plan; Training und Protokoll folgen) | open |
 | AC-038 | T-004, T-023 | `ExerciseLibrary.CheckName` | `AC038_*` | green |
-| AC-039 | T-007, T-010, T-023 | — | — | open |
+| AC-039 | T-007, T-010, T-023 | `PositiveNumber`, `PlannedExercises.razor` | `AC039_*` (Plan; Arbeitsblatt folgt in T-010) | open |
 | AC-040 | T-010, T-023 | — | — | open |
 | AC-041 | T-013, T-023 | — | — | open |
 | AC-042 | T-013, T-023 | — | — | open |
@@ -355,8 +355,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 ## Session handoff
 
-- **Done so far:** T-001 bis T-006: Gerüst, Veröffentlichung, Übungen mit Katalog, Pläne mit Zeitraum, Wochenzielen und Trainingstagen
-- **Next action:** T-007, zuerst rote Tests schreiben und bestätigen lassen
+- **Done so far:** Etappen 1 bis 3 (T-001 bis T-007): Gerüst, Veröffentlichung, Übungen mit Katalog, Pläne mit Trainingstagen, Übungen und Ersatzübungen
+- **Next action:** Etappe 4 mit T-008 beginnen, zuerst rote Tests schreiben und bestätigen lassen
 - **Open decisions:** –
 - **Baseline:** 8c60ceb
 - **Environment:** `dotnet` fehlt im Suchpfad der Claude-Sitzung; vollständiger Pfad

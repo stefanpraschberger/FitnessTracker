@@ -1,7 +1,5 @@
 namespace FitnessTracker.Domain.Plans;
 
-public sealed record TrainingDay(string Id, string Name);
-
 public sealed record TrainingPlan(
     string Id,
     string Name,
@@ -19,6 +17,11 @@ public sealed record TrainingPlan(
     public TrainingPlan RenameDay(string dayId, string name) => this with
     {
         Days = [.. Days.Select(day => day.Id == dayId ? day with { Name = name } : day)],
+    };
+
+    public TrainingPlan ReplaceDay(TrainingDay changed) => this with
+    {
+        Days = [.. Days.Select(day => day.Id == changed.Id ? changed : day)],
     };
 
     public TrainingPlan Trim() => this with
