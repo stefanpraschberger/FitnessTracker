@@ -10,6 +10,7 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<BrowserStorage>();
 builder.Services.AddScoped<IAppDataStore, IndexedDbAppDataStore>();
 builder.Services.AddScoped<IExerciseCatalog, HttpExerciseCatalog>();

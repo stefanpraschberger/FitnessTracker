@@ -1,5 +1,61 @@
 @page "/"
+@using FitnessTracker.Domain
+@using FitnessTracker.Domain.Plans
+@using FitnessTracker.Storage
+@inject IAppDataStore Store
+@inject TimeProvider Time
 
 <PageTitle>FitnessTracker</PageTitle>
 
 <h1>FitnessTracker</h1>
+
+@if (_data is null)
+{
+    <p>Daten werden geladen …</p>
+}
+else if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
+{
+    var next = plan.NextDay(_data.FinishedTrainings);
+    <p class="text-secondary">@plan.Name, @plan.PeriodText()</p>
+    <ul class="list-group">
+        @foreach (var day in plan.Days)
+        {
+            var isNext = day.Id == next.Id;
+            <li class="list-group-item @(isNext ? "border-primary border-2" : "")" data-testid="day"
+                aria-current="@(isNext ? "true" : null)" @key="day.Id">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">@day.Name</h2>
+                    @if (isNext)
+                    {
+                        <span class="badge text-bg-primary">Als Nächstes</span>
+                    }
+                </div>
+                @if (day.Exercises.Count == 0)
+                {
+                    <div class="text-secondary">noch ohne Übungen – <a href="@($"plaene/{plan.Id}")">im Plan ergänzen</a></div>
+                }
+            </li>
+        }
+    </ul>
+}
+else if (_data.TrainingPlans.NextAfter(_today) is { } nextPlan)
+{
+    <p>Plan beginnt am @nextPlan.Start.DateText()</p>
+    <p><a href="@($"plaene/{nextPlan.Id}")">@nextPlan.Name</a></p>
+}
+else
+{
+    <p>@(_data.TrainingPlans.Plans.Count == 0 ? "Noch kein Plan" : "Kein aktiver Plan")</p>
+    <p><a class="btn btn-primary" href="plaene/neu">Plan anlegen</a></p>
+}
+
+@code {
+    private AppData? _data;
+    private DateOnly _today;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+        _data = await Store.LoadAsync();
+    }
+}

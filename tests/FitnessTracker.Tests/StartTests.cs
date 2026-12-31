@@ -1,6 +1,8 @@
 using System.Reflection;
 using Bunit;
 using FitnessTracker.App.Pages;
+using FitnessTracker.Storage;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FitnessTracker.Tests;
 
@@ -20,6 +22,8 @@ public class StartTests
     public void Home_shows_the_app_name()
     {
         using var context = new BunitContext();
+        context.Services.AddSingleton<IAppDataStore>(new InMemoryAppDataStore());
+        context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(new DateOnly(2027, 1, 15)));
 
         var home = context.Render<Home>();
 

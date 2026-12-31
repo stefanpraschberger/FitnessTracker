@@ -60,6 +60,15 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
         return hasInvalidTarget ? PlanProblem.InvalidTarget : PlanProblem.None;
     }
 
+    public TrainingPlan? ActiveOn(DateOnly day) =>
+        Plans.FirstOrDefault(plan => plan.Start <= day && day <= plan.End);
+
+    public TrainingPlan? NextAfter(DateOnly day) =>
+        Plans.Where(plan => plan.Start > day).MinBy(plan => plan.Start);
+
+    public bool CanStart(string dayId, DateOnly today) =>
+        ActiveOn(today)?.Days.Any(day => day.Id == dayId && day.Exercises.Count > 0) ?? false;
+
     public TrainingPlan? Find(string id) => Plans.FirstOrDefault(plan => plan.Id == id);
 
     public TrainingPlan? FindOverlapping(TrainingPlan plan) =>

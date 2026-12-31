@@ -1,3 +1,5 @@
+using FitnessTracker.Domain.Trainings;
+
 namespace FitnessTracker.Domain.Plans;
 
 public sealed record TrainingPlan(
@@ -9,6 +11,16 @@ public sealed record TrainingPlan(
     IReadOnlyList<TrainingDay> Days)
 {
     public bool Overlaps(TrainingPlan other) => Start <= other.End && other.Start <= End;
+
+    public TrainingDay NextDay(IReadOnlyList<FinishedTraining> finished)
+    {
+        var lastDayId = finished
+            .Where(training => training.PlanId == Id)
+            .OrderBy(training => training.Date)
+            .LastOrDefault()?.DayId;
+        var lastIndex = Days.ToList().FindIndex(day => day.Id == lastDayId);
+        return Days[(lastIndex + 1) % Days.Count];
+    }
 
     public TrainingPlan MoveDayUp(string dayId) => MoveDay(dayId, -1);
 

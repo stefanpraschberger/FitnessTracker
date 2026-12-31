@@ -5,15 +5,16 @@ Current branch: main
 Current phase: act
 
 ## Now
-Die App ist auf GitHub Pages veröffentlicht und läuft am Handy auch ohne WLAN. Etappe 3 ist fertig: Übungen, Katalog und Pläne mit Trainingstagen, Übungen und Ersatzübungen. Als Nächstes zeigt die Startseite die Trainingstage.
+Die App ist auf GitHub Pages veröffentlicht und läuft am Handy auch ohne WLAN. Etappe 3 ist fertig: Übungen, Katalog und Pläne mit Trainingstagen, Übungen und Ersatzübungen. Die Startseite zeigt die Trainingstage und den nächsten Tag. Als Nächstes folgt der Start eines Trainings.
 
 ## Active Spec
 - Spec: [0001 Trainingsplan und Gym-Protokoll](../.specs/active/0001-trainingsplan-und-gym-protokoll.md) (In Progress)
 - Plan: [0001 Plan](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md) (In Progress, 23 Schritte in 10 Etappen)
-- Current task: T-008 (noch nicht begonnen)
-- Acceptance criteria in focus: AC-010, AC-031, AC-032, AC-033
+- Current task: T-009 (noch nicht begonnen)
+- Acceptance criteria in focus: AC-004, AC-011, AC-017, AC-029
 
 ## Changed Recently
+- T-008: Startseite mit Trainingstagen, nächstem Tag und Planstatus.
 - T-007: Übungen und Ersatzübungen je Trainingstag mit Sätzen, Wiederholungen oder Sekunden und Kommentar.
 - T-006: Pläne mit Zeitraum, Wochenzielen und sortierbaren Trainingstagen; Sprache fest auf Deutsch.
 - T-005: Übungskatalog (897 Übungen) mit Suche und Detailseite für Name, Beschreibung und Zählweise.
@@ -32,9 +33,9 @@ Die App ist auf GitHub Pages veröffentlicht und läuft am Handy auch ohne WLAN.
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. T-008: Startseite mit Trainingstagen und Planstatus; zuerst rote Tests.
+1. T-009: Training mit Vorbelegung starten; zuerst rote Tests.
 
 ## Validation
-- Done: Build, Format und 91 von 91 Tests grün (2026-12-31, nach T-007).
+- Done: Build, Format und 115 von 115 Tests grün (2026-12-31, nach T-008).
 - Pending: –
 - Known issues: –

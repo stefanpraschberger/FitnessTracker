@@ -3,7 +3,7 @@
 **Spec:** [0001-trainingsplan-und-gym-protokoll.md](0001-trainingsplan-und-gym-protokoll.md)
 **Status:** In Progress
 **Last updated:** 2026-12-31
-**Current step:** T-008
+**Current step:** T-009
 
 ## Approach
 
@@ -156,8 +156,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Hervorhebung nach R3 und R9, Kennzeichnung leerer Tage, Hinweise ohne aktiven Plan, Sperre des
   Gym-Starts ohne aktiven Plan.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC010|FullyQualifiedName~AC031|FullyQualifiedName~AC032|FullyQualifiedName~AC033"`
-- [ ] **Verified (T-008):** —
-- **Notes:** Ist der nach R3 folgende Tag leer, bleibt er hervorgehoben und als leer gekennzeichnet.
+- [x] **Verified (T-008):** 2026-12-31 · rot: 24 neue Testfälle (`Not implemented`, Anzeige fehlt) · grün: `dotnet test` 115 von 115 (103 Regeln und Oberfläche, 12 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Ist der nach R3 folgende Tag leer, bleibt er hervorgehoben und als leer gekennzeichnet. `FinishedTraining` (Plan, Tag, Datum; Reihenfolge der Liste = Reihenfolge der Eingabe) ist das Minimum für R3 und R9, T-009 und T-012 bauen darauf auf. Die Startsperre steht als Regel in `TrainingPlans.CanStart`, der Start-Knopf folgt in T-009. „Kein aktiver Plan“ nach dem letzten Plan ist vorläufig bis T-020. Das heutige Datum wird beim Öffnen der Startseite ermittelt; bleibt sie über Mitternacht offen, aktualisiert sie sich nicht von selbst.
 
 ### T-009 — Training mit Vorbelegung starten
 
@@ -307,7 +307,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-007 | T-005, T-023 | `ExerciseLibrary.Search`, `HttpExerciseCatalog`, `ExercisesPage.razor` | `AC007_*` (Tests, BrowserTests) | green |
 | AC-008 | T-005, T-023 | `ExerciseLibrary.Rename`/`Describe`, `ExerciseDetailsPage.razor` | `AC008_*`, `AC007_AC008_*` (Browser) | green |
 | AC-009 | T-004, T-023 | `ExerciseLibrary.Add`, `IndexedDbAppDataStore` | `AC009_*` (Tests, BrowserTests) | green |
-| AC-010 | T-008, T-012, T-023 | — | — | open |
+| AC-010 | T-008, T-012, T-023 | `TrainingPlan.NextDay`, `Home.razor` | `AC010_*` (Tests, BrowserTests; echte Trainings folgen in T-012) | open |
 | AC-011 | T-009, T-023 | — | — | open |
 | AC-012 | T-010, T-023 | — | — | open |
 | AC-013 | T-010, T-023 | — | — | open |
@@ -328,9 +328,9 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-028 | T-016, T-023 | — | — | open |
 | AC-029 | T-009, T-023 | — | — | open |
 | AC-030 | T-020, T-023 | — | — | open |
-| AC-031 | T-008, T-023 | — | — | open |
-| AC-032 | T-008, T-023 | — | — | open |
-| AC-033 | T-008, T-014, T-023 | — | — | open |
+| AC-031 | T-008, T-023 | `TrainingPlans.CanStart`, `Home.razor` | `AC031_*` | green |
+| AC-032 | T-008, T-023 | `TrainingPlans.NextAfter`, `Home.razor` | `AC032_*`, `AC010_AC032_*` (Browser) | green |
+| AC-033 | T-008, T-014, T-023 | `TrainingPlans.CanStart`, `Home.razor` | `AC033_*` (Aktivitäten folgen) | open |
 | AC-034 | T-021, T-023 | — | — | open |
 | AC-035 | T-021, T-023 | — | — | open |
 | AC-036 | T-007, T-023 | `TrainingDay.Contains`, `PlannedExercises.razor` | `AC036_*` | green |
@@ -355,8 +355,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 ## Session handoff
 
-- **Done so far:** Etappen 1 bis 3 (T-001 bis T-007): Gerüst, Veröffentlichung, Übungen mit Katalog, Pläne mit Trainingstagen, Übungen und Ersatzübungen
-- **Next action:** Etappe 4 mit T-008 beginnen, zuerst rote Tests schreiben und bestätigen lassen
+- **Done so far:** Etappen 1 bis 3 (T-001 bis T-007) und T-008: Startseite mit Trainingstagen, nächstem Tag und Planstatus
+- **Next action:** T-009, zuerst rote Tests schreiben und bestätigen lassen
 - **Open decisions:** –
 - **Baseline:** 8c60ceb
 - **Environment:** `dotnet` fehlt im Suchpfad der Claude-Sitzung; vollständiger Pfad

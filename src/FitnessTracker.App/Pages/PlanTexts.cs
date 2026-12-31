@@ -1,3 +1,4 @@
+using System.Globalization;
 using FitnessTracker.Domain.Exercises;
 using FitnessTracker.Domain.Plans;
 
@@ -22,7 +23,9 @@ public static class PlanTexts
     public static string AlreadyPlannedText(this Exercise exercise) =>
         $"{exercise.Name} ist an diesem Trainingstag schon als Haupt- oder Ersatzübung eingetragen.";
 
-    public static string PeriodText(this TrainingPlan plan) => $"{plan.Start:d} – {plan.End:d}";
+    public static string DateText(this DateOnly date) => date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+
+    public static string PeriodText(this TrainingPlan plan) => $"{plan.Start.DateText()} – {plan.End.DateText()}";
 
     public static string? ProblemText(this TrainingPlans plans, TrainingPlan plan) => plans.Check(plan) switch
     {
