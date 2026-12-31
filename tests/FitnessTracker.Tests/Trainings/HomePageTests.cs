@@ -1,4 +1,5 @@
 using Bunit;
+using FitnessTracker.App.Catalog;
 using FitnessTracker.App.Pages;
 using FitnessTracker.Domain;
 using FitnessTracker.Domain.Plans;
@@ -27,7 +28,11 @@ public sealed class HomePageTests : IDisposable
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();
 
-    public HomePageTests() => _context.Services.AddSingleton<IAppDataStore>(_store);
+    public HomePageTests()
+    {
+        _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog());
+    }
 
     public void Dispose() => _context.Dispose();
 

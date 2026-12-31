@@ -3,7 +3,7 @@
 **Spec:** [0001-trainingsplan-und-gym-protokoll.md](0001-trainingsplan-und-gym-protokoll.md)
 **Status:** In Progress
 **Last updated:** 2026-12-31
-**Current step:** T-009
+**Current step:** T-010
 
 ## Approach
 
@@ -165,8 +165,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Modell für Training und Satz, Start per Tipp, Vorbelegung nach R5 und R6 als Kopie der Planwerte,
   damit Planänderungen Protokolle nicht berühren; nur ein laufendes Training.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC004|FullyQualifiedName~AC011|FullyQualifiedName~AC017|FullyQualifiedName~AC029"`
-- [ ] **Verified (T-009):** —
-- **Notes:** —
+- [x] **Verified (T-009):** 2026-12-31 · rot: 21 neue Testfälle (`Not implemented`, Start-Knopf und Trainingsseite fehlen) · grün: `dotnet test` 136 von 136 (123 Regeln und Oberfläche, 13 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Nicht vor T-012 veröffentlichen: Ein gestartetes Training lässt sich bis dahin weder beenden noch verwerfen und blockiert die Startseite. Das laufende Training liegt vorerst in `AppData.RunningTraining` im selben JSON-Dokument; die im Ansatz geplante Trennung in zwei Dokumente entscheidet T-011. Name und Zählweise werden ins Training kopiert (AC-034). Das Zeilenformat nach §8 steht schon in `TrainingTexts.RowText`; es zeigt höchstens zwei Nachkommastellen, T-010 legt die Eingabegrenze fest.
 
 ### T-010 — Arbeitsblatt ausfüllen
 
@@ -301,20 +301,20 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-001 | T-006, T-007, T-023 | `TrainingPlans.Save`, `TrainingDay.cs`, `PlanEditorPage.razor`, `PlannedExercises.razor` | `AC001_*` (Tests, BrowserTests) | green |
 | AC-002 | T-006, T-023 | `WeeklyGoals.Default`, `PlanEditorPage.razor` | `AC002_*` | green |
 | AC-003 | T-006, T-023 | `TrainingPlans.Check`, `PlanTexts.cs` | `AC003_*` | green |
-| AC-004 | T-009, T-023 | — | — | open |
+| AC-004 | T-009, T-023 | `AppData.StartTraining` | `AC004_*` | green |
 | AC-005 | T-020, T-023 | — | — | open |
 | AC-006 | T-020, T-023 | — | — | open |
 | AC-007 | T-005, T-023 | `ExerciseLibrary.Search`, `HttpExerciseCatalog`, `ExercisesPage.razor` | `AC007_*` (Tests, BrowserTests) | green |
 | AC-008 | T-005, T-023 | `ExerciseLibrary.Rename`/`Describe`, `ExerciseDetailsPage.razor` | `AC008_*`, `AC007_AC008_*` (Browser) | green |
 | AC-009 | T-004, T-023 | `ExerciseLibrary.Add`, `IndexedDbAppDataStore` | `AC009_*` (Tests, BrowserTests) | green |
 | AC-010 | T-008, T-012, T-023 | `TrainingPlan.NextDay`, `Home.razor` | `AC010_*` (Tests, BrowserTests; echte Trainings folgen in T-012) | open |
-| AC-011 | T-009, T-023 | — | — | open |
+| AC-011 | T-009, T-023 | `TrainingHistory.PrefillSets`, `TrainingTexts.cs` | `AC011_*` | green |
 | AC-012 | T-010, T-023 | — | — | open |
 | AC-013 | T-010, T-023 | — | — | open |
 | AC-014 | T-010, T-022, T-023 | — | — | open |
 | AC-015 | T-013, T-023 | — | — | open |
 | AC-016 | T-011, T-023 | — | — | open |
-| AC-017 | T-009, T-011, T-023 | — | — | open |
+| AC-017 | T-009, T-011, T-023 | `AppData.StartTraining`, `Home.razor` | `AC017_*` (Tests, BrowserTests; Unterbrechung folgt in T-011) | open |
 | AC-018 | T-012, T-023 | — | — | open |
 | AC-019 | T-018, T-023 | — | — | open |
 | AC-020 | T-001, T-002, T-003, T-011, T-014, T-023 | `src/FitnessTracker.App/wwwroot/service-worker.published.js`, `src/FitnessTracker.Storage/BrowserStorage.cs` | `OfflineTests.AC020_*` (App-Start; weitere Bereiche in T-011, T-014) | open |
@@ -326,7 +326,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 | AC-026 | T-017, T-023 | — | — | open |
 | AC-027 | T-017, T-023 | — | — | open |
 | AC-028 | T-016, T-023 | — | — | open |
-| AC-029 | T-009, T-023 | — | — | open |
+| AC-029 | T-009, T-023 | `RunningTraining.Start`, `Home.razor`, `TrainingPage.razor` | `AC029_*` (Tests, BrowserTests) | green |
 | AC-030 | T-020, T-023 | — | — | open |
 | AC-031 | T-008, T-023 | `TrainingPlans.CanStart`, `Home.razor` | `AC031_*` | green |
 | AC-032 | T-008, T-023 | `TrainingPlans.NextAfter`, `Home.razor` | `AC032_*`, `AC010_AC032_*` (Browser) | green |
@@ -355,8 +355,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 ## Session handoff
 
-- **Done so far:** Etappen 1 bis 3 (T-001 bis T-007) und T-008: Startseite mit Trainingstagen, nächstem Tag und Planstatus
-- **Next action:** T-009, zuerst rote Tests schreiben und bestätigen lassen
+- **Done so far:** Etappen 1 bis 3 (T-001 bis T-007), T-008 Startseite, T-009 Start eines Trainings mit Vorbelegung (T-009 noch nicht veröffentlicht)
+- **Next action:** T-010, zuerst rote Tests schreiben und bestätigen lassen; Veröffentlichung gesammelt nach T-012
 - **Open decisions:** –
 - **Baseline:** 8c60ceb
 - **Environment:** `dotnet` fehlt im Suchpfad der Claude-Sitzung; vollständiger Pfad

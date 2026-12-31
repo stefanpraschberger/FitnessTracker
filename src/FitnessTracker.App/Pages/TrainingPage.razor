@@ -1,0 +1,39 @@
+@page "/training"
+@using FitnessTracker.Domain
+@using FitnessTracker.Storage
+@inject IAppDataStore Store
+
+<PageTitle>Training</PageTitle>
+
+@if (_data is null)
+{
+    <p>Training wird geladen …</p>
+}
+else if (_data.RunningTraining is { } training)
+{
+    <h1>@training.DayName</h1>
+    <p class="text-secondary">@training.Date.DateText()</p>
+    <ul class="list-group">
+        @foreach (var exercise in training.Exercises)
+        {
+            <li class="list-group-item" data-testid="exercise" @key="exercise.ExerciseId">
+                @exercise.RowText()
+                @if (exercise.Comment is not null)
+                {
+                    <div class="text-secondary">@exercise.Comment</div>
+                }
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Es läuft kein Training.</p>
+    <p><a href="">Zur Startseite</a></p>
+}
+
+@code {
+    private AppData? _data;
+
+    protected override async Task OnInitializedAsync() => _data = await Store.LoadAsync();
+}

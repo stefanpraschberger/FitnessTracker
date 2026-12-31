@@ -1,13 +1,25 @@
 @page "/"
+@using FitnessTracker.App.Catalog
 @using FitnessTracker.Domain
+@using FitnessTracker.Domain.Exercises
 @using FitnessTracker.Domain.Plans
 @using FitnessTracker.Storage
 @inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+@inject NavigationManager Navigation
 @inject TimeProvider Time
 
 <PageTitle>FitnessTracker</PageTitle>
 
 <h1>FitnessTracker</h1>
+
+@if (_data?.RunningTraining is { } running)
+{
+    <div class="alert alert-primary" data-testid="running">
+        <p>@running.DayName läuft seit @running.Date.DateText().</p>
+        <a class="btn btn-primary" href="training">Training fortsetzen</a>
+    </div>
+}
 
 @if (_data is null)
 {
@@ -24,7 +36,16 @@ else if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
             <li class="list-group-item @(isNext ? "border-primary border-2" : "")" data-testid="day"
                 aria-current="@(isNext ? "true" : null)" @key="day.Id">
                 <div class="d-flex justify-content-between align-items-center">
-                    <h2 class="h5 mb-0">@day.Name</h2>
+                    <h2 class="h5 mb-0">
+                        @if (_data.RunningTraining is null && _data.TrainingPlans.CanStart(day.Id, _today))
+                        {
+                            <button type="button" class="btn btn-link stretched-link p-0 fs-5" @onclick="() => StartAsync(day.Id)">@day.Name</button>
+                        }
+                        else
+                        {
+                            @day.Name
+                        }
+                    </h2>
                     @if (isNext)
                     {
                         <span class="badge text-bg-primary">Als Nächstes</span>
@@ -38,12 +59,12 @@ else if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
         }
     </ul>
 }
-else if (_data.TrainingPlans.NextAfter(_today) is { } nextPlan)
+else if (_data.RunningTraining is null && _data.TrainingPlans.NextAfter(_today) is { } nextPlan)
 {
     <p>Plan beginnt am @nextPlan.Start.DateText()</p>
     <p><a href="@($"plaene/{nextPlan.Id}")">@nextPlan.Name</a></p>
 }
-else
+else if (_data.RunningTraining is null)
 {
     <p>@(_data.TrainingPlans.Plans.Count == 0 ? "Noch kein Plan" : "Kein aktiver Plan")</p>
     <p><a class="btn btn-primary" href="plaene/neu">Plan anlegen</a></p>
@@ -51,11 +72,40 @@ else
 
 @code {
     private AppData? _data;
+    private ExerciseLibrary _library = ExerciseLibrary.Empty;
     private DateOnly _today;
 
     protected override async Task OnInitializedAsync()
     {
-        _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
-        _data = await Store.LoadAsync();
+        _today = Today();
+        var catalog = await Catalog.LoadAsync();
+        var data = await Store.LoadAsync();
+        _library = new(catalog, data.OwnExercises);
+        _data = data;
+    }
+
+    private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    private async Task StartAsync(string dayId)
+    {
+        _today = Today();
+        if (_data!.RunningTraining is not null || !_data.TrainingPlans.CanStart(dayId, _today))
+        {
+            return;
+        }
+
+        var before = _data;
+        _data = before.StartTraining(dayId, _library, _today);
+        try
+        {
+            await Store.SaveAsync(_data);
+        }
+        catch
+        {
+            _data = before;
+            throw;
+        }
+
+        Navigation.NavigateTo("training");
     }
 }

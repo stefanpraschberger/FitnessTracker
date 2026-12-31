@@ -5,15 +5,16 @@ Current branch: main
 Current phase: act
 
 ## Now
-Die App ist auf GitHub Pages veröffentlicht und läuft am Handy auch ohne WLAN. Etappe 3 ist fertig: Übungen, Katalog und Pläne mit Trainingstagen, Übungen und Ersatzübungen. Die Startseite zeigt die Trainingstage und den nächsten Tag. Als Nächstes folgt der Start eines Trainings.
+Die App ist auf GitHub Pages veröffentlicht und läuft am Handy auch ohne WLAN. Etappe 3 ist fertig: Übungen, Katalog und Pläne mit Trainingstagen, Übungen und Ersatzübungen. Die Startseite zeigt die Trainingstage und den nächsten Tag. Ein Training lässt sich mit Vorbelegung starten (nur lokal, noch nicht veröffentlicht). Als Nächstes folgt das Arbeitsblatt.
 
 ## Active Spec
 - Spec: [0001 Trainingsplan und Gym-Protokoll](../.specs/active/0001-trainingsplan-und-gym-protokoll.md) (In Progress)
 - Plan: [0001 Plan](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md) (In Progress, 23 Schritte in 10 Etappen)
-- Current task: T-009 (noch nicht begonnen)
-- Acceptance criteria in focus: AC-004, AC-011, AC-017, AC-029
+- Current task: T-010 (noch nicht begonnen)
+- Acceptance criteria in focus: AC-012, AC-013, AC-014, AC-039, AC-040
 
 ## Changed Recently
+- T-009: Training per Tipp starten, Gewichte aus dem letzten Training vorbelegt.
 - T-008: Startseite mit Trainingstagen, nächstem Tag und Planstatus.
 - T-007: Übungen und Ersatzübungen je Trainingstag mit Sätzen, Wiederholungen oder Sekunden und Kommentar.
 - T-006: Pläne mit Zeitraum, Wochenzielen und sortierbaren Trainingstagen; Sprache fest auf Deutsch.
@@ -33,9 +34,9 @@ Die App ist auf GitHub Pages veröffentlicht und läuft am Handy auch ohne WLAN.
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. T-009: Training mit Vorbelegung starten; zuerst rote Tests.
+1. T-010: Arbeitsblatt ausfüllen; zuerst rote Tests. T-009 bis T-012 gesammelt veröffentlichen.
 
 ## Validation
-- Done: Build, Format und 115 von 115 Tests grün (2026-12-31, nach T-008).
+- Done: Build, Format und 136 von 136 Tests grün (2026-12-31, nach T-009).
 - Pending: –
 - Known issues: –
