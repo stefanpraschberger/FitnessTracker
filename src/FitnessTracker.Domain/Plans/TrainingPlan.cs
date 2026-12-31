@@ -1,0 +1,43 @@
+namespace FitnessTracker.Domain.Plans;
+
+public sealed record TrainingDay(string Id, string Name);
+
+public sealed record TrainingPlan(
+    string Id,
+    string Name,
+    DateOnly Start,
+    DateOnly End,
+    WeeklyGoals Goals,
+    IReadOnlyList<TrainingDay> Days)
+{
+    public bool Overlaps(TrainingPlan other) => Start <= other.End && other.Start <= End;
+
+    public TrainingPlan MoveDayUp(string dayId) => MoveDay(dayId, -1);
+
+    public TrainingPlan MoveDayDown(string dayId) => MoveDay(dayId, 1);
+
+    public TrainingPlan RenameDay(string dayId, string name) => this with
+    {
+        Days = [.. Days.Select(day => day.Id == dayId ? day with { Name = name } : day)],
+    };
+
+    public TrainingPlan Trim() => this with
+    {
+        Name = Name.Trim(),
+        Days = [.. Days.Select(day => day with { Name = day.Name.Trim() })],
+    };
+
+    private TrainingPlan MoveDay(string dayId, int offset)
+    {
+        var days = Days.ToList();
+        var index = days.FindIndex(day => day.Id == dayId);
+        var target = index + offset;
+        if (index < 0 || target < 0 || target >= days.Count)
+        {
+            return this;
+        }
+
+        (days[index], days[target]) = (days[target], days[index]);
+        return this with { Days = days };
+    }
+}

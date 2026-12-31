@@ -3,7 +3,7 @@
 **Spec:** [0001-trainingsplan-und-gym-protokoll.md](0001-trainingsplan-und-gym-protokoll.md)
 **Status:** In Progress
 **Last updated:** 2026-12-31
-**Current step:** T-006
+**Current step:** T-007
 
 ## Approach
 
@@ -138,8 +138,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Modell für Plan, Trainingstag und Wochenziele, Prüfung nach R1, Planeditor für Kopfdaten und
   sortierbare Trainingstage. Browsertest für deutsche Datums- und Zahlenformate (aus T-002).
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC001|FullyQualifiedName~AC002|FullyQualifiedName~AC003"`
-- [ ] **Verified (T-006):** —
-- **Notes:** —
+- [x] **Verified (T-006):** 2026-12-31 · rot: 29 neue Testfälle (`Not implemented`, Eingabefelder und Link „Pläne“ fehlen) · sofort grün: ältere gespeicherte Daten bleiben lesbar · grün: `dotnet test` 66 von 66 (56 Regeln und Oberfläche, 10 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Sprache fest auf `de-DE` in `Program.cs`, dazu nur die Sprachdatei `icudt_EFIGS.dat` ([Blazor-Globalisierung](https://learn.microsoft.com/aspnet/core/blazor/globalization-localization), abgerufen 2026-12-31). Wochenziel 0 ist erlaubt. Entfernen geht nur bei noch nicht gespeicherten Trainingstagen, gespeicherte folgen in T-021. Deutsche Dezimalzahlen prüft T-010, weil vorher keine angezeigt werden.
 
 ### T-007 — Übungen und Ersatzübungen zuordnen
 
@@ -298,9 +298,9 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 | Acceptance criterion | Steps | Code / files | Test | State |
 | --- | --- | --- | --- | --- |
-| AC-001 | T-006, T-007, T-023 | — | — | open |
-| AC-002 | T-006, T-023 | — | — | open |
-| AC-003 | T-006, T-023 | — | — | open |
+| AC-001 | T-006, T-007, T-023 | `TrainingPlans.Save`, `PlanEditorPage.razor` | `AC001_*` (Tests, BrowserTests; Übungen folgen in T-007) | open |
+| AC-002 | T-006, T-023 | `WeeklyGoals.Default`, `PlanEditorPage.razor` | `AC002_*` | green |
+| AC-003 | T-006, T-023 | `TrainingPlans.Check`, `PlanTexts.cs` | `AC003_*` | green |
 | AC-004 | T-009, T-023 | — | — | open |
 | AC-005 | T-020, T-023 | — | — | open |
 | AC-006 | T-020, T-023 | — | — | open |
@@ -355,8 +355,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 
 ## Session handoff
 
-- **Done so far:** T-001 bis T-005: Gerüst, Veröffentlichung, eigene Übungen, Übungskatalog mit Suche und Detailseite
-- **Next action:** T-006, zuerst rote Tests schreiben und bestätigen lassen
+- **Done so far:** T-001 bis T-006: Gerüst, Veröffentlichung, Übungen mit Katalog, Pläne mit Zeitraum, Wochenzielen und Trainingstagen
+- **Next action:** T-007, zuerst rote Tests schreiben und bestätigen lassen
 - **Open decisions:** –
 - **Baseline:** 8c60ceb
 - **Environment:** `dotnet` fehlt im Suchpfad der Claude-Sitzung; vollständiger Pfad

@@ -1,0 +1,159 @@
+@page "/plaene/neu"
+@page "/plaene/{Id}"
+@using FitnessTracker.Domain
+@using FitnessTracker.Domain.Plans
+@using FitnessTracker.Storage
+@inject IAppDataStore Store
+@inject NavigationManager Navigation
+
+<PageTitle>Plan</PageTitle>
+
+<p><a href="plaene">Zurück zur Liste</a></p>
+
+@if (!_isLoaded)
+{
+    <p>Plan wird geladen …</p>
+}
+else if (_plan is null)
+{
+    <div class="text-danger" role="alert">Diesen Plan gibt es nicht.</div>
+}
+else
+{
+    <h1>@(Id is null ? "Neuer Plan" : "Plan bearbeiten")</h1>
+
+    <form @onsubmit="SaveAsync">
+        <div class="mb-3">
+            <label class="form-label" for="plan-name">Name des Plans</label>
+            <input id="plan-name" class="form-control" autocomplete="off" @bind="_name" @bind:event="oninput" />
+        </div>
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label" for="plan-start">Beginn</label>
+                <input id="plan-start" type="date" class="form-control" @bind="_start" />
+            </div>
+            <div class="col">
+                <label class="form-label" for="plan-end">Ende</label>
+                <input id="plan-end" type="date" class="form-control" @bind="_end" />
+            </div>
+        </div>
+
+        <h2 class="h5">Wochenziele</h2>
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label" for="goal-gym">Gym</label>
+                <input id="goal-gym" type="number" inputmode="numeric" class="form-control" @bind="_gym" />
+            </div>
+            <div class="col">
+                <label class="form-label" for="goal-hiit">HIIT</label>
+                <input id="goal-hiit" type="number" inputmode="numeric" class="form-control" @bind="_hiit" />
+            </div>
+            <div class="col">
+                <label class="form-label" for="goal-mobility">Mobilität</label>
+                <input id="goal-mobility" type="number" inputmode="numeric" class="form-control" @bind="_mobility" />
+            </div>
+        </div>
+
+        <h2 class="h5">Trainingstage</h2>
+        @for (var index = 0; index < _plan.Days.Count; index++)
+        {
+            var day = _plan.Days[index];
+            var label = $"Trainingstag {index + 1}";
+            <div class="mb-3" @key="day.Id">
+                <label class="form-label" for="@($"day-{index + 1}")">@label</label>
+                <div class="input-group">
+                    <input id="@($"day-{index + 1}")" class="form-control" autocomplete="off" value="@day.Name"
+                           @oninput="change => RenameDay(day.Id, change)" />
+                    <button type="button" class="btn btn-outline-secondary" aria-label="@($"{label} nach oben")"
+                            disabled="@(index == 0)" @onclick="() => _plan = _plan.MoveDayUp(day.Id)">↑</button>
+                    <button type="button" class="btn btn-outline-secondary" aria-label="@($"{label} nach unten")"
+                            disabled="@(index == _plan.Days.Count - 1)" @onclick="() => _plan = _plan.MoveDayDown(day.Id)">↓</button>
+                    @if (!_savedDayIds.Contains(day.Id))
+                    {
+                        <button type="button" class="btn btn-outline-danger" aria-label="@($"{label} entfernen")"
+                                @onclick="() => RemoveDay(day.Id)">✕</button>
+                    }
+                </div>
+            </div>
+        }
+        <button id="add-day" type="button" class="btn btn-outline-primary mb-4" @onclick="AddDay">Trainingstag hinzufügen</button>
+
+        @if (_reason is not null)
+        {
+            <div class="text-danger mb-3" role="alert">@_reason</div>
+        }
+        <div>
+            <button type="submit" class="btn btn-primary">Speichern</button>
+        </div>
+    </form>
+}
+
+@code {
+    private AppData _data = AppData.Empty;
+    private HashSet<string> _savedDayIds = [];
+    private TrainingPlan? _plan;
+    private bool _isLoaded;
+    private string _name = "";
+    private DateOnly? _start;
+    private DateOnly? _end;
+    private int _gym;
+    private int _hiit;
+    private int _mobility;
+    private string? _reason;
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _data = await Store.LoadAsync();
+        if (Id is null)
+        {
+            _plan = new(NewId(), "", default, default, WeeklyGoals.Default, [new(NewId(), "")]);
+        }
+        else if (_data.TrainingPlans.Find(Id) is { } saved)
+        {
+            _plan = saved;
+            _start = saved.Start;
+            _end = saved.End;
+            _savedDayIds = [.. saved.Days.Select(day => day.Id)];
+        }
+
+        if (_plan is not null)
+        {
+            _name = _plan.Name;
+            (_gym, _hiit, _mobility) = _plan.Goals;
+        }
+
+        _isLoaded = true;
+    }
+
+    private static string NewId() => Guid.NewGuid().ToString();
+
+    private void AddDay() => _plan = _plan! with { Days = [.. _plan.Days, new(NewId(), "")] };
+
+    private void RemoveDay(string dayId) =>
+        _plan = _plan! with { Days = [.. _plan.Days.Where(day => day.Id != dayId)] };
+
+    private void RenameDay(string dayId, ChangeEventArgs change) =>
+        _plan = _plan!.RenameDay(dayId, change.Value?.ToString() ?? "");
+
+    private async Task SaveAsync()
+    {
+        if (_start is not { } start || _end is not { } end)
+        {
+            _reason = PlanTexts.DatesMissing;
+            return;
+        }
+
+        var plan = (_plan! with { Name = _name, Start = start, End = end, Goals = new(_gym, _hiit, _mobility) }).Trim();
+        _reason = _data.TrainingPlans.ProblemText(plan);
+        if (_reason is not null)
+        {
+            return;
+        }
+
+        await Store.SaveAsync(_data with { TrainingPlans = _data.TrainingPlans.Save(plan) });
+        Navigation.NavigateTo("plaene");
+    }
+}

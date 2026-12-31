@@ -1,3 +1,4 @@
+using System.Globalization;
 using FitnessTracker.App;
 using FitnessTracker.App.Catalog;
 using FitnessTracker.Storage;
@@ -12,6 +13,10 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 builder.Services.AddScoped<BrowserStorage>();
 builder.Services.AddScoped<IAppDataStore, IndexedDbAppDataStore>();
 builder.Services.AddScoped<IExerciseCatalog, HttpExerciseCatalog>();
+
+var german = new CultureInfo("de-DE");
+CultureInfo.DefaultThreadCurrentCulture = german;
+CultureInfo.DefaultThreadCurrentUICulture = german;
 
 var host = builder.Build();
 await host.Services.GetRequiredService<BrowserStorage>().RequestPersistenceAsync();

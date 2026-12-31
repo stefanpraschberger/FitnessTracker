@@ -1,0 +1,42 @@
+@page "/plaene"
+@using FitnessTracker.Domain.Plans
+@using FitnessTracker.Storage
+@inject IAppDataStore Store
+
+<PageTitle>Pläne</PageTitle>
+
+<h1>Pläne</h1>
+
+@if (_plans is null)
+{
+    <p>Pläne werden geladen …</p>
+}
+else
+{
+    <p><a class="btn btn-primary" href="plaene/neu">Plan anlegen</a></p>
+
+    @if (_plans.Count == 0)
+    {
+        <p>Noch kein Plan.</p>
+    }
+
+    <ul class="list-group">
+        @foreach (var plan in _plans)
+        {
+            <li class="list-group-item" data-testid="plan" @key="plan.Id">
+                <a href="@($"plaene/{plan.Id}")">@plan.Name</a>
+                <div class="text-secondary">@plan.PeriodText()</div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private IReadOnlyList<TrainingPlan>? _plans;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Store.LoadAsync();
+        _plans = [.. data.TrainingPlans.Plans.OrderBy(plan => plan.Start)];
+    }
+}
