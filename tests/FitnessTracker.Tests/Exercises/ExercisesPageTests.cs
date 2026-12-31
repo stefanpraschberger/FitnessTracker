@@ -1,4 +1,5 @@
 using Bunit;
+using FitnessTracker.App.Catalog;
 using FitnessTracker.App.Pages;
 using FitnessTracker.Domain.Exercises;
 using FitnessTracker.Storage;
@@ -11,7 +12,11 @@ public sealed class ExercisesPageTests : IDisposable
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();
 
-    public ExercisesPageTests() => _context.Services.AddSingleton<IAppDataStore>(_store);
+    public ExercisesPageTests()
+    {
+        _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog());
+    }
 
     public void Dispose() => _context.Dispose();
 
@@ -50,6 +55,19 @@ public sealed class ExercisesPageTests : IDisposable
 
         Assert.Equal(reason, page.Find("[role=alert]").TextContent.Trim());
         Assert.Single(_store.Data.OwnExercises.Exercises);
+    }
+
+    [Fact]
+    public void AC007_catalog_exercises_are_listed_and_link_to_their_details()
+    {
+        _context.Services.AddSingleton<IExerciseCatalog>(
+            new InMemoryExerciseCatalog(new Exercise("Squat", "Squat") { OriginalName = "Squat" }));
+
+        var page = _context.Render<ExercisesPage>();
+
+        var exercise = Assert.Single(page.FindAll("[data-testid=exercise]"));
+        Assert.Equal("Squat", exercise.TextContent.Trim());
+        Assert.Equal("uebungen/Squat", exercise.QuerySelector("a")!.GetAttribute("href"));
     }
 
     private static void AddExercise(IRenderedComponent<ExercisesPage> page, string name)

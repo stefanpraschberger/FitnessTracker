@@ -24,7 +24,7 @@
 <input id="exercise-search" type="search" class="form-control mb-3" @bind="_searchText" @bind:event="oninput" />
 
 <ul class="list-group">
-    @foreach (var exercise in _data.OwnExercises.Search(_searchText))
+    @foreach (var exercise in Library.Search(_searchText))
     {
         <li class="list-group-item" data-testid="exercise" @key="exercise.Id">@exercise.Name</li>
     }
@@ -36,11 +36,13 @@
     private string _searchText = "";
     private string? _reason;
 
+    private ExerciseLibrary Library => new([], _data.OwnExercises);
+
     protected override async Task OnInitializedAsync() => _data = await Store.LoadAsync();
 
     private async Task AddAsync()
     {
-        _reason = _data.OwnExercises.CheckName(_name) switch
+        _reason = Library.CheckName(_name) switch
         {
             NameProblem.Empty => "Bitte gib einen Namen ein.",
             NameProblem.Duplicate => "Es gibt schon eine Übung mit diesem Namen.",
@@ -51,7 +53,7 @@
             return;
         }
 
-        var updated = _data with { OwnExercises = _data.OwnExercises.Add(Guid.NewGuid(), _name) };
+        var updated = _data with { OwnExercises = Library.Add(Guid.NewGuid().ToString(), _name).Saved };
         await Store.SaveAsync(updated);
         _data = updated;
         _name = "";

@@ -9,7 +9,7 @@
 
 ## Build / Run
 - Solution: `FitnessTracker.slnx`; gemeinsame Einstellungen in `Directory.Build.props` (Warnungen sind Fehler).
-- Bauen: `dotnet build`; lokal starten: `dotnet run --project src/FitnessTracker.App` (Adresse endet auf `/FitnessTracker/`).
+- Bauen: `dotnet build`; lokal starten: `dotnet run --project src/FitnessTracker.App --launch-profile http -- --pathbase=/FitnessTracker`, dann `http://localhost:5278/FitnessTracker/` öffnen. Ohne das Argument findet die App ihre Dateien nicht, weil `dotnet run` den Pfad aus `launchSettings.json` nicht übernimmt.
 - Veröffentlichen: Push auf `main` startet `.github/workflows/pages.yml` (Build, Format, Tests ohne Browsertests, GitHub Pages).
 
 ## Test

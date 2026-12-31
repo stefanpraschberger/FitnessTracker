@@ -6,9 +6,11 @@ public enum CountingMode
     Seconds,
 }
 
-public sealed record Exercise(Guid Id, string Name)
+public sealed record Exercise(string Id, string Name)
 {
-    public CountingMode CountingMode { get; init; } = CountingMode.Repetitions;
+    public string? OriginalName { get; init; }
 
     public string? Description { get; init; }
+
+    public CountingMode CountingMode { get; init; } = CountingMode.Repetitions;
 }
