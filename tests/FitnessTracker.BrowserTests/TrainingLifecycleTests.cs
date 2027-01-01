@@ -39,7 +39,7 @@ public class TrainingLifecycleTests(PublishedApp app)
         await page.Locator("#finish").ClickAsync();
 
         await Assertions.Expect(page.GetByTestId("running")).ToHaveCountAsync(0);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Push-Day" }).ClickAsync();
+        await TrainingTests.StartDayAsync(page, "Push-Day");
         await Assertions.Expect(page.Locator("#exercise-1-weight-1")).ToHaveValueAsync("17,5");
     }
 }

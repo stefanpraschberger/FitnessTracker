@@ -20,13 +20,13 @@ public class OfflineAreaTests(PublishedApp app)
         await page.Locator("#activity-skiing").ClickAsync();
         await Assertions.Expect(page.GetByTestId("week-entry").Filter(new() { HasText = "Skifahren" }))
             .ToHaveTextAsync("Skifahren 1");
-        await page.GetByRole(AriaRole.Link, new() { Name = "Pläne" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Pläne", Exact = true }).ClickAsync();
         await Assertions.Expect(page.GetByText("Noch kein Plan.")).ToBeVisibleAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = "Übungen" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Übungen", Exact = true }).ClickAsync();
         await page.Locator("#exercise-search").FillAsync("plank");
         await page.GetByRole(AriaRole.Link, new() { Name = "Plank", Exact = true }).ClickAsync();
 
-        await Assertions.Expect(page.Locator("#exercise-description")).ToHaveValueAsync(
+        await Assertions.Expect(page.GetByTestId("description")).ToContainTextAsync(
             new System.Text.RegularExpressions.Regex("prone position"));
     }
 }

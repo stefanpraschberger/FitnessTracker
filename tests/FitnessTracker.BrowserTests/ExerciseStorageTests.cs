@@ -37,6 +37,7 @@ public class ExerciseStorageTests(PublishedApp app)
             await OpenExercisesAsync(page, server);
             await page.EvaluateAsync("() => navigator.serviceWorker.ready.then(() => true)");
             await page.GetByRole(AriaRole.Link, new() { Name = "Plank", Exact = true }).ClickAsync();
+            await page.Locator("#edit-exercise").ClickAsync();
             await page.GetByLabel("Name der Übung").FillAsync("Unterarmstütz");
             await page.GetByRole(AriaRole.Button, new() { Name = "Speichern" }).ClickAsync();
             await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Gespeichert.");

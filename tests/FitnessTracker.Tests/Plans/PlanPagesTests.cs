@@ -195,9 +195,9 @@ public sealed class PlanPagesTests : IDisposable
     [Fact]
     public async Task AC001_data_saved_before_plans_existed_can_still_be_loaded()
     {
-        _context.JSInterop.SetupModule("./_content/FitnessTracker.Storage/document-store.js")
-            .Setup<string?>("read", "data")
-            .SetResult("""{"ownExercises":{"exercises":[{"id":"own","name":"Wandsitz","countingMode":"Seconds"}]}}""");
+        var module = _context.JSInterop.SetupModule("./_content/FitnessTracker.Storage/document-store.js");
+        module.Setup<string?>("read", "data").SetResult("""{"ownExercises":{"exercises":[{"id":"own","name":"Wandsitz","countingMode":"Seconds"}]}}""");
+        module.SetupVoid("write", _ => true).SetVoidResult();
 
         var data = await new IndexedDbAppDataStore(_context.JSInterop.JSRuntime).LoadAsync();
 

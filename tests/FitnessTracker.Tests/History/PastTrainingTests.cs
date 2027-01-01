@@ -119,7 +119,8 @@ public sealed class PastTrainingTests : IDisposable
     {
         await _store.SaveAsync(AppData.Empty with
         {
-            TrainingPlans = new([Winter]), TrainingDays = Days,
+            TrainingPlans = new([Winter]),
+            TrainingDays = Days,
             RunningTraining = new("winter", "push", "Push-Day", Today, []),
         });
 
