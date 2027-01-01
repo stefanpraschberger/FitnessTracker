@@ -6,7 +6,6 @@ using FitnessTracker.Domain.Exercises;
 using FitnessTracker.Domain.Plans;
 using FitnessTracker.Domain.Trainings;
 using FitnessTracker.Storage;
-using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FitnessTracker.Tests.Trainings;
@@ -21,10 +20,10 @@ public sealed class TrainingPageTests : IDisposable
         new DateOnly(2027, 1, 1),
         new DateOnly(2027, 3, 1),
         WeeklyGoals.Default,
-        [
-            new("push", "Push-Day") { Exercises = [new(new("press", 3, 10, "langsam"))] },
-            new("full", "Ganzkörpertag"),
-        ]);
+        ["push", "full"]);
+
+    private static readonly TrainingDays Days = new(
+        [new("push", "Push-Day") { Exercises = [new(new("press", 3, 10))] }, new("full", "Ganzkörpertag")]);
 
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();
@@ -39,19 +38,6 @@ public sealed class TrainingPageTests : IDisposable
 
     public void Dispose() => _context.Dispose();
 
-    [Fact]
-    public async Task AC029_one_tap_on_a_training_day_starts_and_opens_the_training()
-    {
-        await _store.SaveAsync(AppData.Empty with { TrainingPlans = new([Winter]) });
-        var home = _context.Render<Home>();
-
-        Assert.Single(home.FindAll("[data-testid=day] button")).Click();
-
-        Assert.Equal("push", _store.Data.RunningTraining?.DayId);
-        Assert.Equal(Today, _store.Data.RunningTraining?.Date);
-        Assert.EndsWith("/training", _context.Services.GetRequiredService<NavigationManager>().Uri);
-    }
-
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -60,6 +46,7 @@ public sealed class TrainingPageTests : IDisposable
         await _store.SaveAsync(AppData.Empty with
         {
             TrainingPlans = new(hasActivePlan ? [Winter] : []),
+            TrainingDays = Days,
             RunningTraining = Running(new TrainingSet(10, 20)),
         });
 
@@ -72,7 +59,7 @@ public sealed class TrainingPageTests : IDisposable
     }
 
     [Fact]
-    public async Task AC011_training_shows_the_prefilled_values_and_the_comment()
+    public async Task AC011_training_shows_the_prefilled_values_and_the_note()
     {
         await _store.SaveAsync(AppData.Empty with
         {
@@ -119,5 +106,5 @@ public sealed class TrainingPageTests : IDisposable
         "push",
         "Push-Day",
         Today,
-        [new("press", "Schulterdrücken", CountingMode.Repetitions, sets) { Comment = "langsam" }]);
+        [new("press", "Schulterdrücken", CountingMode.Repetitions, sets) { Note = "langsam" }]);
 }

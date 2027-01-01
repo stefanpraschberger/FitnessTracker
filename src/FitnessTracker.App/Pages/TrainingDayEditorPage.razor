@@ -1,0 +1,153 @@
+@page "/trainingstage/neu"
+@page "/trainingstage/{Id}/bearbeiten"
+@page "/trainingstage/{CopyFrom}/kopieren"
+@inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+
+<PageTitle>Trainingstag</PageTitle>
+
+<p><a href="@BackLink">Zurück</a></p>
+
+@if (_data is null)
+{
+    <p>Trainingstag wird geladen …</p>
+}
+else if (_day is null)
+{
+    <div class="text-danger" role="alert">Diesen Trainingstag gibt es nicht.</div>
+}
+else
+{
+    <h1>@Title</h1>
+
+    <form @onsubmit="SaveAsync">
+        <div class="mb-3">
+            <label class="form-label" for="day-name">Name des Trainingstags</label>
+            <input id="day-name" class="form-control form-control-lg" autocomplete="off" placeholder="z. B. Pushday"
+                   @bind="_name" @bind:event="oninput" />
+        </div>
+
+        <h2 class="h5">Übungen</h2>
+        <PlannedExercises Day="_day" Library="_library" FormId="@NoSubmitFormId" DayChanged="changed => _day = changed" />
+
+        @if (_reason is not null)
+        {
+            <div class="text-danger mt-3" role="alert">@_reason</div>
+        }
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Speichern</button>
+    </form>
+    <form id="@NoSubmitFormId" @onsubmit="() => { }"></form>
+
+    @if (Id is not null)
+    {
+        <div class="mt-4">
+            <ConfirmButton Id="delete-day" Question="Diesen Trainingstag wirklich löschen? Deine Trainings bleiben erhalten."
+                           Confirmed="DeleteAsync">
+                Trainingstag löschen
+            </ConfirmButton>
+            @if (_deleteReason is not null)
+            {
+                <div class="text-danger mt-2" role="alert">@_deleteReason</div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private const string NoSubmitFormId = "no-submit";
+    private const string SaveFailed = "Der Trainingstag konnte nicht gespeichert werden.";
+
+    private AppData? _data;
+    private ExerciseLibrary _library = ExerciseLibrary.Empty;
+    private TrainingDay? _day;
+    private string _name = "";
+    private string? _reason;
+    private string? _deleteReason;
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [Parameter]
+    public string? CopyFrom { get; set; }
+
+    private string BackLink => (Id ?? CopyFrom) is { } dayId ? $"trainingstage/{dayId}" : "trainingstage";
+
+    private string Title => (Id, CopyFrom) switch
+    {
+        (not null, _) => "Trainingstag bearbeiten",
+        (_, not null) => "Trainingstag kopieren",
+        _ => "Neuer Trainingstag",
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var catalog = await Catalog.LoadAsync();
+        var data = await Store.LoadAsync();
+        _library = new(catalog, data.OwnExercises);
+        _day = (Id, CopyFrom) switch
+        {
+            (not null, _) => data.TrainingDays.Find(Id),
+            (_, not null) => data.TrainingDays.Find(CopyFrom) is { } source ? source with { Id = NewId(), Name = "" } : null,
+            _ => new(NewId(), ""),
+        };
+        _name = _day?.Name ?? "";
+        _data = data;
+    }
+
+    private static string NewId() => Guid.NewGuid().ToString();
+
+    private async Task SaveAsync()
+    {
+        var day = _day! with { Name = _name };
+        _reason = _data!.TrainingDays.Check(day).ToMessage();
+        if (_reason is not null)
+        {
+            return;
+        }
+
+        if (await TrySaveAsync(_data with { TrainingDays = _data.TrainingDays.Save(day) }))
+        {
+            Navigation.NavigateTo($"trainingstage/{day.Id}");
+        }
+        else
+        {
+            _reason = SaveFailed;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        var today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+        var plans = _data!.PlansKeepingDay(Id!, today);
+        if (plans.Count > 0)
+        {
+            var names = string.Join(", ", plans.Select(plan => $"„{plan.Name}“"));
+            _deleteReason = $"Der Trainingstag ist noch zugewiesen: {names}. Entferne ihn zuerst dort.";
+            return;
+        }
+
+        if (await TrySaveAsync(_data.DeleteDay(Id!, today)))
+        {
+            Navigation.NavigateTo("trainingstage");
+        }
+        else
+        {
+            _deleteReason = "Der Trainingstag konnte nicht gelöscht werden.";
+        }
+    }
+
+    private async Task<bool> TrySaveAsync(AppData data)
+    {
+        try
+        {
+            await Store.SaveAsync(data);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+}

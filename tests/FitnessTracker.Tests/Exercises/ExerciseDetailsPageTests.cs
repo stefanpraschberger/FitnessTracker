@@ -15,6 +15,7 @@ public sealed class ExerciseDetailsPageTests : IDisposable
     public ExerciseDetailsPageTests()
     {
         _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(new DateOnly(2027, 1, 15)));
         _context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog(
             new Exercise("Plank", "Plank") { OriginalName = "Plank", Description = "Hold the position." },
             new Exercise("Squat", "Squat") { OriginalName = "Squat" }));
@@ -67,6 +68,10 @@ public sealed class ExerciseDetailsPageTests : IDisposable
         Assert.Equal("Diese Übung gibt es nicht.", page.Find("[role=alert]").TextContent.Trim());
     }
 
-    private IRenderedComponent<ExerciseDetailsPage> RenderPlank() =>
-        _context.Render<ExerciseDetailsPage>(parameters => parameters.Add(page => page.Id, "Plank"));
+    private IRenderedComponent<ExerciseDetailsPage> RenderPlank()
+    {
+        var page = _context.Render<ExerciseDetailsPage>(parameters => parameters.Add(page => page.Id, "Plank"));
+        page.Find("#edit-exercise").Click();
+        return page;
+    }
 }

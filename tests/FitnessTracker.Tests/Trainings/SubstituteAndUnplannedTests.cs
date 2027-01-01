@@ -44,7 +44,6 @@ public sealed class SubstituteAndUnplannedTests : IDisposable
 
         var exercise = Assert.Single(_store.Data.RunningTraining!.Exercises);
         Assert.Equal("dips", exercise.ExerciseId);
-        Assert.Equal("eng", exercise.Comment);
         Assert.Equal([new(8, 5), new(8, 5)], exercise.Sets);
         Assert.Contains("Dips: 8 Wdh. × 5 / 5 kg", page.Find("[data-testid=exercise]").TextContent);
 
@@ -80,13 +79,13 @@ public sealed class SubstituteAndUnplannedTests : IDisposable
     public async Task AC042_added_exercise_without_history_gets_defaults_and_the_plan_stays()
     {
         var page = await StartAsync();
-        var plans = _store.Data.TrainingPlans;
+        var days = _store.Data.TrainingDays;
 
         Add(page, "Plank");
 
         var added = _store.Data.RunningTraining!.Exercises[1];
         Assert.Equal([new(30, null), new(30, null), new(30, null)], added.Sets);
-        Assert.Same(plans, _store.Data.TrainingPlans);
+        Assert.Same(days, _store.Data.TrainingDays);
     }
 
     [Fact]
@@ -128,13 +127,9 @@ public sealed class SubstituteAndUnplannedTests : IDisposable
             TrainingPlans = new(
             [
                 new("winter", "Winter", new(2027, 1, 1), new(2027, 3, 1), WeeklyGoals.Default,
-                [
-                    new("push", "Push-Day")
-                    {
-                        Exercises = [new(new("press", 3, 10), new("dips", 2, 8, "eng"))],
-                    },
-                ]),
+                    ["push"]),
             ]),
+            TrainingDays = new([new("push", "Push-Day") { Exercises = [new(new("press", 3, 10), new("dips", 2, 8))] }]),
             FinishedTrainings =
             [
                 new("winter", "push", Today.AddDays(-7))

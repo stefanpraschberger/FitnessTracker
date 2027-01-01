@@ -108,6 +108,7 @@ else
             BackupProblem.Unreadable => "Die Datei ist unlesbar.",
             BackupProblem.Incomplete => "Die Datei ist unvollständig: Eine Pflichtangabe fehlt oder ein Eintrag verweist ins Leere.",
             BackupProblem.NewerVersion => "Die Datei stammt aus einer neueren Version der App. Bitte aktualisiere zuerst die App.",
+            BackupProblem.OlderVersion => "Die Datei stammt aus einer älteren Version der App ohne eigenständige Trainingstage und kann nicht eingelesen werden.",
             _ => null,
         };
         _pending = content.Problem == BackupProblem.None ? content : null;
@@ -115,7 +116,7 @@ else
 
     private async Task ImportAsync()
     {
-        var data = _pending!.Data!;
+        var data = _pending!.Data! with { ShowsUpdateNotice = _data!.ShowsUpdateNotice };
         try
         {
             await Store.SaveAsync(data);

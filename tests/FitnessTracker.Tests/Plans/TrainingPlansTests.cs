@@ -10,7 +10,7 @@ public class TrainingPlansTests
         new DateOnly(2027, 1, 1),
         new DateOnly(2027, 3, 1),
         new WeeklyGoals(3, 1, 3),
-        [new("push", "Push-Day"), new("pull", "Pull-Day"), new("full", "Ganzkörpertag")]);
+        ["push", "pull", "full"]);
 
     [Fact]
     public void AC002_default_goals_are_three_gym_one_hiit_three_mobility()
@@ -35,11 +35,11 @@ public class TrainingPlansTests
     }
 
     [Fact]
-    public void AC001_plan_without_required_values_is_rejected()
+    public void AC001_AC103_AC116_plan_without_required_values_is_rejected()
     {
         AssertRejected(PlanProblem.NameMissing, Winter with { Name = " " });
-        AssertRejected(PlanProblem.DayMissing, Winter with { Days = [] });
-        AssertRejected(PlanProblem.DayNameMissing, Winter with { Days = [new("push", " ")] });
+        AssertRejected(PlanProblem.DayMissing, Winter with { DayIds = [] });
+        AssertRejected(PlanProblem.DuplicateDay, Winter with { DayIds = ["push", "push"] });
     }
 
     [Fact]
@@ -91,15 +91,13 @@ public class TrainingPlansTests
     }
 
     [Fact]
-    public void AC001_training_days_can_be_reordered()
+    public void AC115_training_days_can_be_reordered()
     {
-        Assert.Equal(["pull", "push", "full"], DayIds(Winter.MoveDayUp("pull")));
-        Assert.Equal(["push", "full", "pull"], DayIds(Winter.MoveDayDown("pull")));
-        Assert.Equal(["push", "pull", "full"], DayIds(Winter.MoveDayUp("push")));
-        Assert.Equal(["push", "pull", "full"], DayIds(Winter.MoveDayDown("full")));
+        Assert.Equal(["pull", "push", "full"], Winter.MoveDayUp("pull").DayIds);
+        Assert.Equal(["push", "full", "pull"], Winter.MoveDayDown("pull").DayIds);
+        Assert.Equal(["push", "pull", "full"], Winter.MoveDayUp("push").DayIds);
+        Assert.Equal(["push", "pull", "full"], Winter.MoveDayDown("full").DayIds);
     }
-
-    private static IEnumerable<string> DayIds(TrainingPlan plan) => plan.Days.Select(day => day.Id);
 
     private static void AssertRejected(PlanProblem expected, TrainingPlan plan)
     {

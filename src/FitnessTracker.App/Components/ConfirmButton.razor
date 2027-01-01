@@ -3,7 +3,7 @@
     <div class="alert alert-warning mt-2" data-testid="confirm">
         <p class="mb-2">@Question</p>
         <button id="@($"{Id}-confirm")" type="button" class="btn btn-danger me-2" @onclick="ConfirmAsync">@ConfirmText</button>
-        <button id="@($"{Id}-cancel")" type="button" class="btn btn-outline-secondary" @onclick="() => _isAsking = false">Abbrechen</button>
+        <button id="@($"{Id}-cancel")" type="button" class="btn btn-outline-secondary" @onclick="() => _isAsking = false">@CancelText</button>
     </div>
 }
 else
@@ -22,6 +22,9 @@ else
 
     [Parameter]
     public string ConfirmText { get; set; } = "Ja, löschen";
+
+    [Parameter]
+    public string CancelText { get; set; } = "Abbrechen";
 
     [Parameter]
     public string ButtonClass { get; set; } = "btn-outline-danger";

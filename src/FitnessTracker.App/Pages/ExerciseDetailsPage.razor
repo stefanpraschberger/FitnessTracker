@@ -107,7 +107,7 @@ else
 
     private async Task DeleteAsync()
     {
-        if (_data.IsPlanned(Id))
+        if (_data.TrainingDays.Containing(Id).Count > 0)
         {
             _deleteReason = "Die Übung steht noch in einem Plan. Entferne sie zuerst aus dem Plan.";
             return;

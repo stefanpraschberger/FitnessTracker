@@ -20,8 +20,10 @@ else if (_data.RunningTraining is { } training)
         {
             var exercise = training.Exercises[index];
             var number = index + 1;
+            var history = _data.HistoryFor(training.Date, _today);
             var key = exercise.IsSubstitute ? exercise.Alternative!.ExerciseId : exercise.ExerciseId;
-            <WorksheetRow @key="key" Exercise="exercise" Number="number"
+            <WorksheetRow @key="key" Exercise="exercise" Number="number" Today="_today"
+                          Hint="history.Hint(exercise.ExerciseId)" Units="history.Units(exercise.ExerciseId)"
                           Description="@_library.Find(exercise.ExerciseId)?.Description"
                           ImageUrls="CatalogImages.UrlsFor(_library.Find(exercise.ExerciseId))" ExerciseChanged="ChangeAsync">
                 @if (exercise.Alternative is { } alternative)
@@ -50,7 +52,13 @@ else if (_data.RunningTraining is { } training)
     }
 
     <div class="mt-4">
-        <button id="finish" type="button" class="btn btn-success btn-lg me-3" @onclick="FinishAsync">Training beenden</button>
+        <div class="mb-3">
+            <ConfirmButton Id="finish" ButtonClass="btn-success btn-lg" AsksFirst="training.LosesNotesOnFinish"
+                           Question="Keine Übung ist erledigt. Das Training wird nicht gespeichert, und deine Anmerkungen gehen verloren."
+                           ConfirmText="Trotzdem beenden" CancelText="Weitermachen" Confirmed="FinishAsync">
+                Training beenden
+            </ConfirmButton>
+        </div>
         <ConfirmButton Id="discard" Question="Training mit erledigten Übungen wirklich verwerfen?" ConfirmText="Ja, verwerfen"
                        AsksFirst="training.Exercises.Any(exercise => exercise.IsDone)" Confirmed="DiscardAsync">
             Verwerfen
@@ -66,17 +74,21 @@ else
 @code {
     private AppData? _data;
     private ExerciseLibrary _library = ExerciseLibrary.Empty;
+    private DateOnly _today;
     private Func<Task>? _retry;
     private bool _isSearching;
     private string? _reason;
 
     protected override async Task OnInitializedAsync()
     {
+        _today = Today();
         var catalog = await Catalog.LoadAsync();
         var data = await Store.LoadAsync();
         _library = new(catalog, data.OwnExercises);
         _data = data;
     }
+
+    private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
 
     private Task ChangeAsync(TrainingExercise changed) =>
         KeepAsync(_data! with { RunningTraining = _data.RunningTraining!.Change(changed) });
@@ -100,7 +112,7 @@ else
 
         _reason = null;
         _isSearching = false;
-        return KeepAsync(_data.AddExercise(exercise.Id, _library, DateOnly.FromDateTime(Time.GetLocalNow().DateTime)));
+        return KeepAsync(_data.AddExercise(exercise.Id, _library, _today));
     }
 
     private Task FinishAsync() => LeaveAsync(_data!.FinishTraining());

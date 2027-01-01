@@ -10,13 +10,17 @@ public sealed record TrainingExercise(
     CountingMode CountingMode,
     IReadOnlyList<TrainingSet> Sets)
 {
-    public string? Comment { get; init; }
+    public string? Note { get; init; }
 
     public bool IsDone { get; init; }
 
     public bool IsSubstitute { get; init; }
 
     public TrainingExercise? Alternative { get; init; }
+
+    public decimal? TotalWeight => CountingMode == CountingMode.Seconds || Sets.All(set => set.Weight is null)
+        ? null
+        : Sets.Sum(set => set.Amount * (set.Weight ?? 0));
 
     public TrainingExercise Switch()
     {

@@ -115,7 +115,7 @@ public sealed class BackupTests : IDisposable
     [Theory]
     [InlineData("kein json", "unlesbar")]
     [InlineData("{}", "unlesbar")]
-    [InlineData("""{"formatVersion":1,"createdAt":"2027-01-15T12:00:00Z","data":{}}""", "unvollständig")]
+    [InlineData("""{"formatVersion":2,"createdAt":"2027-01-15T12:00:00Z","data":{}}""", "unvollständig")]
     public void AC027_broken_file_is_rejected_with_the_reason(string text, string reason)
     {
         var before = _store.Data;
@@ -129,7 +129,7 @@ public sealed class BackupTests : IDisposable
 
     [Theory]
     [InlineData("data.trainingPlans.plans.0.name")]
-    [InlineData("data.trainingPlans.plans.0.days.0.exercises.0.main.sets")]
+    [InlineData("data.trainingDays.days.0.exercises.0.main.sets")]
     [InlineData("data.finishedTrainings.0.date")]
     [InlineData("data.finishedTrainings.0.exercises.0.sets.0.amount")]
     [InlineData("data.ownExercises.exercises.0.name")]
@@ -167,6 +167,45 @@ public sealed class BackupTests : IDisposable
         Assert.Empty(page.FindAll("#import-confirm"));
     }
 
+    [Fact]
+    public void AC129_backup_of_an_older_version_is_rejected_as_a_whole()
+    {
+        var before = _store.Data;
+
+        var page = Upload("""{"formatVersion":1,"createdAt":"2027-01-15T12:00:00Z","data":{"activities":[]}}""");
+
+        Assert.Contains("älteren Version", page.Find("[role=alert]").TextContent);
+        Assert.Empty(page.FindAll("#import-confirm"));
+        Assert.Same(before, _store.Data);
+    }
+
+    [Fact]
+    public void AC130_days_assignments_and_notes_survive_even_with_an_emptied_expired_plan()
+    {
+        var sample = Sample();
+        var training = sample.FinishedTrainings[0];
+        var data = sample with
+        {
+            TrainingPlans = new([.. sample.TrainingPlans.Plans, new("old", "Alt", new(2026, 1, 1), new(2026, 2, 1), WeeklyGoals.Default, [])]),
+            FinishedTrainings = [training with { Exercises = [training.Exercises[0] with { Note = "mehr" }] }],
+        };
+
+        var content = BackupFile.Read(BackupFile.Write(data, Now), CatalogIds);
+
+        Assert.Equal(BackupProblem.None, content.Problem);
+        Assert.Equal(["push"], content.Data!.TrainingPlans.Plans[0].DayIds);
+        Assert.Equal("Push-Day", content.Data.TrainingDays.Find("push")!.Name);
+        Assert.Equal("mehr", content.Data.FinishedTrainings[0].Exercises[0].Note);
+    }
+
+    [Fact]
+    public void AC027_AC130_plan_with_an_unknown_training_day_rejects_the_whole_file()
+    {
+        var file = BackupFile.Write(Sample() with { TrainingDays = TrainingDays.Empty }, Now);
+
+        Assert.Equal(BackupProblem.Incomplete, BackupFile.Read(file, CatalogIds).Problem);
+    }
+
     private IRenderedComponent<BackupPage> Upload(string text)
     {
         var page = _context.Render<BackupPage>();
@@ -183,8 +222,9 @@ public sealed class BackupTests : IDisposable
             TrainingPlans = new(
             [
                 new("winter", "Winter", new(2027, 1, 1), new(2027, 3, 1), WeeklyGoals.Default,
-                    [new("push", "Push-Day") { Exercises = [new(new("press", 3, 10), new("own", 2, 8))] }]),
+                    ["push"]),
             ]),
+            TrainingDays = new([new("push", "Push-Day") { Exercises = [new(new("press", 3, 10), new("own", 2, 8))] }]),
             FinishedTrainings = [new("winter", "push", new(2027, 1, 14)) { DayName = "Push-Day", Exercises = [exercise] }],
             RunningTraining = new("winter", "push", "Push-Day", Today, [exercise]),
             OwnActivityTypes = [new("swim", "Schwimmen")],

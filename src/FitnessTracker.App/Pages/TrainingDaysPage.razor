@@ -1,0 +1,40 @@
+@page "/trainingstage"
+@inject IAppDataStore Store
+
+<PageTitle>Trainingstage</PageTitle>
+
+<h1>Trainingstage</h1>
+
+@if (_days is null)
+{
+    <p>Trainingstage werden geladen …</p>
+}
+else
+{
+    <p><a class="btn btn-primary" href="trainingstage/neu">Trainingstag anlegen</a></p>
+
+    @if (_days.Count == 0)
+    {
+        <p>Noch kein Trainingstag. Lege z. B. „Pushday“ an und ordne ihm Übungen zu.</p>
+    }
+
+    <ul class="list-group">
+        @foreach (var day in _days)
+        {
+            <li class="list-group-item" data-testid="training-day" @key="day.Id">
+                <a class="stretched-link fs-5" href="@($"trainingstage/{day.Id}")">@day.Name</a>
+                <div class="text-secondary">@day.CountText()</div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private IReadOnlyList<TrainingDay>? _days;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Store.LoadAsync();
+        _days = [.. data.TrainingDays.Days.OrderBy(day => day.Name, StringComparer.CurrentCultureIgnoreCase)];
+    }
+}

@@ -1,17 +1,25 @@
 @page "/"
-@using FitnessTracker.App.Catalog
 @using FitnessTracker.Domain
-@using FitnessTracker.Domain.Exercises
 @using FitnessTracker.Domain.Plans
 @using FitnessTracker.Storage
 @inject IAppDataStore Store
-@inject IExerciseCatalog Catalog
-@inject NavigationManager Navigation
 @inject TimeProvider Time
 
 <PageTitle>FitnessTracker</PageTitle>
 
 <h1>FitnessTracker</h1>
+
+@if (_data?.ShowsUpdateNotice == true)
+{
+    <div id="update-notice" class="alert alert-info">
+        <p>
+            Trainingstage sind jetzt eigenständig. Deine bisherigen Pläne und Trainings wurden dabei entfernt.
+            Eigene Übungen, geänderte Texte, Aktivitäten und eigene Aktivitätsarten sind geblieben.
+        </p>
+        <button id="update-notice-close" type="button" class="btn btn-primary"
+                @onclick="() => SaveAsync(_data with { ShowsUpdateNotice = false })">Verstanden</button>
+    </div>
+}
 
 @if (_data?.RunningTraining is { } running)
 {
@@ -27,24 +35,17 @@
 }
 else if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
 {
-    var next = plan.NextDay(_data.FinishedTrainings);
+    var nextId = plan.NextDayId(_data.FinishedTrainings);
     <p class="text-secondary">@plan.Name, @plan.PeriodText()</p>
     <ul class="list-group">
-        @foreach (var day in plan.Days)
+        @foreach (var day in _data.DaysOf(plan))
         {
-            var isNext = day.Id == next.Id;
+            var isNext = day.Id == nextId;
             <li class="list-group-item @(isNext ? "border-primary border-2" : "")" data-testid="day"
                 aria-current="@(isNext ? "true" : null)" @key="day.Id">
                 <div class="d-flex justify-content-between align-items-center">
                     <h2 class="h5 mb-0">
-                        @if (_data.RunningTraining is null && _data.TrainingPlans.CanStart(day.Id, _today))
-                        {
-                            <button type="button" class="btn btn-link stretched-link p-0 fs-5" @onclick="() => StartAsync(day.Id)">@day.Name</button>
-                        }
-                        else
-                        {
-                            @day.Name
-                        }
+                        <a class="stretched-link" href="@($"trainingstage/{day.Id}")">@day.Name</a>
                     </h2>
                     @if (isNext)
                     {
@@ -53,7 +54,7 @@ else if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
                 </div>
                 @if (day.Exercises.Count == 0)
                 {
-                    <div class="text-secondary">noch ohne Übungen – <a href="@($"plaene/{plan.Id}")">im Plan ergänzen</a></div>
+                    <div class="text-secondary">noch ohne Übungen – <a class="fill-day" href="@($"trainingstage/{day.Id}/bearbeiten")">ergänzen</a></div>
                 }
             </li>
         }
@@ -93,17 +94,13 @@ else if (_data.RunningTraining is null)
 
 @code {
     private AppData? _data;
-    private ExerciseLibrary _library = ExerciseLibrary.Empty;
     private DateOnly _today;
     private bool _saveFailed;
 
     protected override async Task OnInitializedAsync()
     {
         _today = Today();
-        var catalog = await Catalog.LoadAsync();
-        var data = await Store.LoadAsync();
-        _library = new(catalog, data.OwnExercises);
-        _data = data;
+        _data = await Store.LoadAsync();
     }
 
     private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
@@ -120,28 +117,5 @@ else if (_data.RunningTraining is null)
         {
             _saveFailed = true;
         }
-    }
-
-    private async Task StartAsync(string dayId)
-    {
-        _today = Today();
-        if (_data!.RunningTraining is not null || !_data.TrainingPlans.CanStart(dayId, _today))
-        {
-            return;
-        }
-
-        var before = _data;
-        _data = before.StartTraining(dayId, _library, _today);
-        try
-        {
-            await Store.SaveAsync(_data);
-        }
-        catch
-        {
-            _data = before;
-            throw;
-        }
-
-        Navigation.NavigateTo("training");
     }
 }

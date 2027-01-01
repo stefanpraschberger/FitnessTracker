@@ -23,8 +23,7 @@ public sealed class ImageKeepingDataStore(IAppDataStore inner, IExerciseCatalog 
             var library = new ExerciseLibrary(await catalog.LoadAsync(), data.OwnExercises);
             string[] urls =
             [
-                .. data.TrainingPlans.Plans
-                    .SelectMany(plan => plan.Days)
+                .. data.TrainingDays.Days
                     .SelectMany(day => day.Targets())
                     .SelectMany(target => CatalogImages.UrlsFor(library.Find(target.ExerciseId)))
                     .Where(_requested.Add),

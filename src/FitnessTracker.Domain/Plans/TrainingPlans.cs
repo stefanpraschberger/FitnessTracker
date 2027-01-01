@@ -8,9 +8,7 @@ public enum PlanProblem
     Overlap,
     InvalidGoal,
     DayMissing,
-    DayNameMissing,
-    DuplicateExercise,
-    InvalidTarget,
+    DuplicateDay,
 }
 
 public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
@@ -39,25 +37,12 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
             return PlanProblem.InvalidGoal;
         }
 
-        if (plan.Days.Count == 0)
+        if (plan.DayIds.Count == 0)
         {
             return PlanProblem.DayMissing;
         }
 
-        if (plan.Days.Any(day => string.IsNullOrWhiteSpace(day.Name)))
-        {
-            return PlanProblem.DayNameMissing;
-        }
-
-        if (plan.Days.Any(HasDuplicateExercise))
-        {
-            return PlanProblem.DuplicateExercise;
-        }
-
-        var hasInvalidTarget = plan.Days
-            .SelectMany(day => day.Targets())
-            .Any(target => target.Sets < 1 || target.Amount < 1);
-        return hasInvalidTarget ? PlanProblem.InvalidTarget : PlanProblem.None;
+        return plan.DayIds.Distinct().Count() == plan.DayIds.Count ? PlanProblem.None : PlanProblem.DuplicateDay;
     }
 
     public TrainingPlan? ActiveOn(DateOnly day) =>
@@ -65,9 +50,6 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
 
     public TrainingPlan? NextAfter(DateOnly day) =>
         Plans.Where(plan => plan.Start > day).MinBy(plan => plan.Start);
-
-    public bool CanStart(string dayId, DateOnly today) =>
-        ActiveOn(today)?.Days.Any(day => day.Id == dayId && day.Exercises.Count > 0) ?? false;
 
     public TrainingPlan? LatestExpired(DateOnly today) =>
         ActiveOn(today) is null && NextAfter(today) is null ? Plans.MaxBy(plan => plan.End) : null;
@@ -87,7 +69,4 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
 
         return new([.. Plans.Where(other => other.Id != plan.Id), plan]);
     }
-
-    private static bool HasDuplicateExercise(TrainingDay day) =>
-        day.Targets().GroupBy(target => target.ExerciseId).Any(group => group.Count() > 1);
 }

@@ -18,6 +18,12 @@ public sealed class PlanMaintenanceTests : IDisposable
 
     private static readonly TrainingPlan Winter = Plan("winter", "Winter", new(2027, 1, 1), new(2027, 3, 1));
 
+    private static readonly TrainingDays Days = new(
+    [
+        new("push", "Push-Day") { Exercises = [new(new("press", 3, 10), new("dips", 2, 8))] },
+        new("pull", "Pull-Day"),
+    ]);
+
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();
 
@@ -65,7 +71,7 @@ public sealed class PlanMaintenanceTests : IDisposable
 
         var plan = Assert.Single(_store.Data.TrainingPlans.Plans);
         Assert.Equal((Winter.Start, new DateOnly(2027, 4, 30)), (plan.Start, plan.End));
-        Assert.Same(Winter.Days, plan.Days);
+        Assert.Same(Winter.DayIds, plan.DayIds);
     }
 
     [Fact]
@@ -82,7 +88,7 @@ public sealed class PlanMaintenanceTests : IDisposable
     }
 
     [Fact]
-    public async Task AC006_copy_takes_days_exercises_substitutes_values_and_goals_with_a_new_period()
+    public async Task AC118_copy_assigns_the_same_days_and_goals_with_a_new_period()
     {
         await SeedAsync(Winter);
         var page = _context.Render<CopyPlanPage>(parameters => parameters.Add(p => p.Id, "winter"));
@@ -95,8 +101,8 @@ public sealed class PlanMaintenanceTests : IDisposable
         var copy = _store.Data.TrainingPlans.Plans.Single(plan => plan.Id != "winter");
         Assert.Equal(("Frühling", new DateOnly(2027, 4, 1), new DateOnly(2027, 6, 30)), (copy.Name, copy.Start, copy.End));
         Assert.Equal(Winter.Goals, copy.Goals);
-        Assert.Equal(Winter.Days[0].Exercises, copy.Days[0].Exercises);
-        Assert.NotEqual(Winter.Days[0].Id, copy.Days[0].Id);
+        Assert.Equal(Winter.DayIds, copy.DayIds);
+        Assert.Same(Days, _store.Data.TrainingDays);
     }
 
     [Fact]
@@ -116,26 +122,13 @@ public sealed class PlanMaintenanceTests : IDisposable
     }
 
     [Fact]
-    public async Task AC034_deleting_a_saved_training_day_after_confirmation()
-    {
-        await SeedAsync(Winter);
-        var editor = _context.Render<PlanEditorPage>(parameters => parameters.Add(p => p.Id, "winter"));
-
-        editor.Find("#delete-day-1").Click();
-        editor.Find("#delete-day-1-confirm").Click();
-
-        Assert.Equal("Pull-Day", Assert.Single(_store.Data.TrainingPlans.Find("winter")!.Days).Name);
-        Assert.Single(editor.FindAll("input[id^=day-]"));
-        Assert.Empty(editor.FindAll("#delete-day-1"));
-    }
-
-    [Fact]
     public async Task AC034_own_exercise_is_deleted_after_confirmation_and_records_keep_its_name()
     {
         await SeedAsync();
         await _store.SaveAsync(_store.Data with { OwnExercises = new([new("own", "Meine Übung")]) });
         var page = _context.Render<ExerciseDetailsPage>(parameters => parameters.Add(p => p.Id, "own"));
 
+        page.Find("#edit-exercise").Click();
         page.Find("#delete-exercise").Click();
         page.Find("#delete-exercise-confirm").Click();
 
@@ -144,25 +137,22 @@ public sealed class PlanMaintenanceTests : IDisposable
     }
 
     [Fact]
-    public async Task AC035_exercise_that_a_plan_contains_cannot_be_deleted()
+    public async Task AC109_exercise_that_a_training_day_contains_cannot_be_deleted()
     {
         await SeedAsync(Winter);
-        var planned = Winter with
-        {
-            Days = [Winter.Days[0] with { Exercises = [new(new("press", 3, 10), new("own", 3, 10))] }],
-        };
         await _store.SaveAsync(_store.Data with
         {
-            TrainingPlans = new([planned]),
+            TrainingDays = new([new("legs", "Beintag") { Exercises = [new(new("press", 3, 10), new("own", 3, 10))] }]),
             OwnExercises = new([new("own", "Meine Übung")]),
         });
         var page = _context.Render<ExerciseDetailsPage>(parameters => parameters.Add(p => p.Id, "own"));
 
+        page.Find("#edit-exercise").Click();
         page.Find("#delete-exercise").Click();
         page.Find("#delete-exercise-confirm").Click();
 
         Assert.Single(_store.Data.OwnExercises.Exercises);
-        Assert.Contains("zuerst aus dem Plan", page.Find("[role=alert]").TextContent);
+        Assert.Contains("Beintag", page.Find("[role=alert]").TextContent);
     }
 
     [Fact]
@@ -172,26 +162,51 @@ public sealed class PlanMaintenanceTests : IDisposable
 
         var page = _context.Render<ExerciseDetailsPage>(parameters => parameters.Add(p => p.Id, "press"));
 
+        page.Find("#edit-exercise").Click();
         Assert.Empty(page.FindAll("#delete-exercise"));
     }
 
     private static TrainingPlan Plan(string id, string name, DateOnly start, DateOnly end) => new(
         id, name, start, end, new(2, 1, 0),
-        [
-            new($"{id}-push", "Push-Day") { Exercises = [new(new("press", 3, 10, "langsam"), new("dips", 2, 8))] },
-            new($"{id}-pull", "Pull-Day"),
-        ]);
+        ["push", "pull"]);
 
     private Task SeedAsync(params TrainingPlan[] plans) => _store.SaveAsync(AppData.Empty with
     {
         TrainingPlans = new(plans),
+        TrainingDays = Days,
         FinishedTrainings =
         [
-            new("winter", "winter-push", new(2027, 1, 5))
+            new("winter", "push", new(2027, 1, 5))
             {
                 DayName = "Push-Day",
                 Exercises = [new("press", "Schulterdrücken", CountingMode.Repetitions, [new(10, 20)]) { IsDone = true }],
             },
         ],
     });
+
+    [Theory]
+    [InlineData("verlaengern")]
+    [InlineData("kopieren")]
+    public async Task AC116_expired_plan_without_training_day_is_not_extended_or_copied(string action)
+    {
+        await SeedAsync(Winter with { DayIds = [] });
+
+        if (action == "verlaengern")
+        {
+            var page = _context.Render<ExtendPlanPage>(parameters => parameters.Add(p => p.Id, "winter"));
+            page.Find("#extend-end").Change("2027-04-30");
+            page.Find("form").Submit();
+            Assert.Contains("mindestens einen Trainingstag", page.Find("[role=alert]").TextContent);
+        }
+        else
+        {
+            var page = _context.Render<CopyPlanPage>(parameters => parameters.Add(p => p.Id, "winter"));
+            page.Find("#copy-start").Change("2027-04-01");
+            page.Find("#copy-end").Change("2027-06-30");
+            page.Find("form").Submit();
+            Assert.Contains("mindestens einen Trainingstag", page.Find("[role=alert]").TextContent);
+        }
+
+        Assert.Equal(Winter.End, Assert.Single(_store.Data.TrainingPlans.Plans).End);
+    }
 }

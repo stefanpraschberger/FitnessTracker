@@ -9,7 +9,13 @@ public static class TrainingTexts
     private static readonly CultureInfo _german = CultureInfo.GetCultureInfo("de-DE");
 
     public static string RowText(this TrainingExercise exercise) =>
-        $"{exercise.Name}: {SetsText(exercise.Sets, exercise.CountingMode == CountingMode.Seconds ? "Sek." : "Wdh.")}";
+        $"{exercise.Name}: {exercise.SetsText()}";
+
+    public static string SetsText(this TrainingExercise exercise) =>
+        SetsText(exercise.Sets, exercise.CountingMode == CountingMode.Seconds ? "Sek." : "Wdh.");
+
+    public static string TotalText(this TrainingExercise exercise) =>
+        exercise.TotalWeight is { } total ? $"Gesamt {total.ToString("#,0.###", _german)} kg" : "Gesamt –";
 
     public static string WeightText(this decimal? weight) => weight?.ToString("0.###", _german) ?? "–";
 

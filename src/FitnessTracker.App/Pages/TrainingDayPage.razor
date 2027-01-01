@@ -1,0 +1,126 @@
+@page "/trainingstage/{Id}"
+@inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+
+<PageTitle>Trainingstag</PageTitle>
+
+@if (_data is null)
+{
+    <p>Trainingstag wird geladen …</p>
+}
+else if (_data.TrainingDays.Find(Id) is not { } day)
+{
+    <p><a href="trainingstage">Zu den Trainingstagen</a></p>
+    <div class="text-danger" role="alert">Diesen Trainingstag gibt es nicht.</div>
+}
+else
+{
+    var plan = _data.TrainingPlans.ActiveOn(_today);
+    var isInPlan = plan?.DayIds.Contains(day.Id) == true;
+    var history = _data.HistoryFor(_today, _today);
+
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <h1 class="day-name">@day.Name</h1>
+        <a class="btn btn-outline-primary" href="@($"trainingstage/{day.Id}/bearbeiten")">Bearbeiten</a>
+    </div>
+    <p class="text-secondary" data-testid="plan-line">@day.CountText() · @(isInPlan ? $"im Plan „{plan!.Name}“" : "nicht im aktiven Plan")</p>
+
+    @if (StartProblem(day, isInPlan) is { } problem)
+    {
+        <div class="alert alert-secondary" data-testid="start-blocked">
+            @problem
+            @if (_data.RunningTraining is not null)
+            {
+                <a href="training">Training fortsetzen</a>
+            }
+        </div>
+    }
+    else
+    {
+        <button id="start" type="button" class="btn btn-success btn-lg w-100 mb-3" @onclick="StartAsync">Training starten</button>
+    }
+    @if (_saveFailed)
+    {
+        <div class="text-danger mb-3" role="alert">Das Training konnte nicht gespeichert werden.</div>
+    }
+
+    @foreach (var planned in day.Exercises)
+    {
+        var exerciseId = planned.Main.ExerciseId;
+        <section class="card mb-3" data-testid="exercise" @key="exerciseId">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-baseline gap-2">
+                    <h2 class="h5 mb-0 day-name"><a href="@($"uebungen/{exerciseId}")">@_library.Find(exerciseId)?.Name</a></h2>
+                    <span class="text-nowrap">@_library.AmountText(planned.Main)</span>
+                </div>
+                <HintLine Hint="history.Hint(exerciseId)" Today="_today" />
+                <UnitList Units="history.Units(exerciseId)" Today="_today" />
+                @if (planned.Substitute is { } substitute)
+                {
+                    <div class="text-secondary mt-2" data-testid="substitute">Ersatz: @_library.TargetText(substitute)</div>
+                }
+            </div>
+        </section>
+    }
+
+    <p><a class="btn btn-outline-secondary" href="@($"trainingstage/{day.Id}/kopieren")">Trainingstag kopieren</a></p>
+}
+
+@code {
+    private AppData? _data;
+    private ExerciseLibrary _library = ExerciseLibrary.Empty;
+    private DateOnly _today;
+    private bool _saveFailed;
+
+    [Parameter]
+    public string Id { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _today = Today();
+        var catalog = await Catalog.LoadAsync();
+        var data = await Store.LoadAsync();
+        _library = new(catalog, data.OwnExercises);
+        _data = data;
+    }
+
+    private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    private string? StartProblem(TrainingDay day, bool isInPlan)
+    {
+        if (_data!.RunningTraining is not null)
+        {
+            return "Es läuft bereits ein Training.";
+        }
+
+        if (day.Exercises.Count == 0)
+        {
+            return "Der Trainingstag ist noch ohne Übungen.";
+        }
+
+        return isInPlan ? null : "Der Trainingstag gehört nicht zum aktiven Plan.";
+    }
+
+    private async Task StartAsync()
+    {
+        _today = Today();
+        if (!_data!.CanStart(Id, _today))
+        {
+            return;
+        }
+
+        try
+        {
+            await Store.SaveAsync(_data.StartTraining(Id, _library, _today));
+        }
+        catch (Exception)
+        {
+            _saveFailed = true;
+            return;
+        }
+
+        Navigation.NavigateTo("training");
+    }
+}

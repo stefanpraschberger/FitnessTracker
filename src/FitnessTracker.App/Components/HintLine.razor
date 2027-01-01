@@ -1,0 +1,12 @@
+@if (Hint is not null)
+{
+    <div class="exercise-hint" data-testid="hint">Hinweis @Hint.Date.ShortDateText(Today): @Hint.Note</div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ExerciseHint? Hint { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+}

@@ -1,13 +1,13 @@
 # Trainingstage und Übungsverlauf
 
-**Status:** Draft
-**Plan:** _none yet_
+**Status:** In Progress
+**Plan:** [0002-trainingstage-und-uebungsverlauf.plan.md](0002-trainingstage-und-uebungsverlauf.plan.md)
 
 ## 1. Zusammenfassung
 Trainingstage wie „Pushday“ werden eigenständig angelegt und Plänen nur noch zugewiesen. Trainingstag
 und laufendes Training zeigen je Übung die letzten fünf Einheiten, die Übung ihren ganzen Verlauf. Eine
 Anmerkung aus dem Training erscheint beim nächsten Mal als Hinweis. Baut auf
-[Spec 0001](../active/0001-trainingsplan-und-gym-protokoll.md) auf; das Dashboard folgt als eigene Spec.
+[Spec 0001](0001-trainingsplan-und-gym-protokoll.md) auf; das Dashboard folgt als eigene Spec.
 
 ## 2. Ziel und Problem
 Nach dem ersten Ansehen der App fehlen dem Projekteigner drei Dinge:
@@ -295,12 +295,11 @@ entfallen.
 | --- | --- | --- | --- |
 | A-001 | Eigene Übungen und Aktivitäten bleiben beim Update erhalten | Die Zustimmung zum Löschen nannte nur Pläne und Trainings | Unnötiger Aufwand, kein Datenverlust |
 | A-005 | Der Verlauf zeigt auch Wiederholungen und Anmerkung | Ohne Wiederholungen ist das Gesamtgewicht nicht nachvollziehbar | Zeilen sind länger als gewünscht |
+| A-007 | Ein abgelaufener Plan ohne Trainingstag lässt sich erst verlängern oder kopieren, wenn ihm wieder einer zugewiesen ist (bisher O-2) | R103 verlangt mindestens einen Trainingstag | Ein zusätzlicher Schritt beim Verlängern |
+| A-008 | Eine Anmerkung an der Ersatzübung bleibt auch beim Zurückwechseln zur Hauptübung erhalten (bisher O-3) | AC-120 regelt es für die Hauptübung ebenso | Ein Hinweis erscheint, den der Nutzer nicht erwartet |
 
 ## 13. Offene Punkte
-- **O-2** Ein abgelaufener Plan kann nach AC-108 ohne Trainingstag dastehen. Was gilt, wenn der Nutzer ihn
-  verlängert oder kopiert?
-- **O-3** AC-120 regelt die Anmerkung an der Hauptübung. Gilt dasselbe, wenn der Nutzer bei der Ersatzübung
-  etwas notiert und zur Hauptübung zurückwechselt?
+Keine. O-2 und O-3 sind als Annahmen A-007 und A-008 beantwortet und warten auf Bestätigung.
 
 ### Entschieden am 2027-01-01 im Interview
 | Frage | Entscheidung | Eingearbeitet in |

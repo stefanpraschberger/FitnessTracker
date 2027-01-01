@@ -9,13 +9,14 @@ public enum BackupProblem
     Unreadable,
     Incomplete,
     NewerVersion,
+    OlderVersion,
 }
 
 public sealed record BackupContent(BackupProblem Problem, AppData? Data = null, DateTimeOffset CreatedAt = default);
 
 public static class BackupFile
 {
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 2;
 
     public static string Write(AppData data, DateTimeOffset createdAt) =>
         JsonSerializer.Serialize(new Document(FormatVersion, createdAt, data), StoredJson.Options);
@@ -42,6 +43,11 @@ public static class BackupFile
         if (version > FormatVersion)
         {
             return new(BackupProblem.NewerVersion);
+        }
+
+        if (version < FormatVersion)
+        {
+            return new(BackupProblem.OlderVersion);
         }
 
         try

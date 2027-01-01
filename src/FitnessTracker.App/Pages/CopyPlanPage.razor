@@ -64,7 +64,7 @@ else
             return;
         }
 
-        var copy = plan.CopyAs(Guid.NewGuid().ToString(), _name.Trim(), start, end, () => Guid.NewGuid().ToString());
+        var copy = plan.CopyAs(Guid.NewGuid().ToString(), _name.Trim(), start, end);
         _reason = _data!.TrainingPlans.ProblemText(copy);
         if (_reason is not null)
         {

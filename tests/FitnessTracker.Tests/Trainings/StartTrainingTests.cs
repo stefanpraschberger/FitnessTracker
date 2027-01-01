@@ -35,10 +35,10 @@ public class StartTrainingTests
     [Fact]
     public void AC011_without_history_plan_values_are_used_and_weights_stay_empty()
     {
-        var exercise = Assert.Single(Start(DataWith(new PlannedExercise(new("press", 3, 8, "langsam")))).Exercises);
+        var exercise = Assert.Single(Start(DataWith(new PlannedExercise(new("press", 3, 8)))).Exercises);
 
         Assert.Equal([new(8, null), new(8, null), new(8, null)], exercise.Sets);
-        Assert.Equal("langsam", exercise.Comment);
+        Assert.Null(exercise.Note);
     }
 
     [Theory]
@@ -98,7 +98,7 @@ public class StartTrainingTests
     }
 
     [Fact]
-    public void AC004_plan_change_applies_to_the_next_training_only()
+    public void AC105_day_change_applies_to_the_next_training_only()
     {
         var before = DataWith(new PlannedExercise(new("press", 3, 10))) with
         {
@@ -108,7 +108,7 @@ public class StartTrainingTests
 
         var changed = running with
         {
-            TrainingPlans = DataWith(new PlannedExercise(new("press", 5, 6))).TrainingPlans,
+            TrainingDays = DataWith(new PlannedExercise(new("press", 5, 6))).TrainingDays,
         };
 
         Assert.Equal(3, changed.RunningTraining!.Exercises[0].Sets.Count);
@@ -163,7 +163,8 @@ public class StartTrainingTests
                 new(2027, 1, 1),
                 new(2027, 3, 1),
                 WeeklyGoals.Default,
-                [new("push", "Push-Day") { Exercises = exercises }]),
+                ["push"]),
         ]),
+        TrainingDays = new([new("push", "Push-Day") { Exercises = exercises }]),
     };
 }

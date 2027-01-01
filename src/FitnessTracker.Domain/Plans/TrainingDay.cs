@@ -2,7 +2,7 @@ using FitnessTracker.Domain.Exercises;
 
 namespace FitnessTracker.Domain.Plans;
 
-public sealed record ExerciseTarget(string ExerciseId, int Sets, int Amount, string? Comment = null)
+public sealed record ExerciseTarget(string ExerciseId, int Sets, int Amount)
 {
     public static ExerciseTarget DefaultFor(Exercise exercise) =>
         new(exercise.Id, 3, exercise.CountingMode == CountingMode.Seconds ? 30 : 10);
@@ -46,10 +46,28 @@ public sealed record TrainingDay(string Id, string Name)
         })],
     };
 
+    public TrainingDay MoveUp(string mainExerciseId) => Move(mainExerciseId, -1);
+
+    public TrainingDay MoveDown(string mainExerciseId) => Move(mainExerciseId, 1);
+
     public TrainingDay Remove(string mainExerciseId) => this with
     {
         Exercises = [.. Exercises.Where(planned => planned.Main.ExerciseId != mainExerciseId)],
     };
+
+    private TrainingDay Move(string mainExerciseId, int offset)
+    {
+        var exercises = Exercises.ToList();
+        var index = exercises.FindIndex(planned => planned.Main.ExerciseId == mainExerciseId);
+        var target = index + offset;
+        if (index < 0 || target < 0 || target >= exercises.Count)
+        {
+            return this;
+        }
+
+        (exercises[index], exercises[target]) = (exercises[target], exercises[index]);
+        return this with { Exercises = exercises };
+    }
 
     private TrainingDay Update(string mainExerciseId, Func<PlannedExercise, PlannedExercise> update) => this with
     {

@@ -14,6 +14,9 @@ public sealed record RunningTraining(
         TrainingPlan plan, TrainingDay day, ExerciseLibrary library, TrainingHistory history, DateOnly date) =>
         new(plan.Id, day.Id, day.Name, date, [.. day.Exercises.Select(planned => Prefill(planned, library, history))]);
 
+    public bool LosesNotesOnFinish => !Exercises.Any(exercise => exercise.IsDone)
+        && Exercises.Any(exercise => exercise.Note is not null || exercise.Alternative?.Note is not null);
+
     public RunningTraining Change(TrainingExercise changed) => Replace(changed.ExerciseId, changed);
 
     public RunningTraining Switch(string exerciseId) =>
@@ -55,10 +58,7 @@ public sealed record RunningTraining(
     private static TrainingExercise Prefill(ExerciseTarget target, ExerciseLibrary library, TrainingHistory history)
     {
         var exercise = Find(library, target.ExerciseId);
-        return new(exercise.Id, exercise.Name, exercise.CountingMode, history.PrefillSets(exercise.Id, target.Sets, target.Amount))
-        {
-            Comment = target.Comment,
-        };
+        return new(exercise.Id, exercise.Name, exercise.CountingMode, history.PrefillSets(exercise.Id, target.Sets, target.Amount));
     }
 
     private static Exercise Find(ExerciseLibrary library, string exerciseId) =>

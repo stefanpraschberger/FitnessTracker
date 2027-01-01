@@ -15,7 +15,7 @@ public sealed class ActivityTests : IDisposable
     private static readonly DateOnly Friday = new(2027, 1, 15);
 
     private static readonly TrainingPlan Winter = new(
-        "winter", "Winter", new(2027, 1, 13), new(2027, 3, 1), WeeklyGoals.Default, [new("push", "Push-Day")]);
+        "winter", "Winter", new(2027, 1, 13), new(2027, 3, 1), WeeklyGoals.Default, ["push"]);
 
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();

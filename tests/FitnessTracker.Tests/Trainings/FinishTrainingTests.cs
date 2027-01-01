@@ -138,9 +138,9 @@ public sealed class FinishTrainingTests : IDisposable
         };
         var plan = new TrainingPlan(
             "winter", "Winter", new(2027, 1, 1), new(2027, 3, 1), WeeklyGoals.Default,
-            [new("push", "Push-Day"), new("pull", "Pull-Day")]);
+            ["push", "pull"]);
 
-        Assert.Equal("pull", plan.NextDay(data.FinishTraining().FinishedTrainings).Id);
+        Assert.Equal("pull", plan.NextDayId(data.FinishTraining().FinishedTrainings));
     }
 
     private async Task<IRenderedComponent<TrainingPage>> RenderAsync(params TrainingExercise[] exercises)

@@ -38,7 +38,7 @@ else
         {
             <p class="text-secondary">@plan.Name</p>
             <div class="d-grid gap-2">
-                @foreach (var day in plan.Days)
+                @foreach (var day in _data.DaysOf(plan))
                 {
                     <button type="button" class="btn btn-outline-primary btn-lg" data-testid="backfill-day" @key="day.Id"
                             disabled="@(day.Exercises.Count == 0)" @onclick="() => StartAsync(date, day.Id)">@day.Name</button>

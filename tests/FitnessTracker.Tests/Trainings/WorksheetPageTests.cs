@@ -81,17 +81,17 @@ public sealed class WorksheetPageTests : IDisposable
     }
 
     [Fact]
-    public async Task AC014_tap_on_the_exercise_opens_amounts_comment_and_description()
+    public async Task AC014_tap_on_the_exercise_opens_amounts_note_and_description()
     {
         var page = await RenderAsync();
         Assert.DoesNotContain("Press the dumbbells up.", page.Markup);
 
         page.Find("#exercise-1-open").Click();
         page.Find("#exercise-1-amount-3").Change("7");
-        page.Find("#exercise-1-comment").Change("rechte Schulter zieht");
+        page.Find("#exercise-1-note").Change("rechte Schulter zieht");
 
         Assert.Equal([10, 10, 7], Saved()[0].Sets.Select(set => set.Amount));
-        Assert.Equal("rechte Schulter zieht", Saved()[0].Comment);
+        Assert.Equal("rechte Schulter zieht", Saved()[0].Note);
         Assert.Contains("Press the dumbbells up.", page.Markup);
     }
 

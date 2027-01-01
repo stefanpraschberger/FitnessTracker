@@ -26,35 +26,35 @@ public sealed class ImageTests
     private readonly RecordingCache _cache = new();
 
     [Fact]
-    public async Task AC047_saving_a_plan_keeps_the_images_of_main_and_substitute_exercises()
+    public async Task AC138_saving_a_training_day_keeps_the_images_of_main_and_substitute_exercises()
     {
         var store = Store();
 
-        await store.SaveAsync(DataWithPlan());
+        await store.SaveAsync(DataWithDay());
 
         Assert.Equal([$"{Base}press/0.jpg", $"{Base}press/1.jpg", $"{Base}dips/0.jpg", $"{Base}dips/1.jpg"], _cache.Urls);
-        Assert.Single(_inner.Data.TrainingPlans.Plans);
+        Assert.Single(_inner.Data.TrainingDays.Days);
     }
 
     [Fact]
-    public async Task AC047_unchanged_plans_do_not_request_the_images_again()
+    public async Task AC138_unchanged_days_do_not_request_the_images_again()
     {
         var store = Store();
-        await store.SaveAsync(DataWithPlan());
+        await store.SaveAsync(DataWithDay());
 
-        await store.SaveAsync(DataWithPlan());
+        await store.SaveAsync(DataWithDay());
 
         Assert.Equal(4, _cache.Urls.Count);
     }
 
     [Fact]
-    public async Task AC047_a_failing_cache_does_not_break_saving()
+    public async Task AC138_a_failing_cache_does_not_break_saving()
     {
         _cache.Fails = true;
 
-        await Store().SaveAsync(DataWithPlan());
+        await Store().SaveAsync(DataWithDay());
 
-        Assert.NotEmpty(_inner.Data.TrainingPlans.Plans);
+        Assert.NotEmpty(_inner.Data.TrainingDays.Days);
     }
 
     [Fact]
@@ -85,13 +85,9 @@ public sealed class ImageTests
 
     private ImageKeepingDataStore Store() => new(_inner, new InMemoryExerciseCatalog(Catalog), _cache);
 
-    private static AppData DataWithPlan() => AppData.Empty with
+    private static AppData DataWithDay() => AppData.Empty with
     {
-        TrainingPlans = new(
-        [
-            new("winter", "Winter", new(2027, 1, 1), new(2027, 3, 1), WeeklyGoals.Default,
-                [new("push", "Push-Day") { Exercises = [new(new("press", 3, 10), new("dips", 3, 10))] }]),
-        ]),
+        TrainingDays = new([new("push", "Push-Day") { Exercises = [new(new("press", 3, 10), new("dips", 3, 10))] }]),
     };
 
     private sealed class RecordingCache : IImageCache

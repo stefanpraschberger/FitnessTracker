@@ -11,7 +11,7 @@ public class TrainingDayTests
     private static readonly TrainingDay Day = new("push", "Push-Day");
 
     [Fact]
-    public void AC001_added_exercise_starts_with_three_sets_of_ten_repetitions_or_thirty_seconds()
+    public void AC101_added_exercise_starts_with_three_sets_of_ten_repetitions_or_thirty_seconds()
     {
         var day = Day.Add(Press).Add(Plank);
 
@@ -21,19 +21,19 @@ public class TrainingDayTests
     }
 
     [Fact]
-    public void AC001_main_and_substitute_exercise_keep_separate_values()
+    public void AC101_main_and_substitute_exercise_keep_separate_values()
     {
         var day = Day.Add(Press).SetSubstitute("press", Plank)
-            .Change(new("press", 4, 8, "langsam"))
-            .Change(new("plank", 2, 45, "ruhig atmen"));
+            .Change(new("press", 4, 8))
+            .Change(new("plank", 2, 45));
 
         Assert.Equal(
-            new PlannedExercise(new("press", 4, 8, "langsam"), new("plank", 2, 45, "ruhig atmen")),
+            new PlannedExercise(new("press", 4, 8), new("plank", 2, 45)),
             Assert.Single(day.Exercises));
     }
 
     [Fact]
-    public void AC001_exercise_and_substitute_can_be_removed()
+    public void AC101_exercise_and_substitute_can_be_removed()
     {
         var day = Day.Add(Press).SetSubstitute("press", Plank).Add(Squat);
 
@@ -42,7 +42,7 @@ public class TrainingDayTests
     }
 
     [Fact]
-    public void AC036_exercise_occurs_only_once_per_day_as_main_or_substitute()
+    public void AC104_exercise_occurs_only_once_per_day_as_main_or_substitute()
     {
         var day = Day.Add(Press).SetSubstitute("press", Plank).Add(Squat);
 
@@ -70,24 +70,42 @@ public class TrainingDayTests
     }
 
     [Fact]
-    public void AC036_AC039_plan_with_duplicate_exercise_or_invalid_value_is_not_saved()
+    public void AC104_AC039_day_with_duplicate_exercise_or_invalid_value_is_not_saved()
     {
-        AssertRejected(PlanProblem.DuplicateExercise, new(new("press", 3, 10)), new(new("squat", 3, 10), new("press", 3, 10)));
-        AssertRejected(PlanProblem.InvalidTarget, new PlannedExercise(new("press", 0, 10)));
-        AssertRejected(PlanProblem.InvalidTarget, new PlannedExercise(new("press", 3, 10), new("squat", 3, 0)));
+        AssertRejected(DayProblem.DuplicateExercise, new(new("press", 3, 10)), new(new("squat", 3, 10), new("press", 3, 10)));
+        AssertRejected(DayProblem.InvalidTarget, new PlannedExercise(new("press", 0, 10)));
+        AssertRejected(DayProblem.InvalidTarget, new PlannedExercise(new("press", 3, 10), new("squat", 3, 0)));
     }
 
-    private static void AssertRejected(PlanProblem expected, params PlannedExercise[] exercises)
+    private static void AssertRejected(DayProblem expected, params PlannedExercise[] exercises)
     {
-        var plan = new TrainingPlan(
-            "winter",
-            "Winter",
-            new(2027, 1, 1),
-            new(2027, 3, 1),
-            new(3, 1, 3),
-            [Day with { Exercises = exercises }]);
+        var day = Day with { Exercises = exercises };
 
-        Assert.Equal(expected, TrainingPlans.Empty.Check(plan));
-        Assert.Throws<ArgumentException>(() => TrainingPlans.Empty.Save(plan));
+        Assert.Equal(expected, TrainingDays.Empty.Check(day));
+        Assert.Throws<ArgumentException>(() => TrainingDays.Empty.Save(day));
     }
+
+    [Fact]
+    public void AC102_name_must_not_be_empty_or_taken_in_any_case()
+    {
+        var days = TrainingDays.Empty.Save(Day);
+
+        Assert.Equal(DayProblem.NameMissing, days.Check(new("new", " ")));
+        Assert.Equal(DayProblem.DuplicateName, days.Check(new("new", " push-day ")));
+        Assert.Equal(DayProblem.None, days.Check(Day with { Name = "PUSH-DAY" }));
+        Assert.Throws<ArgumentException>(() => days.Save(new("new", "Push-Day")));
+    }
+
+    [Fact]
+    public void AC103_exercises_can_be_reordered()
+    {
+        var day = Day.Add(Press).Add(Plank).Add(Squat);
+
+        Assert.Equal(["plank", "press", "squat"], Ids(day.MoveUp("plank")));
+        Assert.Equal(["press", "squat", "plank"], Ids(day.MoveDown("plank")));
+        Assert.Equal(["press", "plank", "squat"], Ids(day.MoveUp("press")));
+        Assert.Equal(["press", "plank", "squat"], Ids(day.MoveDown("squat")));
+    }
+
+    private static IEnumerable<string> Ids(TrainingDay day) => day.Exercises.Select(planned => planned.Main.ExerciseId);
 }

@@ -69,39 +69,44 @@ else
         </div>
 
         <h2 class="h5">Trainingstage</h2>
-        @for (var index = 0; index < _plan.Days.Count; index++)
+        <ol class="list-group mb-3">
+            @for (var index = 0; index < _plan.DayIds.Count; index++)
+            {
+                var dayId = _plan.DayIds[index];
+                var name = _data.TrainingDays.Find(dayId)?.Name;
+                <li class="list-group-item d-flex align-items-center gap-2" data-testid="assigned-day" @key="dayId">
+                    <span class="day-name me-auto">@name</span>
+                    <button type="button" class="btn btn-outline-secondary" aria-label="@($"{name} nach oben")"
+                            disabled="@(index == 0)" @onclick="() => _plan = _plan.MoveDayUp(dayId)">↑</button>
+                    <button type="button" class="btn btn-outline-secondary" aria-label="@($"{name} nach unten")"
+                            disabled="@(index == _plan.DayIds.Count - 1)" @onclick="() => _plan = _plan.MoveDayDown(dayId)">↓</button>
+                    <button type="button" class="btn btn-outline-danger" aria-label="@($"{name} entfernen")"
+                            @onclick="() => _plan = _plan.RemoveDay(dayId)">✕</button>
+                </li>
+            }
+        </ol>
+        @if (_data.TrainingDays.Days.Count == 0)
         {
-            var day = _plan.Days[index];
-            var label = $"Trainingstag {index + 1}";
-            <div class="mb-4" @key="day.Id">
-                <label class="form-label" for="@($"day-{index + 1}")">@label</label>
-                <div class="input-group">
-                    <input id="@($"day-{index + 1}")" class="form-control" autocomplete="off" value="@day.Name"
-                           @oninput="change => RenameDay(day.Id, change)" />
-                    <button type="button" class="btn btn-outline-secondary" aria-label="@($"{label} nach oben")"
-                            disabled="@(index == 0)" @onclick="() => _plan = _plan.MoveDayUp(day.Id)">↑</button>
-                    <button type="button" class="btn btn-outline-secondary" aria-label="@($"{label} nach unten")"
-                            disabled="@(index == _plan.Days.Count - 1)" @onclick="() => _plan = _plan.MoveDayDown(day.Id)">↓</button>
-                    @if (!_savedDayIds.Contains(day.Id))
-                    {
-                        <button type="button" class="btn btn-outline-danger" aria-label="@($"{label} entfernen")"
-                                @onclick="() => RemoveDay(day.Id)">✕</button>
-                    }
-                </div>
-                @if (_savedDayIds.Contains(day.Id) && _savedDayIds.Count > 1)
-                {
-                    <div class="mt-2">
-                        <ConfirmButton Id="@($"delete-day-{index + 1}")" ButtonClass="btn-sm btn-outline-danger"
-                                       Question="@($"Trainingstag „{day.Name}“ wirklich löschen?")" Confirmed="() => DeleteDayAsync(day.Id)">
-                            Trainingstag löschen
-                        </ConfirmButton>
-                    </div>
-                }
-                <PlannedExercises Day="day" Number="index + 1" Library="_library" FormId="@NoSubmitFormId"
-                                  DayChanged="changed => _plan = _plan.ReplaceDay(changed)" />
+            <p>Es gibt noch keinen Trainingstag.</p>
+            <div class="mb-4">
+                <ConfirmButton Id="create-day" ButtonClass="btn-outline-primary" AsksFirst="Input() != _savedInput"
+                               Question="Deine Eingaben zu diesem Plan gehen verloren. Trotzdem fortfahren?"
+                               ConfirmText="Ja, verwerfen" Confirmed="@(() => Navigation.NavigateTo("trainingstage/neu"))">
+                    Trainingstag anlegen
+                </ConfirmButton>
             </div>
         }
-        <button id="add-day" type="button" class="btn btn-outline-primary mb-4" @onclick="AddDay">Trainingstag hinzufügen</button>
+        else if (AvailableDays().ToArray() is { Length: > 0 } available)
+        {
+            <p class="mb-2">Trainingstag zuweisen:</p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @foreach (var day in available)
+                {
+                    <button type="button" class="btn btn-outline-primary" data-testid="available-day" @key="day.Id"
+                            @onclick="() => _plan = _plan.AddDay(day.Id)">+ <span class="day-name">@day.Name</span></button>
+                }
+            </div>
+        }
 
         @if (_reason is not null)
         {
@@ -111,7 +116,6 @@ else
             <button type="submit" class="btn btn-primary">Speichern</button>
         </div>
     </form>
-    <form id="@NoSubmitFormId" @onsubmit="() => { }"></form>
 
     @if (Id is not null)
     {
@@ -125,11 +129,8 @@ else
 }
 
 @code {
-    private const string NoSubmitFormId = "no-submit";
-
     private AppData _data = AppData.Empty;
     private ExerciseLibrary _library = ExerciseLibrary.Empty;
-    private HashSet<string> _savedDayIds = [];
     private TrainingPlan? _plan;
     private bool _isLoaded;
     private string _name = "";
@@ -140,6 +141,7 @@ else
     private int _mobility;
     private Dictionary<string, int?> _otherGoals = [];
     private string? _reason;
+    private string _savedInput = "";
 
     [Parameter]
     public string? Id { get; set; }
@@ -151,14 +153,13 @@ else
         _library = new(catalog, _data.OwnExercises);
         if (Id is null)
         {
-            _plan = new(NewId(), "", default, default, WeeklyGoals.Default, [new(NewId(), "")]);
+            _plan = new(NewId(), "", default, default, WeeklyGoals.Default, []);
         }
         else if (_data.TrainingPlans.Find(Id) is { } saved)
         {
             _plan = saved;
             _start = saved.Start;
             _end = saved.End;
-            _savedDayIds = [.. saved.Days.Select(day => day.Id)];
         }
 
         if (_plan is not null)
@@ -168,6 +169,7 @@ else
             _otherGoals = _plan.Goals.Others.ToDictionary(goal => goal.TypeId, goal => (int?)goal.Goal);
         }
 
+        _savedInput = Input();
         _isLoaded = true;
     }
 
@@ -184,22 +186,14 @@ else
             .ToArray(),
     };
 
-    private void AddDay() => _plan = _plan! with { Days = [.. _plan.Days, new(NewId(), "")] };
+    private IEnumerable<TrainingDay> AvailableDays() => _data.TrainingDays.Days
+        .Where(day => !_plan!.DayIds.Contains(day.Id))
+        .OrderBy(day => day.Name, StringComparer.CurrentCultureIgnoreCase);
 
-    private void RemoveDay(string dayId) =>
-        _plan = _plan! with { Days = [.. _plan.Days.Where(day => day.Id != dayId)] };
-
-    private void RenameDay(string dayId, ChangeEventArgs change) =>
-        _plan = _plan!.RenameDay(dayId, change.Value?.ToString() ?? "");
-
-    private async Task DeleteDayAsync(string dayId)
-    {
-        var data = _data.DeleteDay(_plan!.Id, dayId);
-        await Store.SaveAsync(data);
-        _data = data;
-        _savedDayIds.Remove(dayId);
-        RemoveDay(dayId);
-    }
+    private string Input() => string.Join(
+        "|",
+        _name, _start, _end, _gym, _hiit, _mobility,
+        string.Join(",", _otherGoals.Where(goal => goal.Value is not null).Select(goal => $"{goal.Key}={goal.Value}")));
 
     private async Task DeletePlanAsync()
     {
@@ -215,7 +209,7 @@ else
             return;
         }
 
-        var plan = (_plan! with { Name = _name, Start = start, End = end, Goals = Goals() }).Trim();
+        var plan = (_plan! with { Name = _name.Trim(), Start = start, End = end, Goals = Goals() });
         _reason = _data.TrainingPlans.ProblemText(plan);
         if (_reason is not null)
         {

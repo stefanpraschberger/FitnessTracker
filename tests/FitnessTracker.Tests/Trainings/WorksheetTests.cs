@@ -12,7 +12,7 @@ public class WorksheetTests
         CountingMode.Repetitions,
         [new(10, 20), new(10, 22.5m), new(8, 25)])
     {
-        Comment = "langsam",
+        Note = "langsam",
         IsDone = true,
     };
 

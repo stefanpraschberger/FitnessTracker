@@ -6,12 +6,18 @@
     {
         var planned = Day.Exercises[index];
         var mainId = planned.Main.ExerciseId;
-        var prefix = $"day-{Number}-exercise-{index + 1}";
+        var prefix = $"exercise-{index + 1}";
         <li class="list-group-item" @key="mainId">
-            <button type="button" class="btn btn-link p-0 text-start" data-testid="planned"
-                    aria-expanded="@(_openId == mainId ? "true" : "false")" @onclick="() => Toggle(mainId)">
-                @Library.TargetText(planned.Main)
-            </button>
+            <div class="d-flex align-items-start gap-2">
+                <button type="button" class="btn btn-link p-0 text-start fs-5 me-auto" data-testid="planned"
+                        aria-expanded="@(_openId == mainId ? "true" : "false")" @onclick="() => Toggle(mainId)">
+                    @Library.TargetText(planned.Main)
+                </button>
+                <button id="@($"{prefix}-up")" type="button" class="btn btn-outline-secondary" aria-label="Übung nach oben"
+                        disabled="@(index == 0)" @onclick="() => ChangeAsync(Day.MoveUp(mainId))">↑</button>
+                <button id="@($"{prefix}-down")" type="button" class="btn btn-outline-secondary" aria-label="Übung nach unten"
+                        disabled="@(index == Day.Exercises.Count - 1)" @onclick="() => ChangeAsync(Day.MoveDown(mainId))">↓</button>
+            </div>
             @if (planned.Substitute is not null)
             {
                 <div class="text-secondary" data-testid="substitute">Ersatz: @Library.TargetText(planned.Substitute)</div>
@@ -43,15 +49,15 @@
     <div class="text-danger mt-2" role="alert">@_reason</div>
 }
 
-<button id="@($"day-{Number}-add")" type="button" class="btn btn-sm btn-outline-primary mt-2" @onclick="() => OpenSearch(null)">Übung hinzufügen</button>
+<button id="add" type="button" class="btn btn-outline-primary mt-3" @onclick="() => OpenSearch(null)">Übung hinzufügen</button>
 
 @if (_isSearching)
 {
     var results = Library.Search(_searchText);
     <div class="mt-2">
-        <label class="form-label" for="@($"day-{Number}-search")">@(_substituteFor is null ? "Übung suchen" : "Ersatzübung suchen")</label>
+        <label class="form-label" for="search">@(_substituteFor is null ? "Übung suchen" : "Ersatzübung suchen")</label>
         <div class="input-group">
-            <input id="@($"day-{Number}-search")" type="search" class="form-control" autocomplete="off" form="@FormId"
+            <input id="search" type="search" class="form-control" autocomplete="off" form="@FormId"
                    @bind="_searchText" @bind:event="oninput" />
             <button type="button" class="btn btn-outline-secondary" @onclick="() => _isSearching = false">Abbrechen</button>
         </div>
@@ -86,9 +92,6 @@
     public TrainingDay Day { get; set; } = null!;
 
     [Parameter, EditorRequired]
-    public int Number { get; set; }
-
-    [Parameter, EditorRequired]
     public ExerciseLibrary Library { get; set; } = null!;
 
     [Parameter, EditorRequired]
@@ -113,9 +116,6 @@
                            @bind:set="text => SetNumberAsync(text, amount => target with { Amount = amount })" />
                 </div>
             </div>
-            <label class="form-label mt-2" for="@($"{prefix}-comment")">Kommentar</label>
-            <input id="@($"{prefix}-comment")" class="form-control" autocomplete="off" form="@FormId"
-                   @bind:get="target.Comment" @bind:set="text => SetCommentAsync(target, text)" />
         </div>;
 
     private void Toggle(string mainId)
@@ -156,9 +156,6 @@
 
         await ChangeAsync(Day.Change(change(value)));
     }
-
-    private Task SetCommentAsync(ExerciseTarget target, string? text) =>
-        ChangeAsync(Day.Change(target with { Comment = string.IsNullOrWhiteSpace(text) ? null : text.Trim() }));
 
     private Task ChangeAsync(TrainingDay changed)
     {

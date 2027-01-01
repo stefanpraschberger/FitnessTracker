@@ -8,54 +8,48 @@ public sealed record TrainingPlan(
     DateOnly Start,
     DateOnly End,
     WeeklyGoals Goals,
-    IReadOnlyList<TrainingDay> Days)
+    IReadOnlyList<string> DayIds)
 {
     public bool Overlaps(TrainingPlan other) => Start <= other.End && other.Start <= End;
 
-    public TrainingDay NextDay(IReadOnlyList<FinishedTraining> finished)
+    public string? NextDayId(IReadOnlyList<FinishedTraining> finished)
     {
+        if (DayIds.Count == 0)
+        {
+            return null;
+        }
+
         var lastDayId = finished
             .Where(training => training.PlanId == Id)
             .OrderBy(training => training.Date)
             .LastOrDefault()?.DayId;
-        var lastIndex = Days.ToList().FindIndex(day => day.Id == lastDayId);
-        return Days[(lastIndex + 1) % Days.Count];
+        var lastIndex = DayIds.ToList().FindIndex(dayId => dayId == lastDayId);
+        return DayIds[(lastIndex + 1) % DayIds.Count];
     }
 
-    public TrainingPlan CopyAs(string id, string name, DateOnly start, DateOnly end, Func<string> newDayId) =>
-        new(id, name, start, end, Goals, [.. Days.Select(day => day with { Id = newDayId() })]);
+    public TrainingPlan CopyAs(string id, string name, DateOnly start, DateOnly end) =>
+        this with { Id = id, Name = name, Start = start, End = end };
+
+    public TrainingPlan AddDay(string dayId) =>
+        DayIds.Contains(dayId) ? this : this with { DayIds = [.. DayIds, dayId] };
+
+    public TrainingPlan RemoveDay(string dayId) => this with { DayIds = [.. DayIds.Where(id => id != dayId)] };
 
     public TrainingPlan MoveDayUp(string dayId) => MoveDay(dayId, -1);
 
     public TrainingPlan MoveDayDown(string dayId) => MoveDay(dayId, 1);
 
-    public TrainingPlan RenameDay(string dayId, string name) => this with
-    {
-        Days = [.. Days.Select(day => day.Id == dayId ? day with { Name = name } : day)],
-    };
-
-    public TrainingPlan ReplaceDay(TrainingDay changed) => this with
-    {
-        Days = [.. Days.Select(day => day.Id == changed.Id ? changed : day)],
-    };
-
-    public TrainingPlan Trim() => this with
-    {
-        Name = Name.Trim(),
-        Days = [.. Days.Select(day => day with { Name = day.Name.Trim() })],
-    };
-
     private TrainingPlan MoveDay(string dayId, int offset)
     {
-        var days = Days.ToList();
-        var index = days.FindIndex(day => day.Id == dayId);
+        var dayIds = DayIds.ToList();
+        var index = dayIds.IndexOf(dayId);
         var target = index + offset;
-        if (index < 0 || target < 0 || target >= days.Count)
+        if (index < 0 || target < 0 || target >= dayIds.Count)
         {
             return this;
         }
 
-        (days[index], days[target]) = (days[target], days[index]);
-        return this with { Days = days };
+        (dayIds[index], dayIds[target]) = (dayIds[target], dayIds[index]);
+        return this with { DayIds = dayIds };
     }
 }

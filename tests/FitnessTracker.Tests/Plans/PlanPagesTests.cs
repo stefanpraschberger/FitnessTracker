@@ -17,7 +17,10 @@ public sealed class PlanPagesTests : IDisposable
         new DateOnly(2027, 1, 1),
         new DateOnly(2027, 3, 1),
         new WeeklyGoals(4, 2, 5),
-        [new("push", "Push-Day"), new("pull", "Pull-Day")]);
+        ["push", "pull"]);
+
+    private static readonly TrainingDays Days = new(
+        [new("push", "Push-Day"), new("pull", "Pull-Day"), new("legs", "Beintag")]);
 
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();
@@ -41,15 +44,16 @@ public sealed class PlanPagesTests : IDisposable
     }
 
     [Fact]
-    public void AC001_AC002_new_plan_is_saved_with_all_values()
+    public async Task AC002_AC115_new_plan_is_saved_with_assigned_days()
     {
+        await StoreAsync();
         var page = _context.Render<PlanEditorPage>();
 
         Fill(page, "Frühjahr", "2027-03-02", "2027-05-31");
         page.Find("#goal-hiit").Change("2");
-        page.Find("#day-1").Input("Push-Day");
-        page.Find("#add-day").Click();
-        page.Find("#day-2").Input("Pull-Day");
+        Assign(page, "Pull-Day");
+        Assign(page, "Push-Day");
+        Assert.Equal(["Beintag"], Texts(page, "available-day"));
         page.Find("form").Submit();
 
         var plan = Assert.Single(_store.Data.TrainingPlans.Plans);
@@ -57,8 +61,7 @@ public sealed class PlanPagesTests : IDisposable
         Assert.Equal(new DateOnly(2027, 3, 2), plan.Start);
         Assert.Equal(new DateOnly(2027, 5, 31), plan.End);
         Assert.Equal(new WeeklyGoals(3, 2, 3), plan.Goals);
-        Assert.Equal(["Push-Day", "Pull-Day"], plan.Days.Select(day => day.Name));
-        Assert.Equal(2, plan.Days.Select(day => day.Id).Distinct().Count());
+        Assert.Equal(["pull", "push"], plan.DayIds);
         Assert.EndsWith("/plaene", _context.Services.GetRequiredService<NavigationManager>().Uri);
     }
 
@@ -75,35 +78,56 @@ public sealed class PlanPagesTests : IDisposable
         Assert.Equal("4", ValueOf(page, "#goal-gym"));
         Assert.Equal("2", ValueOf(page, "#goal-hiit"));
         Assert.Equal("5", ValueOf(page, "#goal-mobility"));
-        Assert.Equal("Push-Day", ValueOf(page, "#day-1"));
-        Assert.Equal("Pull-Day", ValueOf(page, "#day-2"));
+        Assert.Equal(["Push-Day", "Pull-Day"], Texts(page, "assigned-day"));
     }
 
     [Fact]
-    public async Task AC001_reordered_training_days_are_saved_and_keep_their_identity()
+    public async Task AC115_assigned_days_are_reordered_but_their_exercises_are_not_editable()
     {
         await StoreAsync(Winter);
         var page = RenderWinter();
 
-        page.Find("button[aria-label='Trainingstag 2 nach oben']").Click();
+        page.Find("button[aria-label='Pull-Day nach oben']").Click();
         page.Find("form").Submit();
 
-        Assert.Equal(
-            [new TrainingDay("pull", "Pull-Day"), new TrainingDay("push", "Push-Day")],
-            Assert.Single(_store.Data.TrainingPlans.Plans).Days);
+        Assert.Equal(["pull", "push"], Assert.Single(_store.Data.TrainingPlans.Plans).DayIds);
+        Assert.Empty(page.FindAll("[data-testid=planned]"));
     }
 
     [Fact]
-    public async Task AC001_only_days_that_were_never_saved_can_be_removed_here()
+    public async Task AC119_removed_day_stays_in_the_list_of_training_days()
     {
         await StoreAsync(Winter);
         var page = RenderWinter();
-        page.Find("#add-day").Click();
 
-        page.Find("button[aria-label='Trainingstag 3 entfernen']").Click();
+        page.Find("button[aria-label='Push-Day entfernen']").Click();
+        page.Find("form").Submit();
 
-        Assert.Empty(page.FindAll("#day-3"));
-        Assert.Empty(page.FindAll("button[aria-label$='entfernen']"));
+        Assert.Equal(["pull"], Assert.Single(_store.Data.TrainingPlans.Plans).DayIds);
+        Assert.Same(Days, _store.Data.TrainingDays);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AC117_without_training_days_the_plan_offers_to_create_one_and_asks_before_discarding(bool hasInput)
+    {
+        var page = _context.Render<PlanEditorPage>();
+        if (hasInput)
+        {
+            page.Find("#plan-name").Input("Winter");
+        }
+
+        page.Find("#create-day").Click();
+
+        var navigation = _context.Services.GetRequiredService<NavigationManager>();
+        if (hasInput)
+        {
+            Assert.DoesNotContain("trainingstage", navigation.Uri);
+            page.Find("#create-day-confirm").Click();
+        }
+
+        Assert.EndsWith("/trainingstage/neu", navigation.Uri);
     }
 
     [Fact]
@@ -113,7 +137,7 @@ public sealed class PlanPagesTests : IDisposable
         var page = _context.Render<PlanEditorPage>();
 
         Fill(page, "Frühjahr", "2027-03-01", "2027-05-31");
-        page.Find("#day-1").Input("Push-Day");
+        Assign(page, "Push-Day");
         page.Find("form").Submit();
 
         var reason = page.Find("[role=alert]").TextContent;
@@ -124,17 +148,22 @@ public sealed class PlanPagesTests : IDisposable
     }
 
     [Theory]
-    [InlineData("Plan", "2027-03-02", "2027-03-01", "Tag", "Das Enddatum liegt vor dem Startdatum.")]
-    [InlineData("Plan", "", "2027-03-01", "Tag", "Bitte gib Start- und Enddatum an.")]
-    [InlineData(" ", "2027-03-01", "2027-03-02", "Tag", "Bitte gib dem Plan einen Namen.")]
-    [InlineData("Plan", "2027-03-01", "2027-03-02", " ", "Bitte gib jedem Trainingstag einen Namen.")]
-    public void AC001_AC003_incomplete_plan_shows_the_reason_and_saves_nothing(
-        string name, string start, string end, string day, string reason)
+    [InlineData("Plan", "2027-03-02", "2027-03-01", true, "Das Enddatum liegt vor dem Startdatum.")]
+    [InlineData("Plan", "", "2027-03-01", true, "Bitte gib Start- und Enddatum an.")]
+    [InlineData(" ", "2027-03-01", "2027-03-02", true, "Bitte gib dem Plan einen Namen.")]
+    [InlineData("Plan", "2027-03-01", "2027-03-02", false, "Bitte weise dem Plan mindestens einen Trainingstag zu.")]
+    public async Task AC003_AC116_incomplete_plan_shows_the_reason_and_saves_nothing(
+        string name, string start, string end, bool hasDay, string reason)
     {
+        await StoreAsync();
         var page = _context.Render<PlanEditorPage>();
 
         Fill(page, name, start, end);
-        page.Find("#day-1").Input(day);
+        if (hasDay)
+        {
+            Assign(page, "Push-Day");
+        }
+
         page.Find("form").Submit();
 
         Assert.Equal(reason, page.Find("[role=alert]").TextContent.Trim());
@@ -179,6 +208,12 @@ public sealed class PlanPagesTests : IDisposable
     private static string? ValueOf(IRenderedComponent<PlanEditorPage> page, string selector) =>
         page.Find(selector).GetAttribute("value");
 
+    private static void Assign(IRenderedComponent<PlanEditorPage> page, string day) =>
+        page.FindAll("[data-testid=available-day]").Single(button => button.TextContent.Contains(day)).Click();
+
+    private static IEnumerable<string> Texts(IRenderedComponent<PlanEditorPage> page, string testId) =>
+        page.FindAll($"[data-testid={testId}] .day-name").Select(name => name.TextContent.Trim());
+
     private static void Fill(IRenderedComponent<PlanEditorPage> page, string name, string start, string end)
     {
         page.Find("#plan-name").Input(name);
@@ -190,5 +225,5 @@ public sealed class PlanPagesTests : IDisposable
         _context.Render<PlanEditorPage>(parameters => parameters.Add(page => page.Id, Winter.Id));
 
     private Task StoreAsync(params TrainingPlan[] plans) =>
-        _store.SaveAsync(AppData.Empty with { TrainingPlans = new(plans) });
+        _store.SaveAsync(AppData.Empty with { TrainingPlans = new(plans), TrainingDays = Days });
 }

@@ -17,10 +17,13 @@ public sealed class PastTrainingTests : IDisposable
 
     private static readonly TrainingPlan Winter = new(
         "winter", "Winter", new(2027, 1, 1), new(2027, 3, 1), WeeklyGoals.Default,
-        [
-            new("push", "Push-Day") { Exercises = [new(new("press", 2, 10))] },
-            new("pull", "Pull-Day") { Exercises = [new(new("press", 2, 10))] },
-        ]);
+        ["push", "pull"]);
+
+    private static readonly TrainingDays Days = new(
+    [
+        new("push", "Push-Day") { Exercises = [new(new("press", 2, 10))] },
+        new("pull", "Pull-Day") { Exercises = [new(new("press", 2, 10))] },
+    ]);
 
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();
@@ -77,7 +80,7 @@ public sealed class PastTrainingTests : IDisposable
 
         Assert.Equal("old", Assert.Single(_store.Data.FinishedTrainings).Id);
         Assert.Equal(new WeekEntry("Gym", 1, 3), WeekSummary.For(_store.Data, Today)[0]);
-        Assert.Equal("pull", Winter.NextDay(_store.Data.FinishedTrainings).Id);
+        Assert.Equal("pull", Winter.NextDayId(_store.Data.FinishedTrainings));
         Assert.Equal(20, new TrainingHistory(_store.Data.FinishedTrainings).LastDone("press")!.Sets[0].Weight);
     }
 
@@ -116,7 +119,7 @@ public sealed class PastTrainingTests : IDisposable
     {
         await _store.SaveAsync(AppData.Empty with
         {
-            TrainingPlans = new([Winter]),
+            TrainingPlans = new([Winter]), TrainingDays = Days,
             RunningTraining = new("winter", "push", "Push-Day", Today, []),
         });
 
@@ -135,5 +138,5 @@ public sealed class PastTrainingTests : IDisposable
         };
 
     private Task SeedAsync(params FinishedTraining[] trainings) =>
-        _store.SaveAsync(AppData.Empty with { TrainingPlans = new([Winter]), FinishedTrainings = trainings });
+        _store.SaveAsync(AppData.Empty with { TrainingPlans = new([Winter]), TrainingDays = Days, FinishedTrainings = trainings });
 }

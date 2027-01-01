@@ -117,3 +117,39 @@ code {
     width: 5rem;
     text-align: center;
 }
+
+.exercise-hint {
+    margin-top: 0.25rem;
+    padding: 0.25rem 0.6rem;
+    border-left: 0.25rem solid #e0a100;
+    border-radius: 0.25rem;
+    background-color: #fff6dc;
+    overflow-wrap: anywhere;
+}
+
+.unit-list {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.925rem;
+    overflow-wrap: anywhere;
+}
+
+    .unit-list li {
+        padding: 0.35rem 0;
+        border-top: 1px solid var(--bs-border-color);
+    }
+
+.unit-date {
+    font-weight: 600;
+}
+
+.fill-day {
+    position: relative;
+    z-index: 2;
+}
+
+.day-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,50 @@
+@if (Units.Count == 0)
+{
+    <div class="text-secondary small" data-testid="no-unit">Noch keine Einheit</div>
+}
+else
+{
+    <ul class="unit-list">
+        @foreach (var unit in _showsAll ? Units : Units.Take(MaxUnits))
+        {
+            <li data-testid="unit">
+                <div class="d-flex justify-content-between gap-2">
+                    <span class="unit-date">@unit.Date.ShortDateText(Today)</span>
+                    @if (ShowsTotal)
+                    {
+                        <span class="text-secondary">@unit.Exercise.TotalText()</span>
+                    }
+                </div>
+                <div>@unit.Exercise.SetsText()</div>
+                @if (unit.Exercise.Note is not null)
+                {
+                    <div class="text-secondary fst-italic">@unit.Exercise.Note</div>
+                }
+            </li>
+        }
+    </ul>
+    @if (CanShowAll && !_showsAll && Units.Count > MaxUnits)
+    {
+        <button id="show-all" type="button" class="btn btn-sm btn-outline-primary mt-2" @onclick="() => _showsAll = true">
+            Alle @Units.Count Einheiten anzeigen
+        </button>
+    }
+}
+
+@code {
+    private const int MaxUnits = 5;
+
+    private bool _showsAll;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ExerciseUnit> Units { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    [Parameter]
+    public bool ShowsTotal { get; set; }
+
+    [Parameter]
+    public bool CanShowAll { get; set; }
+}

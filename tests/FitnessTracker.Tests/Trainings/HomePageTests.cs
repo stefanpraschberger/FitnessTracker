@@ -19,11 +19,14 @@ public sealed class HomePageTests : IDisposable
         new DateOnly(2027, 1, 1),
         new DateOnly(2027, 3, 1),
         WeeklyGoals.Default,
-        [
-            new("push", "Push-Day") { Exercises = [Press] },
-            new("pull", "Pull-Day") { Exercises = [Press] },
-            new("full", "Ganzkörpertag"),
-        ]);
+        ["push", "pull", "full"]);
+
+    private static readonly TrainingDays Days = new(
+    [
+        new("push", "Push-Day") { Exercises = [Press] },
+        new("pull", "Pull-Day") { Exercises = [Press] },
+        new("full", "Ganzkörpertag"),
+    ]);
 
     private readonly BunitContext _context = new();
     private readonly InMemoryAppDataStore _store = new();
@@ -49,14 +52,14 @@ public sealed class HomePageTests : IDisposable
     }
 
     [Fact]
-    public async Task AC031_day_without_exercises_is_marked_and_links_to_the_plan()
+    public async Task AC031_day_without_exercises_is_marked_and_links_to_its_editor()
     {
         var home = await RenderAsync(new(2027, 1, 15), [Winter]);
 
         var marked = home.FindAll("[data-testid=day]").Where(day => day.TextContent.Contains("noch ohne Übungen"));
         var day = Assert.Single(marked);
         Assert.Contains("Ganzkörpertag", day.TextContent);
-        Assert.Equal("plaene/winter", day.QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("trainingstage/full/bearbeiten", day.QuerySelector("a.fill-day")!.GetAttribute("href"));
     }
 
     [Fact]
@@ -94,7 +97,7 @@ public sealed class HomePageTests : IDisposable
         DateOnly today, TrainingPlan[] plans, params FinishedTraining[] finished)
     {
         _context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(today));
-        await _store.SaveAsync(AppData.Empty with { TrainingPlans = new(plans), FinishedTrainings = finished });
+        await _store.SaveAsync(AppData.Empty with { TrainingPlans = new(plans), TrainingDays = Days, FinishedTrainings = finished });
         return _context.Render<Home>();
     }
 }

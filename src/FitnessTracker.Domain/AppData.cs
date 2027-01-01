@@ -11,6 +11,8 @@ public sealed record AppData
 
     public SavedExercises OwnExercises { get; init; } = SavedExercises.Empty;
 
+    public TrainingDays TrainingDays { get; init; } = TrainingDays.Empty;
+
     public TrainingPlans TrainingPlans { get; init; } = TrainingPlans.Empty;
 
     public IReadOnlyList<FinishedTraining> FinishedTrainings { get; init; } = [];
@@ -20,6 +22,8 @@ public sealed record AppData
     public IReadOnlyList<Activity> Activities { get; init; } = [];
 
     public IReadOnlyList<ActivityType> OwnActivityTypes { get; init; } = [];
+
+    public bool ShowsUpdateNotice { get; init; }
 
     public DateOnly? LastBackup { get; init; }
 
@@ -77,16 +81,22 @@ public sealed record AppData
         return this with { OwnActivityTypes = [.. OwnActivityTypes, new(id, name.Trim())] };
     }
 
+    public IReadOnlyList<TrainingDay> DaysOf(TrainingPlan plan) =>
+        [.. plan.DayIds.Select(TrainingDays.Find).OfType<TrainingDay>()];
+
+    public bool CanStart(string dayId, DateOnly date) =>
+        TrainingPlans.ActiveOn(date)?.DayIds.Contains(dayId) == true && TrainingDays.Find(dayId)?.Exercises.Count > 0;
+
     public AppData StartTraining(string dayId, ExerciseLibrary library, DateOnly today)
     {
         EnsureNoRunningTraining();
-        if (!TrainingPlans.CanStart(dayId, today))
+        if (!CanStart(dayId, today))
         {
             throw new InvalidOperationException($"Training day cannot be started: {dayId}.");
         }
 
         var plan = TrainingPlans.ActiveOn(today)!;
-        var day = plan.Days.Single(day => day.Id == dayId);
+        var day = TrainingDays.Find(dayId)!;
         return this with
         {
             RunningTraining = RunningTraining.Start(plan, day, library, HistoryFor(today, today), today),
@@ -113,7 +123,7 @@ public sealed record AppData
         var finished = new FinishedTraining(running.PlanId, running.DayId, running.Date)
         {
             DayName = running.DayName,
-            Exercises = [.. running.Exercises.Select(exercise => exercise with { Alternative = null })],
+            Exercises = [.. running.Exercises.SelectMany(WithNotedAlternative)],
         };
         return this with { FinishedTrainings = [.. FinishedTrainings, finished], RunningTraining = null };
     }
@@ -123,21 +133,28 @@ public sealed record AppData
     public AppData DeletePlan(string planId) =>
         this with { TrainingPlans = new([.. TrainingPlans.Plans.Where(plan => plan.Id != planId)]) };
 
-    public AppData DeleteDay(string planId, string dayId)
-    {
-        var plan = TrainingPlans.Find(planId) ?? throw new ArgumentException($"Unknown plan: {planId}.", nameof(planId));
-        var changed = plan with { Days = [.. plan.Days.Where(day => day.Id != dayId)] };
-        return this with { TrainingPlans = TrainingPlans.Save(changed) };
-    }
+    public IReadOnlyList<TrainingPlan> PlansKeepingDay(string dayId, DateOnly today) =>
+        [.. TrainingPlans.Plans.Where(plan => plan.End >= today && plan.DayIds.Contains(dayId))];
 
-    public bool IsPlanned(string exerciseId) =>
-        TrainingPlans.Plans.SelectMany(plan => plan.Days).Any(day => day.Contains(exerciseId));
+    public AppData DeleteDay(string dayId, DateOnly today)
+    {
+        if (PlansKeepingDay(dayId, today).Count > 0)
+        {
+            throw new InvalidOperationException($"Training day is still assigned: {dayId}.");
+        }
+
+        return this with
+        {
+            TrainingDays = TrainingDays.Remove(dayId),
+            TrainingPlans = new([.. TrainingPlans.Plans.Select(plan => plan.RemoveDay(dayId))]),
+        };
+    }
 
     public AppData DeleteExercise(string exerciseId)
     {
-        if (IsPlanned(exerciseId))
+        if (TrainingDays.Containing(exerciseId).Count > 0)
         {
-            throw new InvalidOperationException($"Exercise is still planned: {exerciseId}.");
+            throw new InvalidOperationException($"Exercise is still part of a training day: {exerciseId}.");
         }
 
         return this with { OwnExercises = new([.. OwnExercises.Exercises.Where(exercise => exercise.Id != exerciseId)]) };
@@ -146,13 +163,13 @@ public sealed record AppData
     public AppData StartPastTraining(DateOnly date, string dayId, ExerciseLibrary library, DateOnly today)
     {
         EnsureNoRunningTraining();
-        if (date >= today || !TrainingPlans.CanStart(dayId, date))
+        if (date >= today || !CanStart(dayId, date))
         {
             throw new InvalidOperationException($"Training day cannot be backfilled on {date}: {dayId}.");
         }
 
         var plan = TrainingPlans.ActiveOn(date)!;
-        var day = plan.Days.Single(day => day.Id == dayId);
+        var day = TrainingDays.Find(dayId)!;
         return this with
         {
             RunningTraining = RunningTraining.Start(plan, day, library, HistoryFor(date, today), date),
@@ -172,10 +189,19 @@ public sealed record AppData
     public AppData DeleteFinishedTraining(string trainingId) =>
         this with { FinishedTrainings = [.. FinishedTrainings.Where(training => training.Id != trainingId)] };
 
-    private TrainingHistory HistoryFor(DateOnly trainingDate, DateOnly today) => new(
+    public TrainingHistory HistoryFor(DateOnly trainingDate, DateOnly today) => new(
         trainingDate < today
             ? [.. FinishedTrainings.Where(training => training.Date < trainingDate)]
             : FinishedTrainings);
+
+    private static IEnumerable<TrainingExercise> WithNotedAlternative(TrainingExercise exercise)
+    {
+        yield return exercise with { Alternative = null };
+        if (exercise.Alternative is { Note: not null } noted)
+        {
+            yield return noted with { IsDone = false };
+        }
+    }
 
     private RunningTraining RequireRunningTraining() =>
         RunningTraining ?? throw new InvalidOperationException("No training is running.");
