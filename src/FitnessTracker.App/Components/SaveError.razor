@@ -1,0 +1,15 @@
+@if (Failed)
+{
+    <div id="save-error" class="alert alert-danger sticky-top" role="alert">
+        Die letzte Eingabe wurde nicht gespeichert.
+        <button id="save-retry" type="button" class="btn btn-danger ms-2" @onclick="() => Retried.InvokeAsync()">Erneut versuchen</button>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public bool Failed { get; set; }
+
+    [Parameter]
+    public EventCallback Retried { get; set; }
+}

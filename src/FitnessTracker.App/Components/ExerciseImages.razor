@@ -1,0 +1,16 @@
+@if (Urls.Count > 0)
+{
+    <div class="row g-2 mt-2">
+        @foreach (var url in Urls)
+        {
+            <div class="col-6" @key="url">
+                <img src="@url" class="img-fluid rounded" alt="" onerror="this.hidden = true" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Urls { get; set; } = [];
+}

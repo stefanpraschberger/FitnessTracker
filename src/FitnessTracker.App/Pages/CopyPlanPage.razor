@@ -1,0 +1,86 @@
+@page "/plaene/{Id}/kopieren"
+@inject IAppDataStore Store
+@inject NavigationManager Navigation
+
+<PageTitle>Plan kopieren</PageTitle>
+
+<p><a href="plaene">Zurück zur Liste</a></p>
+
+<h1>Plan kopieren</h1>
+
+@if (_data is null)
+{
+    <p>Plan wird geladen …</p>
+}
+else if (_data.TrainingPlans.Find(Id) is not { } plan)
+{
+    <div class="text-danger" role="alert">Diesen Plan gibt es nicht.</div>
+}
+else
+{
+    <p>Vorlage: @plan.Name, @plan.PeriodText()</p>
+    <form @onsubmit="() => SaveAsync(plan)">
+        <label class="form-label" for="copy-name">Name des neuen Plans</label>
+        <input id="copy-name" class="form-control mb-3" autocomplete="off" @bind="_name" />
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label" for="copy-start">Beginn</label>
+                <input id="copy-start" type="date" class="form-control" @bind="_start" />
+            </div>
+            <div class="col">
+                <label class="form-label" for="copy-end">Ende</label>
+                <input id="copy-end" type="date" class="form-control" @bind="_end" />
+            </div>
+        </div>
+        @if (_reason is not null)
+        {
+            <div class="text-danger mb-3" role="alert">@_reason</div>
+        }
+        <button type="submit" class="btn btn-primary">Kopie anlegen</button>
+    </form>
+}
+
+@code {
+    private AppData? _data;
+    private string _name = "";
+    private DateOnly? _start;
+    private DateOnly? _end;
+    private string? _reason;
+
+    [Parameter]
+    public string Id { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _data = await Store.LoadAsync();
+        _name = _data.TrainingPlans.Find(Id)?.Name ?? "";
+    }
+
+    private async Task SaveAsync(TrainingPlan plan)
+    {
+        if (_start is not { } start || _end is not { } end)
+        {
+            _reason = PlanTexts.DatesMissing;
+            return;
+        }
+
+        var copy = plan.CopyAs(Guid.NewGuid().ToString(), _name.Trim(), start, end, () => Guid.NewGuid().ToString());
+        _reason = _data!.TrainingPlans.ProblemText(copy);
+        if (_reason is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            await Store.SaveAsync(_data with { TrainingPlans = _data.TrainingPlans.Save(copy) });
+        }
+        catch (Exception)
+        {
+            _reason = "Der Plan konnte nicht gespeichert werden.";
+            return;
+        }
+
+        Navigation.NavigateTo("plaene");
+    }
+}

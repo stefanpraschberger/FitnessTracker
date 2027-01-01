@@ -5,6 +5,7 @@
 @using FitnessTracker.Storage
 @inject IAppDataStore Store
 @inject IExerciseCatalog Catalog
+@inject NavigationManager Navigation
 
 <PageTitle>Übung</PageTitle>
 
@@ -26,6 +27,10 @@ else
     {
         <p class="text-secondary">Im Katalog: @_exercise.OriginalName</p>
     }
+
+    <div class="mb-3">
+        <ExerciseImages Urls="CatalogImages.UrlsFor(_exercise)" />
+    </div>
 
     <form @onsubmit="SaveAsync" @oninput="() => _isSaved = false">
         <div class="mb-3">
@@ -53,6 +58,19 @@ else
             <span class="text-success ms-3" role="status">Gespeichert.</span>
         }
     </form>
+
+    @if (_isOwn)
+    {
+        <div class="mt-4">
+            <ConfirmButton Id="delete-exercise" Question="Diese Übung wirklich löschen?" Confirmed="DeleteAsync">
+                Übung löschen
+            </ConfirmButton>
+            @if (_deleteReason is not null)
+            {
+                <div class="text-danger mt-2" role="alert">@_deleteReason</div>
+            }
+        </div>
+    }
 }
 
 @code {
@@ -64,6 +82,8 @@ else
     private CountingMode _countingMode;
     private string? _reason;
     private bool _isSaved;
+    private string? _deleteReason;
+    private bool _isOwn;
 
     [Parameter, EditorRequired]
     public string Id { get; set; } = "";
@@ -72,6 +92,7 @@ else
     {
         var catalog = await Catalog.LoadAsync();
         _data = await Store.LoadAsync();
+        _isOwn = catalog.All(exercise => exercise.Id != Id);
         Show(new(catalog, _data.OwnExercises));
     }
 
@@ -82,6 +103,18 @@ else
         _name = _exercise?.Name ?? "";
         _description = _exercise?.Description;
         _countingMode = _exercise?.CountingMode ?? CountingMode.Repetitions;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_data.IsPlanned(Id))
+        {
+            _deleteReason = "Die Übung steht noch in einem Plan. Entferne sie zuerst aus dem Plan.";
+            return;
+        }
+
+        await Store.SaveAsync(_data.DeleteExercise(Id));
+        Navigation.NavigateTo("uebungen");
     }
 
     private async Task SaveAsync()

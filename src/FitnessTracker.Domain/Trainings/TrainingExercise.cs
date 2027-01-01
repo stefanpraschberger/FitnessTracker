@@ -13,4 +13,31 @@ public sealed record TrainingExercise(
     public string? Comment { get; init; }
 
     public bool IsDone { get; init; }
+
+    public bool IsSubstitute { get; init; }
+
+    public TrainingExercise? Alternative { get; init; }
+
+    public TrainingExercise Switch()
+    {
+        if (IsDone || Alternative is null)
+        {
+            throw new InvalidOperationException("This exercise cannot be switched.");
+        }
+
+        return Alternative with { Alternative = this with { Alternative = null } };
+    }
+
+    public TrainingExercise AddSet() => this with { Sets = [.. Sets, Sets[^1]] };
+
+    public TrainingExercise RemoveSet() => Sets.Count > 1 ? this with { Sets = [.. Sets.Take(Sets.Count - 1)] } : this;
+
+    public TrainingExercise ChangeWeight(int setIndex, decimal? weight) =>
+        ChangeOneSet(setIndex, set => set with { Weight = weight });
+
+    public TrainingExercise ChangeAmount(int setIndex, int amount) =>
+        ChangeOneSet(setIndex, set => set with { Amount = amount });
+
+    private TrainingExercise ChangeOneSet(int setIndex, Func<TrainingSet, TrainingSet> change) =>
+        this with { Sets = [.. Sets.Select((set, index) => index == setIndex ? change(set) : set)] };
 }

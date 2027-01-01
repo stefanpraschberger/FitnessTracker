@@ -1,0 +1,89 @@
+@page "/aktivitaeten"
+@inject IAppDataStore Store
+
+<PageTitle>Aktivitäten</PageTitle>
+
+<h1>Aktivitäten</h1>
+
+@if (_data is null)
+{
+    <p>Daten werden geladen …</p>
+}
+else
+{
+    <SaveError Failed="_saveFailed" Retried="() => SaveAsync(_data)" />
+
+    <h2 class="h5">Eigene Art anlegen</h2>
+    <form id="type-form" class="mb-4" @onsubmit="AddTypeAsync">
+        <label class="form-label" for="type-name">Name der Aktivität</label>
+        <div class="input-group">
+            <input id="type-name" class="form-control" autocomplete="off" @bind="_name" @bind:event="oninput" />
+            <button type="submit" class="btn btn-primary">Anlegen</button>
+        </div>
+        @if (_reason is not null)
+        {
+            <div class="text-danger mt-2" role="alert">@_reason</div>
+        }
+        @if (_data.OwnActivityTypes.Count > 0)
+        {
+            <div class="text-secondary mt-2">Eigene Arten: @string.Join(", ", _data.OwnActivityTypes.Select(type => type.Name))</div>
+        }
+    </form>
+
+    <h2 class="h5">Einträge</h2>
+    @if (_data.Activities.Count == 0)
+    {
+        <p>Noch keine Einträge.</p>
+    }
+    <ul class="list-group">
+        @foreach (var activity in _data.Activities.Reverse().OrderByDescending(activity => activity.Date))
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center" data-testid="activity" @key="activity.Id">
+                <span>@activity.Date.DateText() – @_data.AllActivityTypes().FirstOrDefault(type => type.Id == activity.TypeId)?.Name</span>
+                <button id="@($"delete-activity-{activity.Id}")" type="button" class="btn btn-sm btn-outline-danger"
+                        @onclick="() => SaveAsync(_data.RemoveActivity(activity.Id))">Löschen</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private AppData? _data;
+    private string _name = "";
+    private string? _reason;
+    private bool _saveFailed;
+
+    protected override async Task OnInitializedAsync() => _data = await Store.LoadAsync();
+
+    private Task AddTypeAsync()
+    {
+        _reason = _data!.CheckActivityTypeName(_name) switch
+        {
+            NameProblem.Empty => "Bitte gib der Aktivität einen Namen.",
+            NameProblem.Duplicate => "Diesen Namen gibt es schon.",
+            _ => null,
+        };
+        if (_reason is not null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var updated = _data.AddActivityType(Guid.NewGuid().ToString(), _name);
+        _name = "";
+        return SaveAsync(updated);
+    }
+
+    private async Task SaveAsync(AppData data)
+    {
+        _data = data;
+        try
+        {
+            await Store.SaveAsync(data);
+            _saveFailed = false;
+        }
+        catch (Exception)
+        {
+            _saveFailed = true;
+        }
+    }
+}

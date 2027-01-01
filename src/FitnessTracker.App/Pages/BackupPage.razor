@@ -1,0 +1,139 @@
+@page "/sicherung"
+@inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+@inject IFileDownload Download
+@inject TimeProvider Time
+
+<PageTitle>Sicherung</PageTitle>
+
+<h1>Sicherung</h1>
+
+@if (_data is null)
+{
+    <p>Daten werden geladen …</p>
+}
+else
+{
+    <p>@(_data.LastBackup is { } last ? $"Letzte Sicherung: {last.DateText()}" : "Noch keine Sicherung.")</p>
+    <p><button id="export" type="button" class="btn btn-primary" @onclick="ExportAsync">Sicherung speichern</button></p>
+
+    <h2 class="h5 mt-4">Sicherung einlesen</h2>
+    <p>Dabei werden alle Daten in der App durch den Inhalt der Datei ersetzt.</p>
+    <InputFile @key="_inputKey" class="form-control" accept=".json,application/json" aria-label="Sicherungsdatei"
+               OnChange="ReadAsync" />
+
+    @if (_reason is not null)
+    {
+        <div class="text-danger mt-2" role="alert">@_reason</div>
+    }
+    @if (_message is not null)
+    {
+        <div class="text-success mt-2" role="status">@_message</div>
+    }
+
+    @if (_pending is { } pending)
+    {
+        var lastEntry = _data.LastEntryDate();
+        <div class="alert alert-warning mt-3" data-testid="confirm">
+            <p>Sicherung vom @LocalDate(pending.CreatedAt).DateText().</p>
+            <p>@(lastEntry is null ? "Die App enthält noch keine Einträge." : $"Letzter Eintrag in der App: {lastEntry.Value.DateText()}.")</p>
+            @if (lastEntry > LocalDate(pending.CreatedAt))
+            {
+                <p><strong>Achtung: Die Sicherung ist älter als der letzte Eintrag in der App.</strong></p>
+            }
+            @if (_data.RunningTraining is not null)
+            {
+                <p><strong>Das laufende Training in der App wird ersetzt.</strong></p>
+            }
+            <button id="import-confirm" type="button" class="btn btn-danger me-2" @onclick="ImportAsync">Alle Daten ersetzen</button>
+            <button id="import-cancel" type="button" class="btn btn-outline-secondary" @onclick="Reset">Abbrechen</button>
+        </div>
+    }
+}
+
+@code {
+    private const long MaxFileSize = 20 * 1024 * 1024;
+
+    private AppData? _data;
+    private BackupContent? _pending;
+    private string? _reason;
+    private string? _message;
+    private int _inputKey;
+
+    protected override async Task OnInitializedAsync() => _data = await Store.LoadAsync();
+
+    private DateOnly LocalDate(DateTimeOffset time) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, Time.LocalTimeZone).DateTime);
+
+    private async Task ExportAsync()
+    {
+        _reason = null;
+        _message = null;
+        var now = Time.GetUtcNow();
+        var today = LocalDate(now);
+        var data = _data! with { LastBackup = today };
+        try
+        {
+            await Download.SaveAsync($"fitnesstracker-{today:yyyy-MM-dd}.json", BackupFile.Write(data, now));
+            await Store.SaveAsync(data);
+            _data = data;
+            _message = "Sicherung gespeichert.";
+        }
+        catch (Exception)
+        {
+            _reason = "Die Sicherung ist fehlgeschlagen.";
+        }
+    }
+
+    private async Task ReadAsync(InputFileChangeEventArgs change)
+    {
+        _pending = null;
+        _message = null;
+        _reason = null;
+        BackupContent content;
+        try
+        {
+            using var reader = new StreamReader(change.File.OpenReadStream(MaxFileSize));
+            var text = await reader.ReadToEndAsync();
+            var catalog = await Catalog.LoadAsync();
+            content = BackupFile.Read(text, catalog.Select(exercise => exercise.Id).ToHashSet());
+        }
+        catch (IOException)
+        {
+            content = new(BackupProblem.Unreadable);
+        }
+
+        _reason = content.Problem switch
+        {
+            BackupProblem.Unreadable => "Die Datei ist unlesbar.",
+            BackupProblem.Incomplete => "Die Datei ist unvollständig: Eine Pflichtangabe fehlt oder ein Eintrag verweist ins Leere.",
+            BackupProblem.NewerVersion => "Die Datei stammt aus einer neueren Version der App. Bitte aktualisiere zuerst die App.",
+            _ => null,
+        };
+        _pending = content.Problem == BackupProblem.None ? content : null;
+    }
+
+    private async Task ImportAsync()
+    {
+        var data = _pending!.Data!;
+        try
+        {
+            await Store.SaveAsync(data);
+        }
+        catch (Exception)
+        {
+            _reason = "Das Einlesen ist fehlgeschlagen, deine Daten sind unverändert.";
+            return;
+        }
+
+        _data = data;
+        Reset();
+        _message = "Sicherung eingelesen.";
+    }
+
+    private void Reset()
+    {
+        _pending = null;
+        _inputKey++;
+    }
+}

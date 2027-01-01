@@ -1,42 +1,37 @@
 # Active Context
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 Current branch: main
 Current phase: act
 
 ## Now
-Die App ist auf GitHub Pages veröffentlicht und läuft am Handy auch ohne WLAN. Etappe 3 ist fertig: Übungen, Katalog und Pläne mit Trainingstagen, Übungen und Ersatzübungen. Die Startseite zeigt die Trainingstage und den nächsten Tag. Ein Training lässt sich mit Vorbelegung starten (nur lokal, noch nicht veröffentlicht). Als Nächstes folgt das Arbeitsblatt.
+Plan 0001 ist bis auf die Handprüfungen umgesetzt. Alles seit T-010 liegt nur lokal und wartet auf die Prüfung durch den Projekteigner.
 
 ## Active Spec
 - Spec: [0001 Trainingsplan und Gym-Protokoll](../.specs/active/0001-trainingsplan-und-gym-protokoll.md) (In Progress)
-- Plan: [0001 Plan](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md) (In Progress, 23 Schritte in 10 Etappen)
-- Current task: T-010 (noch nicht begonnen)
-- Acceptance criteria in focus: AC-012, AC-013, AC-014, AC-039, AC-040
+- Plan: [0001 Plan](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md) (In Progress)
+- Current task: T-013 (Handprüfung) und T-023 (Abnahme)
+- Acceptance criteria in focus: AC-015, AC-041, AC-042, AC-043, Abnahme laut Spec §9
 
 ## Changed Recently
-- T-009: Training per Tipp starten, Gewichte aus dem letzten Training vorbelegt.
-- T-008: Startseite mit Trainingstagen, nächstem Tag und Planstatus.
-- T-007: Übungen und Ersatzübungen je Trainingstag mit Sätzen, Wiederholungen oder Sekunden und Kommentar.
-- T-006: Pläne mit Zeitraum, Wochenzielen und sortierbaren Trainingstagen; Sprache fest auf Deutsch.
-- T-005: Übungskatalog (897 Übungen) mit Suche und Detailseite für Name, Beschreibung und Zählweise.
-- T-004: Eigene Übungen dauerhaft in IndexedDB.
-- T-003: Veröffentlichung auf GitHub Pages, am Handy bestätigt.
-- Etappe 1 (T-001, T-002): Solution mit fünf Projekten, Startseite, dauerhafter Speicher, Browsertests.
-- `/sdd-plan` für Spec 0001: Plan geschrieben, Technikentscheidungen in `systemPatterns.md`.
-- `/sdd-clarify` für Spec 0001: 40 Befunde, 29 entschieden und eingearbeitet, 11 als offene Punkte in der Spec.
-- Spec 0001 geschrieben; übrige Ideen in [Ausbaustufen](../.specs/backlog/ideen-ausbaustufen.md) gesammelt.
-- `/sdd-setup`: Memory Bank, Architektur-Snapshot (geplant), Stil-Vorgaben und Quality Gate angelegt.
+- T-010 bis T-013: Arbeitsblatt, Speichern mit „Erneut versuchen“, Beenden, Verwerfen, Ersatz- und ungeplante Übungen.
+- T-014, T-015: Aktivitäten, Wochenstand, eigene Arten.
+- T-016, T-017: Sicherung und Einlesen.
+- T-018 bis T-021: vergangene Trainings, Nachtragen, Pläne verlängern, kopieren, löschen.
+- T-022: Bilder offline.
 
 ## Decisions in Flight
-–
+- Annahmen A-005 bis A-007 in der Spec warten auf Bestätigung.
 
 ## Blockers / Questions
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. T-010: Arbeitsblatt ausfüllen; zuerst rote Tests. T-009 bis T-012 gesammelt veröffentlichen.
+1. Projekteigner prüft die App.
+2. Nach Zustimmung committen und pushen (veröffentlicht auf GitHub Pages).
+3. Handprüfung T-013 und Abnahme T-023, dann `/sdd-compile`.
 
 ## Validation
-- Done: Build, Format und 136 von 136 Tests grün (2026-12-31, nach T-009).
-- Pending: –
-- Known issues: –
+- Done: Build, Format und 234 von 234 Tests grün (2027-01-01).
+- Pending: Handprüfung und Abnahme am Handy.
+- Known issues: Browsertests brechen unter Last gelegentlich an der Zeitgrenze ab.

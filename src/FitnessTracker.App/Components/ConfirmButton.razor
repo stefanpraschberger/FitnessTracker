@@ -1,0 +1,54 @@
+@if (_isAsking)
+{
+    <div class="alert alert-warning mt-2" data-testid="confirm">
+        <p class="mb-2">@Question</p>
+        <button id="@($"{Id}-confirm")" type="button" class="btn btn-danger me-2" @onclick="ConfirmAsync">@ConfirmText</button>
+        <button id="@($"{Id}-cancel")" type="button" class="btn btn-outline-secondary" @onclick="() => _isAsking = false">Abbrechen</button>
+    </div>
+}
+else
+{
+    <button id="@Id" type="button" class="btn @ButtonClass" @onclick="ClickAsync">@ChildContent</button>
+}
+
+@code {
+    private bool _isAsking;
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Question { get; set; } = "";
+
+    [Parameter]
+    public string ConfirmText { get; set; } = "Ja, löschen";
+
+    [Parameter]
+    public string ButtonClass { get; set; } = "btn-outline-danger";
+
+    [Parameter]
+    public bool AsksFirst { get; set; } = true;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public EventCallback Confirmed { get; set; }
+
+    private Task ClickAsync()
+    {
+        if (!AsksFirst)
+        {
+            return Confirmed.InvokeAsync();
+        }
+
+        _isAsking = true;
+        return Task.CompletedTask;
+    }
+
+    private Task ConfirmAsync()
+    {
+        _isAsking = false;
+        return Confirmed.InvokeAsync();
+    }
+}

@@ -1,0 +1,43 @@
+<div class="mt-2">
+    <label class="form-label" for="@Id">Übung suchen</label>
+    <div class="input-group">
+        <input id="@Id" type="search" class="form-control" autocomplete="off" @bind="_searchText" @bind:event="oninput" />
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => Cancelled.InvokeAsync()">Abbrechen</button>
+    </div>
+    @{
+        var results = Library.Search(_searchText);
+    }
+    <div class="list-group mt-2">
+        @foreach (var exercise in results.Take(MaxResults))
+        {
+            <button type="button" class="list-group-item list-group-item-action" data-testid="pick" @key="exercise.Id"
+                    @onclick="() => Picked.InvokeAsync(exercise)">@exercise.Name</button>
+        }
+    </div>
+    @if (results.Count > MaxResults)
+    {
+        <div class="text-secondary mt-1">@(results.Count - MaxResults) weitere Treffer, bitte Suche verfeinern.</div>
+    }
+    else if (results.Count == 0)
+    {
+        <div class="text-secondary mt-1">Keine Übung gefunden.</div>
+    }
+</div>
+
+@code {
+    private const int MaxResults = 20;
+
+    private string _searchText = "";
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public ExerciseLibrary Library { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<Exercise> Picked { get; set; }
+
+    [Parameter]
+    public EventCallback Cancelled { get; set; }
+}

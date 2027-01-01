@@ -1,0 +1,85 @@
+@page "/trainings/{Id}"
+@inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+@inject NavigationManager Navigation
+
+<PageTitle>Training</PageTitle>
+
+<p><a href="trainings">Zurück zur Liste</a></p>
+
+@if (_data is null)
+{
+    <p>Training wird geladen …</p>
+}
+else if (_data.FinishedTrainings.FirstOrDefault(training => training.Id == Id) is { } training)
+{
+    <SaveError Failed="_retry is not null" Retried="() => _retry!()" />
+    <h1>@training.DayName</h1>
+    <p class="text-secondary">@training.Date.DateText()</p>
+    <ul class="list-group">
+        @for (var index = 0; index < training.Exercises.Count; index++)
+        {
+            var exercise = training.Exercises[index];
+            <WorksheetRow @key="exercise.ExerciseId" Exercise="exercise" Number="index + 1"
+                          Description="@_library.Find(exercise.ExerciseId)?.Description"
+                          ImageUrls="CatalogImages.UrlsFor(_library.Find(exercise.ExerciseId))" ExerciseChanged="ChangeAsync" />
+        }
+    </ul>
+    <div class="mt-4">
+        <ConfirmButton Id="delete-training" Question="Dieses Training wirklich löschen?" Confirmed="DeleteAsync">
+            Training löschen
+        </ConfirmButton>
+    </div>
+}
+else
+{
+    <div class="text-danger" role="alert">Dieses Training gibt es nicht.</div>
+}
+
+@code {
+    private AppData? _data;
+    private ExerciseLibrary _library = ExerciseLibrary.Empty;
+    private Func<Task>? _retry;
+
+    [Parameter]
+    public string Id { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var catalog = await Catalog.LoadAsync();
+        var data = await Store.LoadAsync();
+        _library = new(catalog, data.OwnExercises);
+        _data = data;
+    }
+
+    private async Task ChangeAsync(TrainingExercise changed)
+    {
+        _data = _data!.ChangeFinishedTraining(Id, changed);
+        await TrySaveAsync(_data, () => TrySaveAsync(_data!, null));
+    }
+
+    private async Task DeleteAsync()
+    {
+        var data = _data!.DeleteFinishedTraining(Id);
+        if (await TrySaveAsync(data, DeleteAsync))
+        {
+            _data = data;
+            Navigation.NavigateTo("trainings");
+        }
+    }
+
+    private async Task<bool> TrySaveAsync(AppData data, Func<Task>? retry)
+    {
+        try
+        {
+            await Store.SaveAsync(data);
+            _retry = null;
+            return true;
+        }
+        catch (Exception)
+        {
+            _retry = retry ?? _retry;
+            return false;
+        }
+    }
+}

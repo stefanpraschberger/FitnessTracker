@@ -57,6 +57,17 @@ else
             </div>
         </div>
 
+        <div class="row mb-3 g-2">
+            @foreach (var type in OtherTypes())
+            {
+                <div class="col-4" @key="type.Id">
+                    <label class="form-label" for="@($"goal-{type.Id}")">@type.Name</label>
+                    <input id="@($"goal-{type.Id}")" type="number" inputmode="numeric" class="form-control" placeholder="–"
+                           @bind:get="_otherGoals.GetValueOrDefault(type.Id)" @bind:set="goal => _otherGoals[type.Id] = goal" />
+                </div>
+            }
+        </div>
+
         <h2 class="h5">Trainingstage</h2>
         @for (var index = 0; index < _plan.Days.Count; index++)
         {
@@ -77,6 +88,15 @@ else
                                 @onclick="() => RemoveDay(day.Id)">✕</button>
                     }
                 </div>
+                @if (_savedDayIds.Contains(day.Id) && _savedDayIds.Count > 1)
+                {
+                    <div class="mt-2">
+                        <ConfirmButton Id="@($"delete-day-{index + 1}")" ButtonClass="btn-sm btn-outline-danger"
+                                       Question="@($"Trainingstag „{day.Name}“ wirklich löschen?")" Confirmed="() => DeleteDayAsync(day.Id)">
+                            Trainingstag löschen
+                        </ConfirmButton>
+                    </div>
+                }
                 <PlannedExercises Day="day" Number="index + 1" Library="_library" FormId="@NoSubmitFormId"
                                   DayChanged="changed => _plan = _plan.ReplaceDay(changed)" />
             </div>
@@ -92,6 +112,16 @@ else
         </div>
     </form>
     <form id="@NoSubmitFormId" @onsubmit="() => { }"></form>
+
+    @if (Id is not null)
+    {
+        <div class="mt-4">
+            <ConfirmButton Id="delete-plan" Question="Diesen Plan wirklich löschen? Deine Trainings bleiben erhalten."
+                           Confirmed="DeletePlanAsync">
+                Plan löschen
+            </ConfirmButton>
+        </div>
+    }
 }
 
 @code {
@@ -108,6 +138,7 @@ else
     private int _gym;
     private int _hiit;
     private int _mobility;
+    private Dictionary<string, int?> _otherGoals = [];
     private string? _reason;
 
     [Parameter]
@@ -134,12 +165,24 @@ else
         {
             _name = _plan.Name;
             (_gym, _hiit, _mobility) = _plan.Goals;
+            _otherGoals = _plan.Goals.Others.ToDictionary(goal => goal.TypeId, goal => (int?)goal.Goal);
         }
 
         _isLoaded = true;
     }
 
     private static string NewId() => Guid.NewGuid().ToString();
+
+    private IEnumerable<ActivityType> OtherTypes() => _data.AllActivityTypes()
+        .Where(type => type.Id is not (ActivityType.HiitId or ActivityType.MobilityId));
+
+    private WeeklyGoals Goals() => new(_gym, _hiit, _mobility)
+    {
+        Others = _otherGoals
+            .Where(goal => goal.Value is not null)
+            .Select(goal => new ActivityGoal(goal.Key, goal.Value!.Value))
+            .ToArray(),
+    };
 
     private void AddDay() => _plan = _plan! with { Days = [.. _plan.Days, new(NewId(), "")] };
 
@@ -149,6 +192,21 @@ else
     private void RenameDay(string dayId, ChangeEventArgs change) =>
         _plan = _plan!.RenameDay(dayId, change.Value?.ToString() ?? "");
 
+    private async Task DeleteDayAsync(string dayId)
+    {
+        var data = _data.DeleteDay(_plan!.Id, dayId);
+        await Store.SaveAsync(data);
+        _data = data;
+        _savedDayIds.Remove(dayId);
+        RemoveDay(dayId);
+    }
+
+    private async Task DeletePlanAsync()
+    {
+        await Store.SaveAsync(_data.DeletePlan(_plan!.Id));
+        Navigation.NavigateTo("plaene");
+    }
+
     private async Task SaveAsync()
     {
         if (_start is not { } start || _end is not { } end)
@@ -157,7 +215,7 @@ else
             return;
         }
 
-        var plan = (_plan! with { Name = _name, Start = start, End = end, Goals = new(_gym, _hiit, _mobility) }).Trim();
+        var plan = (_plan! with { Name = _name, Start = start, End = end, Goals = Goals() }).Trim();
         _reason = _data.TrainingPlans.ProblemText(plan);
         if (_reason is not null)
         {

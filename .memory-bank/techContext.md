@@ -16,6 +16,7 @@
 - `tests/FitnessTracker.Tests`: xUnit und bUnit für Regeln und Oberfläche.
 - `tests/FitnessTracker.BrowserTests`: Playwright mit installiertem Chrome gegen die veröffentlichte App.
 - Alle Tests laufen mit `dotnet test`.
+- Die Browsertests sperren den Bilderserver (`raw.githubusercontent.com`); unter Last brechen sie gelegentlich an der Zeitgrenze ab und laufen bei Wiederholung durch.
 
 ## Quality gates
 Nach jedem abgeschlossenen Umsetzungsschritt, in dieser Reihenfolge, bis zu null Warnungen und Fehlern:
@@ -29,4 +30,5 @@ Nach jedem abgeschlossenen Umsetzungsschritt, in dieser Reihenfolge, bis zu null
 - Daten sind unkritisch (Trainingspläne, Ernährung, Rezepte); keine sensiblen Gesundheitsdaten speichern.
 - Google-Anmeldung erfordert ein kostenloses Google-Cloud-Projekt; im Testmodus sind
   Nutzer einzeln einzutragen und Anmeldungen können ablaufen (zu prüfen).
-- Browserdaten sind nicht automatisch gesichert; Export/Import oder Drive-Sync nötig.
+- Browserdaten sind nicht automatisch gesichert; Sicherung und Einlesen per Datei unter „Sicherung“.
+- Katalogbilder kommen zur Laufzeit von `raw.githubusercontent.com` (fester Commit, Adresse in `CatalogImages.cs`).

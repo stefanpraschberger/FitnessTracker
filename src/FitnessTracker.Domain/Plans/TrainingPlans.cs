@@ -34,7 +34,7 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
             return PlanProblem.Overlap;
         }
 
-        if (plan.Goals.Gym < 0 || plan.Goals.Hiit < 0 || plan.Goals.Mobility < 0)
+        if (plan.Goals.Gym < 0 || plan.Goals.Hiit < 0 || plan.Goals.Mobility < 0 || plan.Goals.Others.Any(goal => goal.Goal < 0))
         {
             return PlanProblem.InvalidGoal;
         }
@@ -68,6 +68,9 @@ public sealed record TrainingPlans(IReadOnlyList<TrainingPlan> Plans)
 
     public bool CanStart(string dayId, DateOnly today) =>
         ActiveOn(today)?.Days.Any(day => day.Id == dayId && day.Exercises.Count > 0) ?? false;
+
+    public TrainingPlan? LatestExpired(DateOnly today) =>
+        ActiveOn(today) is null && NextAfter(today) is null ? Plans.MaxBy(plan => plan.End) : null;
 
     public TrainingPlan? Find(string id) => Plans.FirstOrDefault(plan => plan.Id == id);
 

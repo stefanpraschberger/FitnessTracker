@@ -67,13 +67,35 @@ else if (_data.RunningTraining is null && _data.TrainingPlans.NextAfter(_today) 
 else if (_data.RunningTraining is null)
 {
     <p>@(_data.TrainingPlans.Plans.Count == 0 ? "Noch kein Plan" : "Kein aktiver Plan")</p>
+    if (_data.TrainingPlans.LatestExpired(_today) is { } expired)
+    {
+        <div id="expired-plan" class="alert alert-info">
+            <p>„@expired.Name“ ist am @expired.End.DateText() abgelaufen.</p>
+            <a class="btn btn-outline-primary me-2" href="@($"plaene/{expired.Id}/verlaengern")">Verlängern</a>
+            <a class="btn btn-outline-primary" href="@($"plaene/{expired.Id}/kopieren")">Als Vorlage kopieren</a>
+        </div>
+    }
     <p><a class="btn btn-primary" href="plaene/neu">Plan anlegen</a></p>
+}
+
+
+@if (_data is not null)
+{
+    <SaveError Failed="_saveFailed" Retried="() => SaveAsync(_data)" />
+    @if (_data.NeedsBackup(_today))
+    {
+        <div id="backup-reminder" class="alert alert-warning mt-3">
+            Die letzte Sicherung ist länger als 7 Tage her oder fehlt. <a href="sicherung">Jetzt sichern</a>
+        </div>
+    }
+    <WeekOverview Data="_data" Today="_today" DataChanged="SaveAsync" />
 }
 
 @code {
     private AppData? _data;
     private ExerciseLibrary _library = ExerciseLibrary.Empty;
     private DateOnly _today;
+    private bool _saveFailed;
 
     protected override async Task OnInitializedAsync()
     {
@@ -85,6 +107,20 @@ else if (_data.RunningTraining is null)
     }
 
     private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    private async Task SaveAsync(AppData data)
+    {
+        _data = data;
+        try
+        {
+            await Store.SaveAsync(data);
+            _saveFailed = false;
+        }
+        catch (Exception)
+        {
+            _saveFailed = true;
+        }
+    }
 
     private async Task StartAsync(string dayId)
     {

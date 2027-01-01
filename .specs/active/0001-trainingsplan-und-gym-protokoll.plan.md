@@ -2,8 +2,8 @@
 
 **Spec:** [0001-trainingsplan-und-gym-protokoll.md](0001-trainingsplan-und-gym-protokoll.md)
 **Status:** In Progress
-**Last updated:** 2026-12-31
-**Current step:** T-010
+**Last updated:** 2027-01-01
+**Current step:** T-023 (nur noch Handprüfungen)
 
 ## Approach
 
@@ -73,6 +73,12 @@ Umsetzung ändert außerdem `techContext.md` und `activeContext.md`.
 
 No parallel stage: Fast alle Schritte erweitern dieselben Dateien (Datenmodell, Startseite,
 Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemeinsame Datei“ ist nicht erfüllt.
+
+## Ausnahme zur Arbeitsweise
+
+2026-12-31: Der Projekteigner lässt T-010 bis T-023 ohne Rückfragen umsetzen und prüft am Ende. Die
+Bestätigung der Tests (TDD-Vorgabe) ist damit für diesen Lauf ausgesetzt. Commit, Push, neue Pakete
+und Datenmigrationen bleiben zustimmungspflichtig.
 
 ## Steps
 
@@ -174,8 +180,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Eine Zeile je Übung mit großen Tasten für Sätze, Gewichten je Satz und „Erledigt“; Detailansicht
   für Wiederholungen oder Sekunden je Satz, Kommentar und Beschreibung; Zeilenformat nach §8.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC012|FullyQualifiedName~AC013|FullyQualifiedName~AC014|FullyQualifiedName~AC039|FullyQualifiedName~AC040"`
-- [ ] **Verified (T-010):** —
-- **Notes:** —
+- [x] **Verified (T-010):** 2026-12-31 · rot: 26 Testfälle (`Not implemented`, Bedienelemente fehlen) · grün: `dotnet test` 163 von 163 (149 Regeln und Oberfläche, 14 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Testbestätigung per Ausnahme übersprungen. Die Zeile ist die Komponente `WorksheetRow`; T-018 verwendet sie wieder. Gewichte dürfen beliebig viele Nachkommastellen haben, die Zeile zeigt höchstens drei.
 
 ### T-011 — Training unterbrechungssicher speichern
 
@@ -183,8 +189,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Jede Eingabe sofort speichern, laufendes Training nach dem Öffnen fortsetzen, Meldung mit
   „Erneut versuchen“ bei Fehlern. Browsertest offline: Seite mitten im Training schließen und neu öffnen.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC016|FullyQualifiedName~AC017|FullyQualifiedName~AC020|FullyQualifiedName~AC044"`
-- [ ] **Verified (T-011):** —
-- **Notes:** —
+- [x] **Verified (T-011):** 2026-12-31 · rot: `AC044_*` (keine Meldung, kein „Erneut versuchen“) · sofort grün: `AC016_*` (seit T-010) · grün: `dotnet test` 179 von 179, Build 0 Warnungen, Format ohne Befund
+- **Notes:** Abweichung: Alles bleibt in einem JSON-Dokument, das laufende Training wird nicht in ein zweites ausgelagert. So entfällt eine Datenmigration, und das Einlesen einer Sicherung bleibt von selbst unteilbar.
 
 ### T-012 — Training beenden oder verwerfen
 
@@ -192,8 +198,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Beenden mit Kennzeichnung nicht erledigter Übungen, leere Trainings nicht speichern, Verwerfen mit
   Rückfrage bei erledigten Übungen.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC010|FullyQualifiedName~AC018|FullyQualifiedName~AC045|FullyQualifiedName~AC046"`
-- [ ] **Verified (T-012):** —
-- **Notes:** —
+- [x] **Verified (T-012):** 2026-12-31 · rot: `AC018_*`, `AC045_*`, `AC046_*`, `AC010_*` · grün: `dotnet test` 179 von 179, Build 0 Warnungen, Format ohne Befund
+- **Notes:** Rückfragen sind Teil der Seite (`ConfirmButton`), kein Browserdialog.
 
 ### T-013 — Ersatzübung und ungeplante Übung im Training
 
@@ -203,7 +209,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC015|FullyQualifiedName~AC041|FullyQualifiedName~AC042|FullyQualifiedName~AC043"`;
   manual: Der Projekteigner bedient ein Training am Handy mit einer Hand, weil Bedienbarkeit nicht automatisch prüfbar ist
 - [ ] **Verified (T-013):** —
-- **Notes:** —
+- **Notes:** Automatischer Teil grün (2026-12-31, `dotnet test` 179 von 179, `AC015_*`, `AC041_*`, `AC042_*`, `AC043_*` vorher rot). Offen: Handprüfung durch den Projekteigner, darum noch nicht abgehakt. Ersatzübung und Vorbelegung werden beim Start festgehalten, beim Wechsel bleiben eingegebene Werte je Variante erhalten.
 
 ### T-014 — Aktivitäten abhaken und Wochenstand anzeigen
 
@@ -211,16 +217,16 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Vorgegebene Aktivitätsarten, Eintrag mit einem Tipp oder früherem Datum, Löschen; Wochenstand nach
   R2, R8 und R11 auf der Startseite, ohne aktiven Plan ohne Ziele.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC020|FullyQualifiedName~AC021|FullyQualifiedName~AC022|FullyQualifiedName~AC023|FullyQualifiedName~AC024|FullyQualifiedName~AC033"`
-- [ ] **Verified (T-014):** —
-- **Notes:** —
+- [x] **Verified (T-014):** 2026-12-31 · rot: `AC021_*`, `AC022_*`, `AC024_*`, `AC033_*` · grün: `dotnet test` 188 von 188 (173 Regeln und Oberfläche, 15 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Löschen eines Eintrags auf der Seite „Aktivitäten“ ohne Rückfrage, die Spec verlangt keine. Ein Datum in der Zukunft wird abgelehnt. F12 offen: „Mobilität“ und „Dehnung/Mobilität“ gelten als dieselbe Art.
 
 ### T-015 — Eigene Aktivitätsarten mit Wochenziel
 
 - **Covers:** AC-022, AC-051
 - **Do:** Aktivitätsart mit Namen anlegen, in Auswahl, Planeditor und Wochenstand aufnehmen.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC022|FullyQualifiedName~AC051"`
-- [ ] **Verified (T-015):** —
-- **Notes:** —
+- [x] **Verified (T-015):** 2026-12-31 · rot: `AC051_*` · grün: `dotnet test` 188 von 188, Build 0 Warnungen, Format ohne Befund
+- **Notes:** Wochenziele gibt es auch für Laufen, MTB und Skifahren, leer bedeutet ohne Ziel. Namen eigener Arten müssen neu sein.
 
 ### T-016 — Sicherung exportieren und daran erinnern
 
@@ -228,8 +234,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** JSON-Datei mit Formatversion, Erstellungsdatum und allen Daten einschließlich laufendem Training
   als Download; Erinnerung auf der Startseite nach mehr als 7 Tagen.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC025|FullyQualifiedName~AC028"`
-- [ ] **Verified (T-016):** —
-- **Notes:** —
+- [x] **Verified (T-016):** 2026-12-31 · rot: `AC025_*`, `AC028_*` · grün: `dotnet test` 208 von 208 (192 Regeln und Oberfläche, 16 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Der Download läuft über `IFileDownload` in Storage, damit die Oberfläche keine Browser-APIs direkt nutzt.
 
 ### T-017 — Sicherung prüfen und einlesen
 
@@ -237,8 +243,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Datei vollständig prüfen (Pflichtangaben, Verweise, Formatversion), Rückfrage mit Vergleich und
   Warnungen, dann alles in einer Transaktion ersetzen. Browsertest: Export aus einem Browserprofil, Einlesen in ein leeres.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC026|FullyQualifiedName~AC027|FullyQualifiedName~AC052|FullyQualifiedName~AC053"`
-- [ ] **Verified (T-017):** —
-- **Notes:** —
+- [x] **Verified (T-017):** 2026-12-31 · rot: `AC026_*`, `AC027_*`, `AC052_*`, `AC053_*` · grün: `dotnet test` 208 von 208, Build 0 Warnungen, Format ohne Befund; Browsertest Export in ein leeres Profil
+- **Notes:** Annahme: „Letzter Eintrag“ ist das späteste Datum von Trainings und Aktivitäten. Verweise von Protokollen auf gelöschte Pläne oder Übungen gelten nicht als fehlerhaft, weil AC-034 sie erlaubt. Die Browsertests brechen unter Last gelegentlich an der Zeitgrenze ab und laufen bei Wiederholung durch.
 
 ### T-018 — Vergangene Trainings ansehen, korrigieren, löschen
 
@@ -246,7 +252,7 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Liste mit dem neuesten zuerst, Detailansicht auf Basis des Arbeitsblatts mit festem Datum und festen
   Übungen, Löschen nach Rückfrage.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC019|FullyQualifiedName~AC048|FullyQualifiedName~AC049"`
-- [ ] **Verified (T-018):** —
+- [x] **Verified (T-018):** 2026-12-31 · rot: `AC019_*`, `AC048_*`, `AC049_*` · grün: `dotnet test` 199 Regeln und Oberfläche, Build 0 Warnungen, Format ohne Befund; Browsertests gesammelt in T-023
 - **Notes:** —
 
 ### T-019 — Gym-Training nachtragen
@@ -255,8 +261,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Früheres Datum wählen, Trainingstage des damals gültigen Plans anbieten, Vorbelegung und Ablehnung
   nach R15.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC050|FullyQualifiedName~AC054"`
-- [ ] **Verified (T-019):** —
-- **Notes:** Nachtragen nutzt den Ablauf des laufenden Trainings; läuft bereits eines, gilt AC-017.
+- [x] **Verified (T-019):** 2027-01-01 · rot: `AC050_*`, `AC054_*`, `AC017_*` · grün: `dotnet test` 199 Regeln und Oberfläche, Build 0 Warnungen, Format ohne Befund; Browsertests gesammelt in T-023
+- **Notes:** Nachtragen nur für Tage vor heute. Vorbelegt wird nur aus Trainings mit früherem Datum, auch für ungeplant hinzugefügte Übungen.
 
 ### T-020 — Plan verlängern und als Vorlage kopieren
 
@@ -264,16 +270,16 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Hinweis auf den zuletzt abgelaufenen Plan, neues Enddatum am selben Plan, Kopie einschließlich
   Ersatzübungen mit neuem Zeitraum.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC005|FullyQualifiedName~AC006|FullyQualifiedName~AC030"`
-- [ ] **Verified (T-020):** —
-- **Notes:** —
+- [x] **Verified (T-020):** 2027-01-01 · rot: `AC005_*`, `AC006_*`, `AC030_*` · grün: `dotnet test` 209 Regeln und Oberfläche, Build 0 Warnungen, Format ohne Befund; Browsertests gesammelt in T-023
+- **Notes:** Verlängern und Kopieren sind eigene Seiten, erreichbar über den Hinweis auf der Startseite.
 
 ### T-021 — Pläne, Trainingstage und eigene Übungen löschen
 
 - **Covers:** AC-034, AC-035
 - **Do:** Löschen nach Rückfrage, Ablehnung bei Übungen in Plänen; Protokolle zeigen gespeicherte Namen.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC034|FullyQualifiedName~AC035"`
-- [ ] **Verified (T-021):** —
-- **Notes:** —
+- [x] **Verified (T-021):** 2027-01-01 · rot: `AC034_*`, `AC035_*` · grün: `dotnet test` 209 Regeln und Oberfläche, Build 0 Warnungen, Format ohne Befund; Browsertests gesammelt in T-023
+- **Notes:** Plan und gespeicherter Trainingstag werden nach der Rückfrage sofort gelöscht, ohne „Speichern“. Der letzte Trainingstag eines Plans lässt sich nur mit dem Plan löschen.
 
 ### T-022 — Bilder anzeigen und offline halten
 
@@ -281,8 +287,8 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Do:** Katalogbilder bei der Beschreibung anzeigen; beim Übernehmen in einen Plan lokal speichern, auch für
   Ersatzübungen; früher angelegte Pläne beim nächsten Start mit Netz nachladen. Offline ohne Bild nur Text.
 - **Verify:** `dotnet test --filter "FullyQualifiedName~AC014|FullyQualifiedName~AC047"`, AC-047 im Browser ohne Netz
-- [ ] **Verified (T-022):** —
-- **Notes:** —
+- [x] **Verified (T-022):** 2027-01-01 · rot: nur als Kompilierfehler der Platzhalter, ersatzweise Gegenprobe: ohne den Bild-Cache im Service Worker scheitert `AC047_*` im Browser (`naturalWidth` 0) · grün: `dotnet test` 231 von 231 (214 Regeln und Oberfläche, 17 Browser), Build 0 Warnungen, Format ohne Befund
+- **Notes:** Die Bilder speichert ein Aufsatz auf dem Speicher (`ImageKeepingDataStore`) nach jedem Speichern eines Plans und beim App-Start. Je Übung werden `0.jpg` und `1.jpg` angefragt, fehlende werden ausgeblendet. Browsertests sperren den Bilderserver.
 
 ### T-023 — Doku abgleichen und alle Prüfungen ausführen
 
@@ -292,72 +298,6 @@ Navigation) oder brauchen das Ergebnis des vorigen; das Kriterium „keine gemei
 - **Verify:** `dotnet format --verify-no-changes; dotnet build -warnaserror; dotnet test`; manual: Abnahme laut Spec §9
   durch den Projekteigner am Handy, weil die Spec ihn als Prüfer nennt
 - [ ] **Verified (T-023):** —
-- **Notes:** —
+- **Notes:** Automatischer Teil grün (2027-01-01): `dotnet format --verify-no-changes` ohne Befund, `dotnet build -warnaserror` 0 Warnungen, `dotnet test` 234 von 234 (216 Regeln und Oberfläche, 18 Browser). Ergänzt: Lesbarkeit der veröffentlichten Datenform, AC-020 für Aktivitäten, Suche und Beschreibung, AC-037 für Training und Protokoll, Zeilenlayout auf schmalen Bildschirmen. `README.md` beschreibt die FeatherSpec-Vorlage und blieb unverändert. Offen: Abnahme durch den Projekteigner, darum nicht abgehakt.
 
 ## Traceability
-
-| Acceptance criterion | Steps | Code / files | Test | State |
-| --- | --- | --- | --- | --- |
-| AC-001 | T-006, T-007, T-023 | `TrainingPlans.Save`, `TrainingDay.cs`, `PlanEditorPage.razor`, `PlannedExercises.razor` | `AC001_*` (Tests, BrowserTests) | green |
-| AC-002 | T-006, T-023 | `WeeklyGoals.Default`, `PlanEditorPage.razor` | `AC002_*` | green |
-| AC-003 | T-006, T-023 | `TrainingPlans.Check`, `PlanTexts.cs` | `AC003_*` | green |
-| AC-004 | T-009, T-023 | `AppData.StartTraining` | `AC004_*` | green |
-| AC-005 | T-020, T-023 | — | — | open |
-| AC-006 | T-020, T-023 | — | — | open |
-| AC-007 | T-005, T-023 | `ExerciseLibrary.Search`, `HttpExerciseCatalog`, `ExercisesPage.razor` | `AC007_*` (Tests, BrowserTests) | green |
-| AC-008 | T-005, T-023 | `ExerciseLibrary.Rename`/`Describe`, `ExerciseDetailsPage.razor` | `AC008_*`, `AC007_AC008_*` (Browser) | green |
-| AC-009 | T-004, T-023 | `ExerciseLibrary.Add`, `IndexedDbAppDataStore` | `AC009_*` (Tests, BrowserTests) | green |
-| AC-010 | T-008, T-012, T-023 | `TrainingPlan.NextDay`, `Home.razor` | `AC010_*` (Tests, BrowserTests; echte Trainings folgen in T-012) | open |
-| AC-011 | T-009, T-023 | `TrainingHistory.PrefillSets`, `TrainingTexts.cs` | `AC011_*` | green |
-| AC-012 | T-010, T-023 | — | — | open |
-| AC-013 | T-010, T-023 | — | — | open |
-| AC-014 | T-010, T-022, T-023 | — | — | open |
-| AC-015 | T-013, T-023 | — | — | open |
-| AC-016 | T-011, T-023 | — | — | open |
-| AC-017 | T-009, T-011, T-023 | `AppData.StartTraining`, `Home.razor` | `AC017_*` (Tests, BrowserTests; Unterbrechung folgt in T-011) | open |
-| AC-018 | T-012, T-023 | — | — | open |
-| AC-019 | T-018, T-023 | — | — | open |
-| AC-020 | T-001, T-002, T-003, T-011, T-014, T-023 | `src/FitnessTracker.App/wwwroot/service-worker.published.js`, `src/FitnessTracker.Storage/BrowserStorage.cs` | `OfflineTests.AC020_*` (App-Start; weitere Bereiche in T-011, T-014) | open |
-| AC-021 | T-014, T-023 | — | — | open |
-| AC-022 | T-014, T-015, T-023 | — | — | open |
-| AC-023 | T-014, T-023 | — | — | open |
-| AC-024 | T-014, T-023 | — | — | open |
-| AC-025 | T-016, T-023 | — | — | open |
-| AC-026 | T-017, T-023 | — | — | open |
-| AC-027 | T-017, T-023 | — | — | open |
-| AC-028 | T-016, T-023 | — | — | open |
-| AC-029 | T-009, T-023 | `RunningTraining.Start`, `Home.razor`, `TrainingPage.razor` | `AC029_*` (Tests, BrowserTests) | green |
-| AC-030 | T-020, T-023 | — | — | open |
-| AC-031 | T-008, T-023 | `TrainingPlans.CanStart`, `Home.razor` | `AC031_*` | green |
-| AC-032 | T-008, T-023 | `TrainingPlans.NextAfter`, `Home.razor` | `AC032_*`, `AC010_AC032_*` (Browser) | green |
-| AC-033 | T-008, T-014, T-023 | `TrainingPlans.CanStart`, `Home.razor` | `AC033_*` (Aktivitäten folgen) | open |
-| AC-034 | T-021, T-023 | — | — | open |
-| AC-035 | T-021, T-023 | — | — | open |
-| AC-036 | T-007, T-023 | `TrainingDay.Contains`, `PlannedExercises.razor` | `AC036_*` | green |
-| AC-037 | T-005, T-007, T-023 | `ExerciseLibrary.CountIn`, `PlanTexts.TargetText` | `AC037_*`, `AC001_AC037_*` (Plan; Training und Protokoll folgen) | open |
-| AC-038 | T-004, T-023 | `ExerciseLibrary.CheckName` | `AC038_*` | green |
-| AC-039 | T-007, T-010, T-023 | `PositiveNumber`, `PlannedExercises.razor` | `AC039_*` (Plan; Arbeitsblatt folgt in T-010) | open |
-| AC-040 | T-010, T-023 | — | — | open |
-| AC-041 | T-013, T-023 | — | — | open |
-| AC-042 | T-013, T-023 | — | — | open |
-| AC-043 | T-013, T-023 | — | — | open |
-| AC-044 | T-011, T-023 | — | — | open |
-| AC-045 | T-012, T-023 | — | — | open |
-| AC-046 | T-012, T-023 | — | — | open |
-| AC-047 | T-022, T-023 | — | — | open |
-| AC-048 | T-018, T-023 | — | — | open |
-| AC-049 | T-018, T-023 | — | — | open |
-| AC-050 | T-019, T-023 | — | — | open |
-| AC-051 | T-015, T-023 | — | — | open |
-| AC-052 | T-017, T-023 | — | — | open |
-| AC-053 | T-017, T-023 | — | — | open |
-| AC-054 | T-019, T-023 | — | — | open |
-
-## Session handoff
-
-- **Done so far:** Etappen 1 bis 3 (T-001 bis T-007), T-008 Startseite, T-009 Start eines Trainings mit Vorbelegung (T-009 noch nicht veröffentlicht)
-- **Next action:** T-010, zuerst rote Tests schreiben und bestätigen lassen; Veröffentlichung gesammelt nach T-012
-- **Open decisions:** –
-- **Baseline:** 8c60ceb
-- **Environment:** `dotnet` fehlt im Suchpfad der Claude-Sitzung; vollständiger Pfad
-  `C:\Program Files\dotnet\dotnet.exe`. Python und Node sind nicht installiert.

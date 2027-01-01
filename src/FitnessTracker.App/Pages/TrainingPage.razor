@@ -1,7 +1,8 @@
 @page "/training"
-@using FitnessTracker.Domain
-@using FitnessTracker.Storage
 @inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+@inject NavigationManager Navigation
+@inject TimeProvider Time
 
 <PageTitle>Training</PageTitle>
 
@@ -11,20 +12,50 @@
 }
 else if (_data.RunningTraining is { } training)
 {
+    <SaveError Failed="_retry is not null" Retried="() => _retry!()" />
     <h1>@training.DayName</h1>
     <p class="text-secondary">@training.Date.DateText()</p>
     <ul class="list-group">
-        @foreach (var exercise in training.Exercises)
+        @for (var index = 0; index < training.Exercises.Count; index++)
         {
-            <li class="list-group-item" data-testid="exercise" @key="exercise.ExerciseId">
-                @exercise.RowText()
-                @if (exercise.Comment is not null)
+            var exercise = training.Exercises[index];
+            var number = index + 1;
+            var key = exercise.IsSubstitute ? exercise.Alternative!.ExerciseId : exercise.ExerciseId;
+            <WorksheetRow @key="key" Exercise="exercise" Number="number"
+                          Description="@_library.Find(exercise.ExerciseId)?.Description"
+                          ImageUrls="CatalogImages.UrlsFor(_library.Find(exercise.ExerciseId))" ExerciseChanged="ChangeAsync">
+                @if (exercise.Alternative is { } alternative)
                 {
-                    <div class="text-secondary">@exercise.Comment</div>
+                    <button id="@($"exercise-{number}-switch")" type="button" class="btn btn-outline-primary mt-3"
+                            disabled="@exercise.IsDone" @onclick="() => SwitchAsync(exercise.ExerciseId)">
+                        Zu @alternative.Name wechseln
+                    </button>
                 }
-            </li>
+            </WorksheetRow>
         }
     </ul>
+
+    @if (_reason is not null)
+    {
+        <div class="text-danger mt-2" role="alert">@_reason</div>
+    }
+
+    @if (_isSearching)
+    {
+        <ExerciseSearch Id="add-search" Library="_library" Picked="AddAsync" Cancelled="() => _isSearching = false" />
+    }
+    else
+    {
+        <button id="add-exercise" type="button" class="btn btn-outline-primary mt-3" @onclick="OpenSearch">Übung hinzufügen</button>
+    }
+
+    <div class="mt-4">
+        <button id="finish" type="button" class="btn btn-success btn-lg me-3" @onclick="FinishAsync">Training beenden</button>
+        <ConfirmButton Id="discard" Question="Training mit erledigten Übungen wirklich verwerfen?" ConfirmText="Ja, verwerfen"
+                       AsksFirst="training.Exercises.Any(exercise => exercise.IsDone)" Confirmed="DiscardAsync">
+            Verwerfen
+        </ConfirmButton>
+    </div>
 }
 else
 {
@@ -34,6 +65,75 @@ else
 
 @code {
     private AppData? _data;
+    private ExerciseLibrary _library = ExerciseLibrary.Empty;
+    private Func<Task>? _retry;
+    private bool _isSearching;
+    private string? _reason;
 
-    protected override async Task OnInitializedAsync() => _data = await Store.LoadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        var catalog = await Catalog.LoadAsync();
+        var data = await Store.LoadAsync();
+        _library = new(catalog, data.OwnExercises);
+        _data = data;
+    }
+
+    private Task ChangeAsync(TrainingExercise changed) =>
+        KeepAsync(_data! with { RunningTraining = _data.RunningTraining!.Change(changed) });
+
+    private Task SwitchAsync(string exerciseId) =>
+        KeepAsync(_data! with { RunningTraining = _data.RunningTraining!.Switch(exerciseId) });
+
+    private void OpenSearch()
+    {
+        _reason = null;
+        _isSearching = true;
+    }
+
+    private Task AddAsync(Exercise exercise)
+    {
+        if (_data!.RunningTraining!.Contains(exercise.Id))
+        {
+            _reason = $"{exercise.Name} ist in diesem Training schon enthalten.";
+            return Task.CompletedTask;
+        }
+
+        _reason = null;
+        _isSearching = false;
+        return KeepAsync(_data.AddExercise(exercise.Id, _library, DateOnly.FromDateTime(Time.GetLocalNow().DateTime)));
+    }
+
+    private Task FinishAsync() => LeaveAsync(_data!.FinishTraining());
+
+    private Task DiscardAsync() => LeaveAsync(_data!.DiscardTraining());
+
+    private async Task KeepAsync(AppData data)
+    {
+        _data = data;
+        await TrySaveAsync(data, () => KeepAsync(_data!));
+    }
+
+    private async Task LeaveAsync(AppData data)
+    {
+        if (await TrySaveAsync(data, () => LeaveAsync(data)))
+        {
+            _data = data;
+            Navigation.NavigateTo("");
+        }
+    }
+
+    private async Task<bool> TrySaveAsync(AppData data, Func<Task> retry)
+    {
+        try
+        {
+            await Store.SaveAsync(data);
+            _retry = null;
+            return true;
+        }
+        catch (Exception)
+        {
+            _retry = retry;
+            return false;
+        }
+    }
 }

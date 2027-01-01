@@ -1,0 +1,61 @@
+<h2 class="h5 mt-4">Diese Woche</h2>
+<ul class="list-inline">
+    @foreach (var entry in WeekSummary.For(Data, Today))
+    {
+        <li class="list-inline-item badge fs-6 mb-2 @(entry.Count >= entry.Goal ? "text-bg-success" : "text-bg-light border")"
+            data-testid="week-entry">@entry.Name @(entry.Goal is null ? $"{entry.Count}" : $"{entry.Count}/{entry.Goal}")</li>
+    }
+</ul>
+
+<h2 class="h5">Aktivität eintragen</h2>
+<div class="d-flex flex-wrap gap-2">
+    @foreach (var type in Data.AllActivityTypes())
+    {
+        <button id="@($"activity-{type.Id}")" type="button" class="btn btn-outline-primary" data-testid="activity-type"
+                @key="type.Id" @onclick="() => AddAsync(type)">@type.Name</button>
+    }
+</div>
+<div class="row mt-2 g-2 align-items-center">
+    <div class="col-auto"><label class="col-form-label" for="activity-date">Datum (leer = heute)</label></div>
+    <div class="col-auto"><input id="activity-date" type="date" class="form-control" @bind="_date" /></div>
+</div>
+@if (_message is not null)
+{
+    <div class="text-success mt-2" role="status">@_message</div>
+}
+@if (_reason is not null)
+{
+    <div class="text-danger mt-2" role="alert">@_reason</div>
+}
+<p class="mt-2"><a href="aktivitaeten">Einträge und eigene Arten</a></p>
+
+@code {
+    private DateOnly? _date;
+    private string? _message;
+    private string? _reason;
+
+    [Parameter, EditorRequired]
+    public AppData Data { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    [Parameter]
+    public EventCallback<AppData> DataChanged { get; set; }
+
+    private async Task AddAsync(ActivityType type)
+    {
+        var date = _date ?? Today;
+        _message = null;
+        _reason = null;
+        if (date > Today)
+        {
+            _reason = "Das Datum liegt in der Zukunft.";
+            return;
+        }
+
+        await DataChanged.InvokeAsync(Data.AddActivity(type.Id, date, Today));
+        _message = $"{type.Name} am {date.DateText()} eingetragen.";
+        _date = null;
+    }
+}

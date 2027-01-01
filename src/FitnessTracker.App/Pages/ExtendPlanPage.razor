@@ -1,0 +1,74 @@
+@page "/plaene/{Id}/verlaengern"
+@inject IAppDataStore Store
+@inject NavigationManager Navigation
+
+<PageTitle>Plan verlängern</PageTitle>
+
+<p><a href="plaene">Zurück zur Liste</a></p>
+
+<h1>Plan verlängern</h1>
+
+@if (_data is null)
+{
+    <p>Plan wird geladen …</p>
+}
+else if (_data.TrainingPlans.Find(Id) is not { } plan)
+{
+    <div class="text-danger" role="alert">Diesen Plan gibt es nicht.</div>
+}
+else
+{
+    <p>@plan.Name, @plan.PeriodText()</p>
+    <form @onsubmit="() => SaveAsync(plan)">
+        <label class="form-label" for="extend-end">Neues Enddatum</label>
+        <input id="extend-end" type="date" class="form-control mb-3" @bind="_end" />
+        @if (_reason is not null)
+        {
+            <div class="text-danger mb-3" role="alert">@_reason</div>
+        }
+        <button type="submit" class="btn btn-primary">Verlängern</button>
+    </form>
+}
+
+@code {
+    private AppData? _data;
+    private DateOnly? _end;
+    private string? _reason;
+
+    [Parameter]
+    public string Id { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _data = await Store.LoadAsync();
+        _end = _data.TrainingPlans.Find(Id)?.End;
+    }
+
+    private async Task SaveAsync(TrainingPlan plan)
+    {
+        if (_end is not { } end)
+        {
+            _reason = "Bitte gib ein Enddatum an.";
+            return;
+        }
+
+        var extended = plan with { End = end };
+        _reason = _data!.TrainingPlans.ProblemText(extended);
+        if (_reason is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            await Store.SaveAsync(_data with { TrainingPlans = _data.TrainingPlans.Save(extended) });
+        }
+        catch (Exception)
+        {
+            _reason = "Der Plan konnte nicht gespeichert werden.";
+            return;
+        }
+
+        Navigation.NavigateTo("");
+    }
+}

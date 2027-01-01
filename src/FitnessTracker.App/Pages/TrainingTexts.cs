@@ -11,7 +11,7 @@ public static class TrainingTexts
     public static string RowText(this TrainingExercise exercise) =>
         $"{exercise.Name}: {SetsText(exercise.Sets, exercise.CountingMode == CountingMode.Seconds ? "Sek." : "Wdh.")}";
 
-    public static string WeightText(this decimal? weight) => weight?.ToString("0.##", _german) ?? "–";
+    public static string WeightText(this decimal? weight) => weight?.ToString("0.###", _german) ?? "–";
 
     private static string SetsText(IReadOnlyList<TrainingSet> sets, string unit)
     {

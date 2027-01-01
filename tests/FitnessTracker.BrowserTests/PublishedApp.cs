@@ -23,7 +23,11 @@ public sealed class PublishedApp : IAsyncLifetime
     {
         await PublishAsync();
         _playwright = await Playwright.CreateAsync();
-        Browser = await _playwright.Chromium.LaunchAsync(new() { Channel = "chrome" });
+        Browser = await _playwright.Chromium.LaunchAsync(new()
+        {
+            Channel = "chrome",
+            Args = ["--host-resolver-rules=MAP raw.githubusercontent.com ~NOTFOUND"],
+        });
     }
 
     public async Task DisposeAsync()

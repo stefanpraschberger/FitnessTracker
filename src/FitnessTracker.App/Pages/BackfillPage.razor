@@ -1,0 +1,87 @@
+@page "/nachtragen"
+@inject IAppDataStore Store
+@inject IExerciseCatalog Catalog
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+
+<PageTitle>Nachtragen</PageTitle>
+
+<p><a href="trainings">Zurück zur Liste</a></p>
+
+<h1>Training nachtragen</h1>
+
+@if (_data is null)
+{
+    <p>Daten werden geladen …</p>
+}
+else if (_data.RunningTraining is not null)
+{
+    <p>Es läuft bereits ein Training. Beende oder verwirf es zuerst.</p>
+    <p><a href="training">Training fortsetzen</a></p>
+}
+else
+{
+    <label class="form-label" for="backfill-date">Datum des Trainings</label>
+    <input id="backfill-date" type="date" class="form-control mb-3" @bind="_date" />
+
+    @if (_date is { } date)
+    {
+        if (date >= Today())
+        {
+            <div class="text-danger" role="alert">Zum Nachtragen muss das Datum vor heute liegen.</div>
+        }
+        else if (_data.TrainingPlans.ActiveOn(date) is not { } plan)
+        {
+            <div class="text-danger" role="alert">Am @date.DateText() galt kein Plan.</div>
+        }
+        else
+        {
+            <p class="text-secondary">@plan.Name</p>
+            <div class="d-grid gap-2">
+                @foreach (var day in plan.Days)
+                {
+                    <button type="button" class="btn btn-outline-primary btn-lg" data-testid="backfill-day" @key="day.Id"
+                            disabled="@(day.Exercises.Count == 0)" @onclick="() => StartAsync(date, day.Id)">@day.Name</button>
+                }
+            </div>
+        }
+    }
+
+    @if (_saveFailed)
+    {
+        <div class="text-danger mt-2" role="alert">Das Training konnte nicht gespeichert werden.</div>
+    }
+}
+
+@code {
+    private AppData? _data;
+    private ExerciseLibrary _library = ExerciseLibrary.Empty;
+    private DateOnly? _date;
+    private bool _saveFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var catalog = await Catalog.LoadAsync();
+        var data = await Store.LoadAsync();
+        _library = new(catalog, data.OwnExercises);
+        _data = data;
+    }
+
+    private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    private async Task StartAsync(DateOnly date, string dayId)
+    {
+        var data = _data!.StartPastTraining(date, dayId, _library, Today());
+        try
+        {
+            await Store.SaveAsync(data);
+        }
+        catch (Exception)
+        {
+            _saveFailed = true;
+            return;
+        }
+
+        Navigation.NavigateTo("training");
+    }
+}

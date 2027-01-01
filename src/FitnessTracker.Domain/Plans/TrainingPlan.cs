@@ -22,6 +22,9 @@ public sealed record TrainingPlan(
         return Days[(lastIndex + 1) % Days.Count];
     }
 
+    public TrainingPlan CopyAs(string id, string name, DateOnly start, DateOnly end, Func<string> newDayId) =>
+        new(id, name, start, end, Goals, [.. Days.Select(day => day with { Id = newDayId() })]);
+
     public TrainingPlan MoveDayUp(string dayId) => MoveDay(dayId, -1);
 
     public TrainingPlan MoveDayDown(string dayId) => MoveDay(dayId, 1);

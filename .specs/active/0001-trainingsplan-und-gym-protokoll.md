@@ -269,6 +269,9 @@ A-002 und A-004 sind entschieden (siehe F39 und F1 unter *Offene Punkte*) und da
 | --- | --- | --- | --- |
 | A-001 | Die Woche läuft Montag bis Sonntag | In Österreich und Deutschland üblich | Wochenstand zählt falsch |
 | A-003 | Ein Training zählt zum Tag, an dem es gestartet wurde | Eindeutig, auch über Mitternacht | Einheit landet in der falschen Woche |
+| A-005 | „Letzter Eintrag“ (AC-052) ist das späteste Datum von Trainings und Aktivitäten | Die Spec definiert den Begriff nicht | Warnung vor älterer Sicherung fehlt nach reinen Planänderungen |
+| A-006 | Nachtragen ist nur für Tage vor heute möglich | Heute wird regulär gestartet | Ein Training von heute muss gestartet statt nachgetragen werden |
+| A-007 | Laufen, MTB, Skifahren und eigene Arten können ein Wochenziel haben; leer heißt ohne Ziel | §7 nennt das Wochenziel je Aktivitätsart als optional | Zu viele Felder im Planeditor |
 
 ## 12. Offene Punkte
 

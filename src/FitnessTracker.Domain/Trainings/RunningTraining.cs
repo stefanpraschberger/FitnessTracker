@@ -11,16 +11,61 @@ public sealed record RunningTraining(
     IReadOnlyList<TrainingExercise> Exercises)
 {
     public static RunningTraining Start(
-        TrainingPlan plan, TrainingDay day, ExerciseLibrary library, TrainingHistory history, DateOnly today) =>
-        new(plan.Id, day.Id, day.Name, today, [.. day.Exercises.Select(planned => Prefill(planned.Main, library, history))]);
+        TrainingPlan plan, TrainingDay day, ExerciseLibrary library, TrainingHistory history, DateOnly date) =>
+        new(plan.Id, day.Id, day.Name, date, [.. day.Exercises.Select(planned => Prefill(planned, library, history))]);
+
+    public RunningTraining Change(TrainingExercise changed) => Replace(changed.ExerciseId, changed);
+
+    public RunningTraining Switch(string exerciseId) =>
+        Replace(exerciseId, Exercises.Single(exercise => exercise.ExerciseId == exerciseId).Switch());
+
+    public bool Contains(string exerciseId) => Exercises.Any(exercise =>
+        exercise.ExerciseId == exerciseId || exercise.Alternative?.ExerciseId == exerciseId);
+
+    public RunningTraining Add(string exerciseId, ExerciseLibrary library, TrainingHistory history)
+    {
+        if (Contains(exerciseId))
+        {
+            throw new ArgumentException($"Exercise is already part of the training: {exerciseId}.", nameof(exerciseId));
+        }
+
+        var exercise = Find(library, exerciseId);
+        var last = history.LastDone(exerciseId);
+        var defaults = ExerciseTarget.DefaultFor(exercise);
+        var sets = history.PrefillSets(exerciseId, last?.Sets.Count ?? defaults.Sets, defaults.Amount);
+        if (last is not null)
+        {
+            sets = [.. sets.Select((set, index) => set with { Amount = last.Sets[index].Amount })];
+        }
+
+        return this with
+        {
+            Exercises = [.. Exercises, new(exercise.Id, exercise.Name, exercise.CountingMode, sets)],
+        };
+    }
+
+    private static TrainingExercise Prefill(PlannedExercise planned, ExerciseLibrary library, TrainingHistory history)
+    {
+        var main = Prefill(planned.Main, library, history);
+        return planned.Substitute is null
+            ? main
+            : main with { Alternative = Prefill(planned.Substitute, library, history) with { IsSubstitute = true } };
+    }
 
     private static TrainingExercise Prefill(ExerciseTarget target, ExerciseLibrary library, TrainingHistory history)
     {
-        var exercise = library.Find(target.ExerciseId)
-            ?? throw new InvalidOperationException($"Unknown exercise: {target.ExerciseId}.");
+        var exercise = Find(library, target.ExerciseId);
         return new(exercise.Id, exercise.Name, exercise.CountingMode, history.PrefillSets(exercise.Id, target.Sets, target.Amount))
         {
             Comment = target.Comment,
         };
     }
+
+    private static Exercise Find(ExerciseLibrary library, string exerciseId) =>
+        library.Find(exerciseId) ?? throw new InvalidOperationException($"Unknown exercise: {exerciseId}.");
+
+    private RunningTraining Replace(string exerciseId, TrainingExercise replacement) => this with
+    {
+        Exercises = [.. Exercises.Select(exercise => exercise.ExerciseId == exerciseId ? replacement : exercise)],
+    };
 }

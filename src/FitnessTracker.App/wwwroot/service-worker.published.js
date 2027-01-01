@@ -51,5 +51,9 @@ async function onFetch(event) {
         cachedResponse = await cache.match(request);
     }
 
+    if (!cachedResponse && event.request.destination === 'image') {
+        cachedResponse = await caches.match(event.request.url, { cacheName: 'exercise-images' });
+    }
+
     return cachedResponse || fetch(event.request);
 }
