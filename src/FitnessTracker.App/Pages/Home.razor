@@ -4,10 +4,20 @@
 @using FitnessTracker.Storage
 @inject IAppDataStore Store
 @inject TimeProvider Time
+@inject IAppResume AppResume
+@implements IAsyncDisposable
 
 <PageTitle>FitnessTracker</PageTitle>
 
 <h1>FitnessTracker</h1>
+
+@if (_data?.RunningTraining is { } running)
+{
+    <div class="alert alert-primary" data-testid="running">
+        <p>@running.DayName läuft seit @running.Date.DateText().</p>
+        <a class="btn btn-primary" href="training">Training fortsetzen</a>
+    </div>
+}
 
 @if (_data?.ShowsUpdateNotice == true)
 {
@@ -21,12 +31,9 @@
     </div>
 }
 
-@if (_data?.RunningTraining is { } running)
+@if (_data is not null)
 {
-    <div class="alert alert-primary" data-testid="running">
-        <p>@running.DayName läuft seit @running.Date.DateText().</p>
-        <a class="btn btn-primary" href="training">Training fortsetzen</a>
-    </div>
+    <SaveError Failed="_saveFailed" Retried="() => SaveAsync(_data)" />
 }
 
 @if (_data is null)
@@ -35,30 +42,7 @@
 }
 else if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
 {
-    var nextId = plan.NextDayId(_data.FinishedTrainings);
-    <p class="text-secondary">@plan.Name, @plan.PeriodText()</p>
-    <ul class="list-group">
-        @foreach (var day in _data.DaysOf(plan))
-        {
-            var isNext = day.Id == nextId;
-            <li class="list-group-item @(isNext ? "border-primary border-2" : "")" data-testid="day"
-                aria-current="@(isNext ? "true" : null)" @key="day.Id">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h2 class="h5 mb-0">
-                        <a class="stretched-link" href="@($"trainingstage/{day.Id}")">@day.Name</a>
-                    </h2>
-                    @if (isNext)
-                    {
-                        <span class="badge text-bg-primary">Als Nächstes</span>
-                    }
-                </div>
-                @if (day.Exercises.Count == 0)
-                {
-                    <div class="text-secondary">noch ohne Übungen – <a class="fill-day" href="@($"trainingstage/{day.Id}/bearbeiten")">ergänzen</a></div>
-                }
-            </li>
-        }
-    </ul>
+    <PlanCard Data="_data" Plan="plan" Today="_today" />
 }
 else if (_data.RunningTraining is null && _data.TrainingPlans.NextAfter(_today) is { } nextPlan)
 {
@@ -79,31 +63,90 @@ else if (_data.RunningTraining is null)
     <p><a class="btn btn-primary" href="plaene/neu">Plan anlegen</a></p>
 }
 
-
 @if (_data is not null)
 {
-    <SaveError Failed="_saveFailed" Retried="() => SaveAsync(_data)" />
+    var summary = new WeekSummary(_data, _today);
     @if (_data.NeedsBackup(_today))
     {
         <div id="backup-reminder" class="alert alert-warning mt-3">
             Die letzte Sicherung ist länger als 7 Tage her oder fehlt. <a href="sicherung">Jetzt sichern</a>
         </div>
     }
-    <WeekOverview Data="_data" Today="_today" DataChanged="SaveAsync" />
+    <WeekOverview @ref="_overview" Summary="summary" Week="_week" Today="_today" SelectedDay="_selectedDay"
+                  DaySelected="date => _selectedDay = date" CurrentWeekRequested="ShowToday" />
+    <DayDetails Summary="summary" Types="_data.AllActivityTypes()" Date="_selectedDay" Today="_today"
+                Picked="AddAsync" Removed="id => SaveAsync(_data.RemoveActivity(id))" />
+    <WeekChart Summary="summary" Today="_today" />
+    <PastWeeks Summary="summary" Today="_today" WeekSelected="ShowPastWeekAsync" />
 }
 
 @code {
     private AppData? _data;
     private DateOnly _today;
+    private Week _week;
+    private DateOnly? _selectedDay;
     private bool _saveFailed;
+    private WeekOverview? _overview;
+    private IAsyncDisposable? _resumeSubscription;
+    private bool _isDisposed;
 
     protected override async Task OnInitializedAsync()
     {
-        _today = Today();
+        ShowToday();
         _data = await Store.LoadAsync();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var subscription = await AppResume.SubscribeAsync(() => InvokeAsync(ShowNewDay));
+            if (_isDisposed)
+            {
+                await subscription.DisposeAsync();
+                return;
+            }
+
+            _resumeSubscription = subscription;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _isDisposed = true;
+        if (_resumeSubscription is not null)
+        {
+            await _resumeSubscription.DisposeAsync();
+        }
+    }
+
     private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    private void ShowToday()
+    {
+        _today = Today();
+        _week = Week.Of(_today);
+        _selectedDay = _today;
+    }
+
+    private void ShowNewDay()
+    {
+        if (Today() != _today)
+        {
+            ShowToday();
+            StateHasChanged();
+        }
+    }
+
+    private async Task ShowPastWeekAsync(Week week)
+    {
+        _week = week;
+        _selectedDay = null;
+        await _overview!.ScrollIntoViewAsync();
+    }
+
+    private Task AddAsync(ActivityType type) =>
+        SaveAsync(_data!.AddActivity(type.Id, _selectedDay!.Value, _today));
 
     private async Task SaveAsync(AppData data)
     {

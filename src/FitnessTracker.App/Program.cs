@@ -21,6 +21,7 @@ builder.Services.AddScoped(services => new ImageKeepingDataStore(
 builder.Services.AddScoped<IAppDataStore>(services => services.GetRequiredService<ImageKeepingDataStore>());
 builder.Services.AddScoped<IExerciseCatalog, HttpExerciseCatalog>();
 builder.Services.AddScoped<IFileDownload, BrowserFileDownload>();
+builder.Services.AddScoped<IAppResume, BrowserAppResume>();
 
 var german = new CultureInfo("de-DE");
 CultureInfo.DefaultThreadCurrentCulture = german;

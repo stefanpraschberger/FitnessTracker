@@ -1,0 +1,59 @@
+@if (_highest > 0)
+{
+    <section id="week-chart" class="mt-4">
+        <h2 class="h5">Letzte @WeekCount Wochen</h2>
+        <ul class="chart">
+            @foreach (var (week, entries, total) in _bars)
+            {
+                var text = $"{week.Title(Today)}: {entries.CountsText()}";
+                <li class="chart-week" data-testid="chart-week" title="@text" @key="week">
+                    <span class="visually-hidden">@text</span>
+                    <div class="chart-plot" aria-hidden="true">
+                        <div class="chart-total">@total</div>
+                        <div class="chart-bar" style="@FormattableString.Invariant($"height: {total * BarHeight / _highest}px")">
+                            @foreach (var entry in entries)
+                            {
+                                <div class="chart-segment @entry.Kind.ColorClass()" style="flex-grow: @entry.Count"></div>
+                            }
+                        </div>
+                    </div>
+                    <div class="chart-label" aria-hidden="true">@week.NumberText()</div>
+                </li>
+            }
+        </ul>
+        <ul class="week-entries">
+            @foreach (var kind in _kinds)
+            {
+                <li data-testid="chart-legend" @key="kind.Id"><KindBadge Kind="kind" /> <span>@kind.Name</span></li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    private const int WeekCount = 8;
+    private const int BarHeight = 130;
+
+    private (Week Week, WeekEntry[] Entries, int Total)[] _bars = [];
+    private ActivityKind[] _kinds = [];
+    private int _highest;
+
+    [Parameter, EditorRequired]
+    public WeekSummary Summary { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _bars =
+        [
+            .. Enumerable.Range(1 - WeekCount, WeekCount)
+                .Select(Summary.CurrentWeek.AddWeeks)
+                .Select(week => (Week: week, Entries: Summary.EntriesOf(week).Where(entry => entry.Count > 0).ToArray()))
+                .Select(bar => (bar.Week, bar.Entries, bar.Entries.Sum(entry => entry.Count))),
+        ];
+        _kinds = [.. _bars.SelectMany(bar => bar.Entries).Select(entry => entry.Kind).Distinct().OrderBy(kind => kind.Position)];
+        _highest = _bars.Max(bar => bar.Total);
+    }
+}

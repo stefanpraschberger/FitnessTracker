@@ -34,6 +34,7 @@ public sealed class HomePageTests : IDisposable
     public HomePageTests()
     {
         _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<IAppResume>(new FakeAppResume());
         _context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog());
     }
 
@@ -45,10 +46,10 @@ public sealed class HomePageTests : IDisposable
         var home = await RenderAsync(new(2027, 1, 15), [Winter], new FinishedTraining("winter", "push", new(2027, 1, 14)));
 
         var days = home.FindAll("[data-testid=day]");
-        Assert.Equal(["Push-Day", "Pull-Day", "Ganzkörpertag"], days.Select(day => day.QuerySelector("h2")!.TextContent.Trim()));
+        Assert.Equal(["Pull-Day", "Push-Day", "Ganzkörpertag"], days.Select(day => day.QuerySelector(".day-name")!.TextContent.Trim()));
         var next = Assert.Single(home.FindAll("[data-testid=day][aria-current=true]"));
         Assert.Contains("Pull-Day", next.TextContent);
-        Assert.Contains("Als Nächstes", next.TextContent);
+        Assert.Contains("Als Nächstes", home.Find("#plan-card").TextContent);
     }
 
     [Fact]

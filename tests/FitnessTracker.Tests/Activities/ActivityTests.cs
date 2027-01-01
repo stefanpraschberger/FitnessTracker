@@ -23,6 +23,7 @@ public sealed class ActivityTests : IDisposable
     public ActivityTests()
     {
         _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<IAppResume>(new FakeAppResume());
         _context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(Friday));
         _context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog());
     }
@@ -41,17 +42,47 @@ public sealed class ActivityTests : IDisposable
     }
 
     [Fact]
-    public async Task AC021_an_earlier_date_is_allowed_and_a_later_one_rejected()
+    public void AC228_activities_page_stores_for_a_chosen_date_and_rejects_later_ones()
     {
-        var home = await RenderHomeAsync(AppData.Empty);
+        var page = _context.Render<ActivitiesPage>();
+        Assert.Equal("2027-01-15", page.Find("#entry-date").GetAttribute("value"));
 
-        home.Find("#activity-date").Change("2027-01-12");
-        home.Find("#activity-hiit").Click();
-        home.Find("#activity-date").Change("2027-01-16");
-        home.Find("#activity-hiit").Click();
+        page.Find("#entry-date").Change("2026-11-12");
+        page.Find("#activity-hiit").Click();
+        Assert.Contains("HIIT am 12.11.2026 eingetragen", page.Find("[role=status]").TextContent);
+        page.Find("#entry-date").Change("2027-01-16");
+        page.Find("#activity-hiit").Click();
 
-        Assert.Equal(new DateOnly(2027, 1, 12), Assert.Single(_store.Data.Activities).Date);
-        Assert.Contains("Zukunft", home.Find("[role=alert]").TextContent);
+        Assert.Equal(new DateOnly(2026, 11, 12), Assert.Single(_store.Data.Activities).Date);
+        Assert.Contains("Zukunft", page.Find("[role=alert]").TextContent);
+        Assert.Empty(page.FindAll("[role=status]"));
+    }
+
+    [Fact]
+    public void AC228_without_a_date_nothing_is_stored()
+    {
+        var page = _context.Render<ActivitiesPage>();
+
+        page.Find("#entry-date").Change("");
+        page.Find("#activity-hiit").Click();
+
+        Assert.Empty(_store.Data.Activities);
+        Assert.Contains("Datum", page.Find("[role=alert]").TextContent);
+    }
+
+    [Fact]
+    public void AC216_failed_save_on_the_activities_page_can_be_repeated()
+    {
+        var page = _context.Render<ActivitiesPage>();
+        _store.FailsOnSave = true;
+
+        page.Find("#activity-hiit").Click();
+        Assert.Single(page.FindAll("[data-testid=activity]"));
+        Assert.Empty(page.FindAll("[role=status]"));
+        _store.FailsOnSave = false;
+        page.Find("#save-retry").Click();
+
+        Assert.Single(_store.Data.Activities);
     }
 
     [Fact]
@@ -89,8 +120,8 @@ public sealed class ActivityTests : IDisposable
         });
 
         Assert.Equal(
-            ["Gym 4/3", "HIIT 0/1", "Dehnung/Mobilität 2/3", "Laufen 0", "MTB 0", "Skifahren 1"],
-            Week(home));
+            ["G Gym 4/3 ✓", "H HIIT 0/1", "M Dehnung/Mobilität 2/3", "S Skifahren 1"],
+            WeekTexts(home));
     }
 
     [Fact]
@@ -98,7 +129,7 @@ public sealed class ActivityTests : IDisposable
     {
         var home = await RenderHomeAsync(AppData.Empty with { Activities = [new("1", "hiit", Friday)] });
 
-        Assert.Equal(["Gym 0", "HIIT 1", "Dehnung/Mobilität 0", "Laufen 0", "MTB 0", "Skifahren 0"], Week(home));
+        Assert.Equal(["H HIIT 1"], WeekTexts(home));
     }
 
     [Fact]
@@ -110,7 +141,7 @@ public sealed class ActivityTests : IDisposable
         page.Find("#delete-activity-1").Click();
 
         Assert.Empty(_store.Data.Activities);
-        Assert.Contains(new WeekEntry("HIIT", 0, null), WeekSummary.For(_store.Data, Friday));
+        Assert.Empty(new WeekSummary(_store.Data, Friday).UnitsOn(Friday));
     }
 
     [Fact]
@@ -131,7 +162,9 @@ public sealed class ActivityTests : IDisposable
         editor.Find($"#goal-{type.Id}").Change("2");
         editor.Find("form").Submit();
 
-        Assert.Contains(new WeekEntry("Schwimmen", 1, 2), WeekSummary.For(_store.Data, Friday));
+        Assert.Contains(
+            ("Schwimmen", 1, (int?)2),
+            new WeekSummary(_store.Data, Friday).EntriesOf(Week.Of(Friday)).Select(entry => (entry.Kind.Name, entry.Count, entry.Goal)));
     }
 
     [Theory]
@@ -148,8 +181,8 @@ public sealed class ActivityTests : IDisposable
         Assert.NotEmpty(page.FindAll("[role=alert]"));
     }
 
-    private static IEnumerable<string> Week(IRenderedComponent<Home> home) =>
-        home.FindAll("[data-testid=week-entry]").Select(entry => entry.TextContent.Trim());
+    private static IEnumerable<string> WeekTexts(IRenderedComponent<Home> home) =>
+        home.FindAll("[data-testid=week-entry]").Select(entry => string.Join(" ", entry.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
 
     private async Task<IRenderedComponent<Home>> RenderHomeAsync(AppData data)
     {

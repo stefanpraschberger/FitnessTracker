@@ -84,6 +84,10 @@ public sealed record AppData
     public IReadOnlyList<TrainingDay> DaysOf(TrainingPlan plan) =>
         [.. plan.DayIds.Select(TrainingDays.Find).OfType<TrainingDay>()];
 
+    public DateOnly? LastTrainedOn(string dayId) => FinishedTrainings
+        .Where(training => training.DayId == dayId && training.HasDoneExercise())
+        .Max(training => (DateOnly?)training.Date);
+
     public bool CanStart(string dayId, DateOnly date) =>
         TrainingPlans.ActiveOn(date)?.DayIds.Contains(dayId) == true && TrainingDays.Find(dayId)?.Exercises.Count > 0;
 

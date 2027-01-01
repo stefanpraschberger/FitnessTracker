@@ -19,7 +19,7 @@ public class OfflineAreaTests(PublishedApp app)
 
         await page.Locator("#activity-skiing").ClickAsync();
         await Assertions.Expect(page.GetByTestId("week-entry").Filter(new() { HasText = "Skifahren" }))
-            .ToHaveTextAsync("Skifahren 1");
+            .ToContainTextAsync("Skifahren 1");
         await page.GetByRole(AriaRole.Link, new() { Name = "Pläne", Exact = true }).ClickAsync();
         await Assertions.Expect(page.GetByText("Noch kein Plan.")).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Übungen", Exact = true }).ClickAsync();

@@ -79,7 +79,8 @@ public sealed class PastTrainingTests : IDisposable
         page.Find("#delete-training-confirm").Click();
 
         Assert.Equal("old", Assert.Single(_store.Data.FinishedTrainings).Id);
-        Assert.Equal(new WeekEntry("Gym", 1, 3), WeekSummary.For(_store.Data, Today)[0]);
+        var gym = new WeekSummary(_store.Data, Today).EntriesOf(Week.Of(Today))[0];
+        Assert.Equal(("Gym", 1, (int?)3), (gym.Kind.Name, gym.Count, gym.Goal));
         Assert.Equal("pull", Winter.NextDayId(_store.Data.FinishedTrainings));
         Assert.Equal(20, new TrainingHistory(_store.Data.FinishedTrainings).LastDone("press")!.Sets[0].Weight);
     }

@@ -21,6 +21,7 @@ public sealed class TrainingDayPageTests : IDisposable
     public TrainingDayPageTests()
     {
         _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<IAppResume>(new FakeAppResume());
         _context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(Today));
         _context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog(
             new Exercise("press", "Bankdrücken"), new Exercise("dips", "Dips"), new Exercise("row", "Rudern")));

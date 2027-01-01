@@ -92,6 +92,7 @@ public sealed class OldDataTests : IDisposable
         var store = new InMemoryAppDataStore();
         await store.SaveAsync(AppData.Empty with { ShowsUpdateNotice = true });
         _context.Services.AddSingleton<IAppDataStore>(store);
+        _context.Services.AddSingleton<IAppResume>(new FakeAppResume());
         _context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog());
         _context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(new DateOnly(2027, 1, 15)));
         Assert.Single(_context.Render<Home>().FindAll("#update-notice"));

@@ -50,18 +50,7 @@ public class TrainingDayTests(PublishedApp app)
         await page.GotoAsync(server.Url);
         await Assertions.Expect(page.GetByText("Noch kein Plan")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("#update-notice")).ToHaveCountAsync(0);
-        await page.EvaluateAsync(
-            """
-            json => new Promise(resolve => {
-                const open = indexedDB.open('fitness-tracker');
-                open.onsuccess = () => {
-                    const transaction = open.result.transaction('documents', 'readwrite');
-                    transaction.objectStore('documents').put(json, 'data');
-                    transaction.oncomplete = () => { open.result.close(); resolve(); };
-                };
-            })
-            """,
-            OldDocument);
+        await StoredDocument.ReplaceAsync(page, OldDocument);
 
         await page.ReloadAsync();
         await Assertions.Expect(page.Locator("#update-notice")).ToBeVisibleAsync();

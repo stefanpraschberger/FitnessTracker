@@ -1,0 +1,15 @@
+<div class="d-flex flex-wrap gap-2">
+    @foreach (var type in Types)
+    {
+        <button id="@($"activity-{type.Id}")" type="button" class="btn btn-outline-primary day-name" data-testid="activity-type"
+                @key="type.Id" @onclick="() => Picked.InvokeAsync(type)">@type.Name</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<ActivityType> Types { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<ActivityType> Picked { get; set; }
+}

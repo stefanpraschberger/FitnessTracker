@@ -1,61 +1,70 @@
-<h2 class="h5 mt-4">Diese Woche</h2>
-<ul class="list-inline">
-    @foreach (var entry in WeekSummary.For(Data, Today))
-    {
-        <li class="list-inline-item badge fs-6 mb-2 @(entry.Count >= entry.Goal ? "text-bg-success" : "text-bg-light border")"
-            data-testid="week-entry">@entry.Name @(entry.Goal is null ? $"{entry.Count}" : $"{entry.Count}/{entry.Goal}")</li>
-    }
-</ul>
+<section id="week" class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+        <h2 class="h5 mb-0 week-title" tabindex="-1" @ref="_title">@(Week == Summary.CurrentWeek ? "Diese Woche" : "Vergangene Woche")</h2>
+        <span class="text-secondary">@Week.Title(Today)</span>
+    </div>
 
-<h2 class="h5">Aktivität eintragen</h2>
-<div class="d-flex flex-wrap gap-2">
-    @foreach (var type in Data.AllActivityTypes())
-    {
-        <button id="@($"activity-{type.Id}")" type="button" class="btn btn-outline-primary" data-testid="activity-type"
-                @key="type.Id" @onclick="() => AddAsync(type)">@type.Name</button>
+    <div class="calendar">
+        @foreach (var date in Week.Days)
+        {
+            var counts = Summary.CountsOn(date);
+            <button type="button" class="calendar-day" data-testid="calendar-day" @key="date" disabled="@(date > Today)"
+                    aria-pressed="@(date == SelectedDay ? "true" : "false")" aria-current="@(date == Today ? "date" : null)"
+                    aria-label="@($"{date.WeekdayText()}, {date.ShortDateText(Today)}: {counts.CountsText()}")"
+                    @onclick="() => DaySelected.InvokeAsync(date)">
+                <span class="calendar-date">@date.ShortWeekdayText() <strong>@date.Day</strong></span>
+                @foreach (var entry in counts)
+                {
+                    <KindBadge Kind="entry.Kind" Count="entry.Count" />
+                }
+            </button>
+        }
+    </div>
+
+    @{
+        var entries = Summary.EntriesOf(Week);
     }
-</div>
-<div class="row mt-2 g-2 align-items-center">
-    <div class="col-auto"><label class="col-form-label" for="activity-date">Datum (leer = heute)</label></div>
-    <div class="col-auto"><input id="activity-date" type="date" class="form-control" @bind="_date" /></div>
-</div>
-@if (_message is not null)
-{
-    <div class="text-success mt-2" role="status">@_message</div>
-}
-@if (_reason is not null)
-{
-    <div class="text-danger mt-2" role="alert">@_reason</div>
-}
-<p class="mt-2"><a href="aktivitaeten">Einträge und eigene Arten</a></p>
+    @if (entries.Count == 0)
+    {
+        <p class="text-secondary mt-2 mb-0">Noch keine Aktivität</p>
+    }
+    <ul class="week-entries">
+        @foreach (var entry in entries)
+        {
+            <li class="@(entry.IsReached ? "fw-semibold" : "")" data-testid="week-entry" @key="entry.Kind.Id">
+                <KindBadge Kind="entry.Kind" /> <span>@entry.ResultText()</span>
+            </li>
+        }
+    </ul>
+
+    @if (Week != Summary.CurrentWeek)
+    {
+        <button id="current-week" type="button" class="btn btn-outline-primary btn-sm mt-2" @onclick="() => CurrentWeekRequested.InvokeAsync()">
+            Zur aktuellen Woche
+        </button>
+    }
+</section>
 
 @code {
-    private DateOnly? _date;
-    private string? _message;
-    private string? _reason;
+    private ElementReference _title;
 
     [Parameter, EditorRequired]
-    public AppData Data { get; set; } = null!;
+    public WeekSummary Summary { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Week Week { get; set; }
 
     [Parameter, EditorRequired]
     public DateOnly Today { get; set; }
 
     [Parameter]
-    public EventCallback<AppData> DataChanged { get; set; }
+    public DateOnly? SelectedDay { get; set; }
 
-    private async Task AddAsync(ActivityType type)
-    {
-        var date = _date ?? Today;
-        _message = null;
-        _reason = null;
-        if (date > Today)
-        {
-            _reason = "Das Datum liegt in der Zukunft.";
-            return;
-        }
+    [Parameter]
+    public EventCallback<DateOnly> DaySelected { get; set; }
 
-        await DataChanged.InvokeAsync(Data.AddActivity(type.Id, date, Today));
-        _message = $"{type.Name} am {date.DateText()} eingetragen.";
-        _date = null;
-    }
+    [Parameter]
+    public EventCallback CurrentWeekRequested { get; set; }
+
+    public ValueTask ScrollIntoViewAsync() => _title.FocusAsync();
 }

@@ -20,6 +20,9 @@ Diese Datei hält das *Warum*: Entscheidungen und Muster.
 - Trainingstage eigenständig, Pläne halten nur Verweise · 2027-01-01 · eine Änderung am Trainingstag gilt in allen Plänen · provenance: human (/sdd-specify) · [Plan 0002](../.specs/active/0002-trainingstage-und-uebungsverlauf.plan.md)
 - Verlauf, Hinweis und Gesamtgewicht werden aus beendeten Trainings abgeleitet, nicht gespeichert · 2027-01-01 · Korrekturen wirken ohne Abgleich · provenance: /sdd-plan · [Plan 0002](../.specs/active/0002-trainingstage-und-uebungsverlauf.plan.md)
 - Alte Pläne und Trainings (Dokument ohne `trainingDays`) werden beim Laden einmalig entfernt, Sicherungen vor Format 2 abgelehnt · 2027-01-01 · galten als Testdaten; einmalige Ausnahme · provenance: human (/sdd-clarify) · [Plan 0002](../.specs/active/0002-trainingstage-und-uebungsverlauf.plan.md)
+- Wochenstände und Ziele werden aus Einträgen und Plänen abgeleitet; es zählt der letzte Plan, der in der Woche galt · 2027-01-01 · Ziele früherer Pläne bleiben im Rückblick richtig · provenance: human (/sdd-clarify) · [Plan 0003](../.specs/active/0003-dashboard-startseite.plan.md)
+- Farben der Aktivitätsarten nur als CSS-Variablen in `app.css` · 2027-01-01 · das dunkle Farbschema (Spec 0004) kann sie zentral tauschen · provenance: /sdd-plan · [Plan 0003](../.specs/active/0003-dashboard-startseite.plan.md)
+- Rückkehr in die App meldet der Dienst `IAppResume` aus Storage · 2027-01-01 · die UI greift nicht direkt auf Browser-APIs zu · provenance: /sdd-plan · [Plan 0003](../.specs/active/0003-dashboard-startseite.plan.md)
 
 ## Muster
 - Vier Bausteine: UI, Domain, Storage (Schnittstelle plus lokale Implementierung), Sync (Google Drive, später). Domain hängt von nichts ab; UI kennt nur Domain und die Storage-Schnittstelle.

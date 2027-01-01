@@ -1,5 +1,6 @@
 @page "/aktivitaeten"
 @inject IAppDataStore Store
+@inject TimeProvider Time
 
 <PageTitle>Aktivitäten</PageTitle>
 
@@ -12,6 +13,21 @@
 else
 {
     <SaveError Failed="_saveFailed" Retried="() => SaveAsync(_data)" />
+
+    <h2 class="h5">Aktivität eintragen</h2>
+    <section class="mb-4">
+        <label class="form-label" for="entry-date">Datum</label>
+        <input id="entry-date" type="date" class="form-control mb-3" @bind="_date" />
+        <ActivityButtons Types="_data.AllActivityTypes()" Picked="AddAsync" />
+        @if (_message is not null)
+        {
+            <div class="text-success mt-2" role="status">@_message</div>
+        }
+        @if (_dateReason is not null)
+        {
+            <div class="text-danger mt-2" role="alert">@_dateReason</div>
+        }
+    </section>
 
     <h2 class="h5">Eigene Art anlegen</h2>
     <form id="type-form" class="mb-4" @onsubmit="AddTypeAsync">
@@ -51,9 +67,36 @@ else
     private AppData? _data;
     private string _name = "";
     private string? _reason;
+    private DateOnly? _date;
+    private string? _message;
+    private string? _dateReason;
     private bool _saveFailed;
 
-    protected override async Task OnInitializedAsync() => _data = await Store.LoadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        _date = Today();
+        _data = await Store.LoadAsync();
+    }
+
+    private DateOnly Today() => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    private async Task AddAsync(ActivityType type)
+    {
+        var today = Today();
+        _message = null;
+        _dateReason = _date is null ? "Bitte gib ein Datum an." : _date > today ? "Das Datum liegt in der Zukunft." : null;
+        if (_dateReason is not null)
+        {
+            return;
+        }
+
+        var date = _date!.Value;
+        await SaveAsync(_data!.AddActivity(type.Id, date, today));
+        if (!_saveFailed)
+        {
+            _message = $"{type.Name} am {date.DateText()} eingetragen.";
+        }
+    }
 
     private Task AddTypeAsync()
     {

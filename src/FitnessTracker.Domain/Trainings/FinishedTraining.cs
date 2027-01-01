@@ -7,4 +7,6 @@ public sealed record FinishedTraining(string PlanId, string DayId, DateOnly Date
     public string DayName { get; init; } = "";
 
     public IReadOnlyList<TrainingExercise> Exercises { get; init; } = [];
+
+    public bool HasDoneExercise() => Exercises.Any(exercise => exercise.IsDone);
 }

@@ -1,0 +1,9 @@
+<span class="kind @Kind.ColorClass()">@Kind.ShortName@(Count > 1 ? Count : null)</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public ActivityKind Kind { get; set; } = null!;
+
+    [Parameter]
+    public int Count { get; set; }
+}

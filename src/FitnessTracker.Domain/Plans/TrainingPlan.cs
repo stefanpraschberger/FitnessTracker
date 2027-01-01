@@ -1,3 +1,4 @@
+using FitnessTracker.Domain.Activities;
 using FitnessTracker.Domain.Trainings;
 
 namespace FitnessTracker.Domain.Plans;
@@ -26,6 +27,10 @@ public sealed record TrainingPlan(
         var lastIndex = DayIds.ToList().FindIndex(dayId => dayId == lastDayId);
         return DayIds[(lastIndex + 1) % DayIds.Count];
     }
+
+    public int WeekNumber(DateOnly date) => Week.Of(date).WeeksSince(Week.Of(Start)) + 1;
+
+    public int CountWeeks() => WeekNumber(End);
 
     public TrainingPlan CopyAs(string id, string name, DateOnly start, DateOnly end) =>
         this with { Id = id, Name = name, Start = start, End = end };

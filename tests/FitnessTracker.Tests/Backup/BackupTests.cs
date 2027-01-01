@@ -27,6 +27,7 @@ public sealed class BackupTests : IDisposable
     public BackupTests()
     {
         _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<IAppResume>(new FakeAppResume());
         _context.Services.AddSingleton<IFileDownload>(_download);
         _context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(Today));
         _context.Services.AddSingleton<IExerciseCatalog>(

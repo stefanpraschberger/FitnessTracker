@@ -30,6 +30,7 @@ public sealed class PlanMaintenanceTests : IDisposable
     public PlanMaintenanceTests()
     {
         _context.Services.AddSingleton<IAppDataStore>(_store);
+        _context.Services.AddSingleton<IAppResume>(new FakeAppResume());
         _context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(Today));
         _context.Services.AddSingleton<IExerciseCatalog>(
             new InMemoryExerciseCatalog(new Exercise("press", "Schulterdrücken"), new Exercise("dips", "Dips")));

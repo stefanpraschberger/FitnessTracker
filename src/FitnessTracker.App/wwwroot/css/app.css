@@ -153,3 +153,195 @@ code {
     min-width: 0;
     overflow-wrap: anywhere;
 }
+
+:root {
+    --kind-0: #257de0;
+    --kind-1: #f47230;
+    --kind-2: #00b894;
+    --kind-3: #f2a600;
+    --kind-4: #ee7fac;
+    --kind-5: #008a17;
+    --kind-6: #6a4ce2;
+    --kind-7: #ec4647;
+    --kind-light-text: #fff;
+    --kind-dark-text: #191919;
+}
+
+.kind-0, .kind-5, .kind-6 {
+    color: var(--kind-light-text);
+}
+
+.kind-1, .kind-2, .kind-3, .kind-4, .kind-7 {
+    color: var(--kind-dark-text);
+}
+
+.kind-0 { background-color: var(--kind-0); }
+.kind-1 { background-color: var(--kind-1); }
+.kind-2 { background-color: var(--kind-2); }
+.kind-3 { background-color: var(--kind-3); }
+.kind-4 { background-color: var(--kind-4); }
+.kind-5 { background-color: var(--kind-5); }
+.kind-6 { background-color: var(--kind-6); }
+.kind-7 { background-color: var(--kind-7); }
+
+.kind {
+    display: inline-block;
+    min-width: 1.5rem;
+    max-width: 100%;
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.plan-card {
+    border-color: var(--bs-primary-border-subtle);
+}
+
+    .plan-card .progress {
+        height: 0.4rem;
+    }
+
+.next-day, .other-day {
+    position: relative;
+    border-radius: 0.5rem;
+}
+
+.next-day {
+    padding: 0.75rem 1rem;
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.next-day-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--bs-primary-text-emphasis);
+}
+
+.other-day {
+    max-width: 100%;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--bs-border-color);
+}
+
+.week-title:focus {
+    outline: none;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 5.5rem;
+    padding: 0.3rem 0.1rem;
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+    .calendar-day[disabled] {
+        opacity: 0.5;
+    }
+
+    .calendar-day[aria-pressed=true] {
+        border-color: var(--bs-primary);
+    }
+
+    .calendar-day[aria-current=date] .calendar-date strong {
+        background-color: var(--bs-primary);
+        color: #fff;
+    }
+
+.calendar-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.8rem;
+}
+
+    .calendar-date strong {
+        min-width: 1.75rem;
+        border-radius: 1rem;
+        font-size: 1rem;
+        line-height: 1.75rem;
+        text-align: center;
+    }
+
+.week-entries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.day-details {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+}
+
+.chart {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+.chart-week {
+    position: relative;
+}
+
+.chart-plot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 10rem;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.chart-total {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.chart-bar {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    width: 1.5rem;
+}
+
+.chart-segment {
+    flex-basis: 0;
+}
+
+    .chart-segment:last-child {
+        border-radius: 4px 4px 0 0;
+    }
+
+.chart-label {
+    padding-top: 0.2rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    color: var(--bs-secondary-color);
+}

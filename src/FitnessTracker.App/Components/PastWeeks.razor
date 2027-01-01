@@ -1,0 +1,51 @@
+<section id="past-weeks" class="mt-4">
+    <h2 class="h5">Vergangene Wochen</h2>
+    @{
+        var weeks = Summary.PastWeeks();
+    }
+    @if (weeks.Count == 0)
+    {
+        <p class="text-secondary">Noch keine vergangene Woche</p>
+    }
+    <div class="list-group">
+        @foreach (var week in _showsAll ? weeks : weeks.Take(MaxWeeks))
+        {
+            var entries = Summary.EntriesOf(week);
+            var goals = entries.Count(entry => entry.Goal is not null);
+            <button type="button" class="list-group-item list-group-item-action" data-testid="past-week" @key="week"
+                    @onclick="() => WeekSelected.InvokeAsync(week)">
+                <span class="d-flex flex-wrap justify-content-between column-gap-2">
+                    <span class="fw-semibold">@week.Title(Today)</span>@(" ")
+                    @if (goals > 0)
+                    {
+                        <span class="text-secondary">@entries.Count(entry => entry.IsReached) von @goals Zielen</span>
+                    }
+                </span>
+                <span class="d-block @(entries.Any(entry => entry.Count > 0) ? "" : "text-secondary")">
+                    @(entries.Any(entry => entry.Count > 0) ? string.Join(" · ", entries.Select(entry => entry.ResultText())) : "keine Aktivität")
+                </span>
+            </button>
+        }
+    </div>
+    @if (!_showsAll && weeks.Count > MaxWeeks)
+    {
+        <button id="show-all-weeks" type="button" class="btn btn-outline-primary mt-2" @onclick="() => _showsAll = true">
+            Alle @weeks.Count Wochen anzeigen
+        </button>
+    }
+</section>
+
+@code {
+    private const int MaxWeeks = 4;
+
+    private bool _showsAll;
+
+    [Parameter, EditorRequired]
+    public WeekSummary Summary { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    [Parameter]
+    public EventCallback<Week> WeekSelected { get; set; }
+}

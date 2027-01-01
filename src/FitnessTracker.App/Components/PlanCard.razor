@@ -1,0 +1,77 @@
+<section id="plan-card" class="card plan-card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between gap-2">
+            <span class="day-name fw-semibold">@Plan.Name</span>
+            <span class="text-secondary text-nowrap">Woche @_week von @_weeks</span>
+        </div>
+        <div class="progress mt-1 mb-3" role="progressbar" aria-label="Fortschritt des Plans"
+             aria-valuenow="@_percent" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: @(_percent)%"></div>
+        </div>
+
+        @foreach (var day in _days.Where(day => day.Id == _nextId))
+        {
+            <div class="next-day" data-testid="day" aria-current="true">
+                <div class="next-day-label">Als Nächstes</div>
+                <h2 class="h3 mb-0"><a class="stretched-link day-name" href="@($"trainingstage/{day.Id}")">@day.Name</a></h2>
+                <div class="text-secondary">
+                    @if (day.Exercises.Count == 0)
+                    {
+                        @day.CountText() <a class="fill-day" href="@($"trainingstage/{day.Id}/bearbeiten")">ergänzen</a>
+                    }
+                    else
+                    {
+                        @($"{day.CountText()} · {LastTrainedText(day)}")
+                    }
+                </div>
+            </div>
+        }
+
+        @if (_days.Count > 1)
+        {
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                @foreach (var day in _days.Where(day => day.Id != _nextId))
+                {
+                    <div class="other-day" data-testid="day" @key="day.Id">
+                        <a class="stretched-link day-name" href="@($"trainingstage/{day.Id}")">@day.Name</a>
+                        @if (day.Exercises.Count == 0)
+                        {
+                            <div class="small text-secondary">
+                                @day.CountText() <a class="fill-day" href="@($"trainingstage/{day.Id}/bearbeiten")">ergänzen</a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<TrainingDay> _days = [];
+    private string? _nextId;
+    private int _week;
+    private int _weeks;
+    private int _percent;
+
+    [Parameter, EditorRequired]
+    public AppData Data { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public TrainingPlan Plan { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _days = Data.DaysOf(Plan);
+        _nextId = Plan.NextDayId(Data.FinishedTrainings);
+        _week = Plan.WeekNumber(Today);
+        _weeks = Plan.CountWeeks();
+        _percent = 100 * _week / _weeks;
+    }
+
+    private string LastTrainedText(TrainingDay day) =>
+        Data.LastTrainedOn(day.Id) is { } date ? $"zuletzt {date.ShortDateText(Today)}" : "noch nie trainiert";
+}

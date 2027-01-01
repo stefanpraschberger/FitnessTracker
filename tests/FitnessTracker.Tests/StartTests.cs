@@ -24,6 +24,7 @@ public class StartTests
     {
         using var context = new BunitContext();
         context.Services.AddSingleton<IAppDataStore>(new InMemoryAppDataStore());
+        context.Services.AddSingleton<IAppResume>(new FakeAppResume());
         context.Services.AddSingleton<IExerciseCatalog>(new InMemoryExerciseCatalog());
         context.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(new DateOnly(2027, 1, 15)));
 
