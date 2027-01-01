@@ -4,6 +4,8 @@ namespace FitnessTracker.Domain.Plans;
 
 public sealed record ExerciseTarget(string ExerciseId, int Sets, int Amount)
 {
+    public int? MaxAmount { get; init; }
+
     public static ExerciseTarget DefaultFor(Exercise exercise) =>
         new(exercise.Id, 3, exercise.CountingMode == CountingMode.Seconds ? 30 : 10);
 }

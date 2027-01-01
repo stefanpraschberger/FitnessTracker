@@ -35,6 +35,7 @@ Umsetzung beginnt vor der Abnahme von Spec 0001; er prüft am Ende beides. Tests
 1. T-001 → T-002 → T-003 — Datenmodell, Trainingstage, Pläne, alte Daten
 2. T-004 → T-005 → T-006 — Ansicht mit Start, Anmerkung im Training, Übungsmaske
 3. T-007 → T-008 — Bilder, schmale Bildschirme, Doku und alle Prüfungen
+4. T-009 — Bereich für Wiederholungen (Ergänzung vom 2027-01-01)
 
 No parallel stage: Alle Schritte berühren `AppData` oder dieselben Seiten.
 
@@ -106,6 +107,14 @@ No parallel stage: Alle Schritte berühren `AppData` oder dieselben Seiten.
 - [ ] **Verified (T-008):** Teil „alle Prüfungen“ erledigt: 276 von 276 Tests, Build 0 Warnungen, Format ohne Befund (2027-01-01). Offen: Abnahme am Handy durch den Projekteigner
 - **Notes:** —
 
+### T-009 — Bereich für Wiederholungen und Vorbelegung vom letzten Mal
+
+- **Covers:** AC-140 bis AC-144 (Regel R111)
+- **Do:** obere Grenze am `ExerciseTarget`, Bereich an der `TrainingExercise`, Editor, Anzeige im Training.
+- **Verify:** alle Quality Gates
+- [x] **Verified (T-009):** 2027-01-01 · rot: 10 Tests (AC-140 bis AC-144) · grün: 302 Unit- und 24 Browsertests, Build 0 Warnungen, Format ohne Befund
+- **Notes:** Der rote Lauf von AC-144 lag an einem Fehler im Test, nicht an fehlendem Verhalten.
+
 ## Traceability
 
 | Acceptance criterion | Steps | Code / files | Test | State |
@@ -117,11 +126,12 @@ No parallel stage: Alle Schritte berühren `AppData` oder dieselben Seiten.
 | AC-125 bis AC-127 | T-001, T-005, T-006 | `TrainingHistory.cs`, `ExerciseDetailsPage` | `ExerciseHistoryTests`, `ExerciseHistoryPageTests`, `TrainingNoteTests` | proven |
 | AC-128 bis AC-130, AC-135 bis AC-137 | T-003 | `OldData.cs`, `IndexedDbAppDataStore.cs`, `BackupFile.cs`, `BackupPage`, `Home` | `OldDataTests`, `BackupTests`, `HomePageTests`, Browser `TrainingDayTests` | proven |
 | AC-131, AC-132, AC-138, AC-139 | T-007 | `ImageKeepingDataStore.cs`, `app.css` | Browser `TrainingDayTests` und `ImageTests`, `ImageTests` | proven |
+| AC-140 bis AC-144 | T-009 | `TrainingDay.cs`, `TrainingDays.cs`, `RunningTraining.cs`, `TrainingExercise.cs`, `PlannedExercises`, `WorksheetRow`, `PlanTexts.cs` | `TrainingDayEditorTests`, `StartTrainingTests`, `WorksheetPageTests`, `BackupTests`, Browser `TrainingDayTests` | proven |
 
 ## Session handoff
 
-- **Done so far:** T-001 bis T-007, Doku und alle Prüfungen aus T-008
+- **Done so far:** T-001 bis T-007, T-009, Doku und alle Prüfungen aus T-008
 - **Next action:** Abnahme durch den Projekteigner, danach `/sdd-compile` in einer neuen Sitzung
-- **Open decisions:** A-007 und A-008 der Spec bestätigen
+- **Open decisions:** A-007 bis A-009 der Spec bestätigen
 - **Baseline:** 256fc89
 - **Environment:** `dotnet run` mit `--pathbase=/…` nur aus PowerShell; Git Bash wandelt den Pfad um.

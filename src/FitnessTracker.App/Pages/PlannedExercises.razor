@@ -110,10 +110,16 @@
                            @bind:set="text => SetNumberAsync(text, sets => target with { Sets = sets })" />
                 </div>
                 <div class="col">
-                    <label class="form-label" for="@($"{prefix}-amount")">@Library.Find(target.ExerciseId).UnitText()</label>
+                    <label class="form-label" for="@($"{prefix}-amount")">@Library.Find(target.ExerciseId).UnitText() ab</label>
                     <input id="@($"{prefix}-amount")" type="number" inputmode="numeric" class="form-control" form="@FormId"
                            @bind:get="target.Amount.ToString()"
                            @bind:set="text => SetNumberAsync(text, amount => target with { Amount = amount })" />
+                </div>
+                <div class="col">
+                    <label class="form-label" for="@($"{prefix}-max-amount")">bis</label>
+                    <input id="@($"{prefix}-max-amount")" type="number" inputmode="numeric" class="form-control" form="@FormId"
+                           placeholder="–" @bind:get="target.MaxAmount?.ToString()"
+                           @bind:set="text => SetMaxAmountAsync(text, target)" />
                 </div>
             </div>
         </div>;
@@ -145,6 +151,10 @@
         _isSearching = false;
         await ChangeAsync(changed);
     }
+
+    private Task SetMaxAmountAsync(string? text, ExerciseTarget target) => string.IsNullOrWhiteSpace(text)
+        ? ChangeAsync(Day.Change(target with { MaxAmount = null }))
+        : SetNumberAsync(text, max => target with { MaxAmount = max });
 
     private async Task SetNumberAsync(string? text, Func<int, ExerciseTarget> change)
     {

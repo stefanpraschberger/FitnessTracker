@@ -75,12 +75,16 @@ Nummern beginnen bei 101, damit sie sich nicht mit denen aus Spec 0001 überschn
   („28.12.2026“).
 - **R110 Alte Daten:** Alt ist, was eine App-Version ohne eigenständige Trainingstage gespeichert oder
   gesichert hat. Später Gespeichertes ist nie alt.
+- **R111 Bereich:** Zu Wiederholungen oder Sekunden im Trainingstag kann eine obere Grenze gehören, z. B.
+  „10–12 Wdh.“; sie ist nicht kleiner als die untere. Mit Bereich belegt das Training je Satz den Wert
+  desselben Satzes aus der letzten Einheit vor, ohne Gegenstück den des letzten damaligen Satzes, jeweils auf
+  den Bereich begrenzt. Ohne Einheit in derselben Zählweise gilt die untere Grenze. Ohne Bereich gilt R6.
 
 ## 7. Datenanforderungen
 | Objekt | Pflicht | Optional |
 | --- | --- | --- |
 | Trainingstag | Name | geordnete Übungen |
-| Übung im Trainingstag | Übung, Satzanzahl, Wiederholungen oder Sekunden | Ersatzübung mit eigenen Werten |
+| Übung im Trainingstag | Übung, Satzanzahl, Wiederholungen oder Sekunden | obere Grenze (R111), Ersatzübung mit eigenen Werten |
 | Plan | Name, Zeitraum, Wochenziele, mindestens ein Trainingstag in Reihenfolge | – |
 | Übung im Training | wie Spec 0001 | Anmerkung (ersetzt den Kommentar) |
 
@@ -251,6 +255,14 @@ Die Nummern beginnen bei 101, damit Testnamen nicht mit denen aus Spec 0001 zusa
   nachladen, auch nach dem Einlesen einer Sicherung.
 - **AC-132** Bei 360 Pixel Breite muss die App alle Masken aus Abschnitt 8 ohne waagrechtes Scrollen
   zeigen.
+- **AC-140** Wenn der Nutzer im Trainingstag zu einer Haupt- oder Ersatzübung eine obere Grenze speichert, muss
+  die App sie überall, wo sie deren Werte nennt, als Bereich zeigen, z. B. „3 × 10–12 Wdh.“.
+- **AC-141** Falls die obere Grenze kleiner als die untere ist, muss die App das Speichern des Trainingstags
+  mit Grund ablehnen.
+- **AC-142** Wenn der Nutzer ein Training startet, muss die App Übungen mit Bereich nach R111 vorbelegen.
+- **AC-143** Solange eine Übung im Training aus einem Trainingstag mit Bereich stammt, muss die App diesen in
+  ihrer Zeile zeigen, z. B. „Soll: 10–12 Wdh.“.
+- **AC-144** Wenn der Nutzer eine Sicherung ohne obere Grenzen einliest, muss die App sie annehmen.
 
 **Abnahme:** Der Projekteigner geht am eigenen Handy durch: „Pushday“ anlegen und einem Plan zuweisen, zwei
 Trainings mit Anmerkung protokollieren, Hinweis, letzte Einheiten und Verlauf ansehen. Ob die Masken klar
@@ -275,6 +287,7 @@ Abschluss behoben.
 | --- | --- |
 | §4 „Verlaufsansicht pro Übung“ ausgeschlossen | AC-125 |
 | R6 Kommentar aus dem Plan, AC-011 Vorbelegung des Kommentars | R107, AC-121 |
+| R6, AC-011 feste Vorbelegung der Wiederholungen oder Sekunden | bleibt ohne Bereich; mit Bereich R111, AC-142 |
 | R10, AC-036 Eindeutigkeit je Trainingstag im Plan | AC-104 |
 | AC-001, AC-004 Übungen als Teil des Plans | AC-101, AC-105, AC-115 |
 | AC-006 Kopieren mit eigenen Trainingstagen | AC-118 |
@@ -297,9 +310,10 @@ entfallen.
 | A-005 | Der Verlauf zeigt auch Wiederholungen und Anmerkung | Ohne Wiederholungen ist das Gesamtgewicht nicht nachvollziehbar | Zeilen sind länger als gewünscht |
 | A-007 | Ein abgelaufener Plan ohne Trainingstag lässt sich erst verlängern oder kopieren, wenn ihm wieder einer zugewiesen ist (bisher O-2) | R103 verlangt mindestens einen Trainingstag | Ein zusätzlicher Schritt beim Verlängern |
 | A-008 | Eine Anmerkung an der Ersatzübung bleibt auch beim Zurückwechseln zur Hauptübung erhalten (bisher O-3) | AC-120 regelt es für die Hauptübung ebenso | Ein Hinweis erscheint, den der Nutzer nicht erwartet |
+| A-009 | „Wiederholungen beim Training entsprechend anpassen“ meint Bereich und Vorbelegung vom letzten Mal | Antwort auf den Hinweis, dass die App nur eine Zahl kennt; Rückfrage übersprungen | R111 ist zu ändern |
 
 ## 13. Offene Punkte
-Keine. O-2 und O-3 sind als Annahmen A-007 und A-008 beantwortet und warten auf Bestätigung.
+Keine. O-2 und O-3 sind als Annahmen A-007 und A-008 beantwortet und warten wie A-009 auf Bestätigung.
 
 ### Entschieden am 2027-01-01 im Interview
 | Frage | Entscheidung | Eingearbeitet in |

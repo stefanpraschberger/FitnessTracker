@@ -10,9 +10,6 @@ public static class PlanTexts
 
     public const string InvalidNumber = "Bitte gib eine ganze Zahl ab 1 ein.";
 
-    public static string UnitText(this Exercise? exercise) =>
-        exercise?.CountingMode == CountingMode.Seconds ? "Sekunden" : "Wiederholungen";
-
     public static string TargetText(this ExerciseLibrary library, ExerciseTarget target) =>
         $"{library.Find(target.ExerciseId)?.Name ?? "Unbekannte Übung"}: {library.AmountText(target)}";
 
@@ -50,11 +47,18 @@ public static class PlanTexts
         DayProblem.DuplicateName => "Es gibt schon einen Trainingstag mit diesem Namen.",
         DayProblem.DuplicateExercise => "Eine Übung darf je Trainingstag nur einmal vorkommen.",
         DayProblem.InvalidTarget => "Sätze, Wiederholungen und Sekunden sind ganze Zahlen ab 1.",
+        DayProblem.InvalidRange => "Die obere Grenze darf nicht kleiner als die untere sein.",
         _ => null,
     };
 
     public static string AmountText(this ExerciseLibrary library, ExerciseTarget target) =>
-        $"{target.Sets} × {target.Amount} {(library.Find(target.ExerciseId)?.CountingMode == CountingMode.Seconds ? "Sek." : "Wdh.")}";
+        $"{target.Sets} × {RangeText(target.Amount, target.MaxAmount)} {library.Find(target.ExerciseId).UnitText()}";
+
+    public static string UnitText(this Exercise? exercise) => (exercise?.CountingMode ?? CountingMode.Repetitions).UnitText();
+
+    public static string UnitText(this CountingMode mode) => mode == CountingMode.Seconds ? "Sek." : "Wdh.";
+
+    public static string RangeText(int min, int? max) => max > min ? $"{min}–{max}" : $"{min}";
 
     private static string OverlapText(TrainingPlan other) =>
         $"Der Zeitraum überschneidet sich mit „{other.Name}“ ({other.PeriodText()}).";

@@ -214,6 +214,28 @@ public sealed class BackupTests : IDisposable
         return page;
     }
 
+    [Fact]
+    public void AC144_range_survives_a_backup_and_may_be_missing()
+    {
+        var day = Sample().TrainingDays.Days[0];
+        var ranged = Sample() with
+        {
+            TrainingDays = new([day with { Exercises = [new(new("press", 3, 10) { MaxAmount = 12 })] }]),
+        };
+        var json = JsonNode.Parse(BackupFile.Write(Sample(), Now))!;
+        var planned = json["data"]!["trainingDays"]!["days"]![0]!["exercises"]![0]!;
+        Assert.True(planned["main"]!.AsObject().Remove("maxAmount"));
+        Assert.True(planned["substitute"]!.AsObject().Remove("maxAmount"));
+
+        foreach (var list in new[] { json["data"]!["finishedTrainings"]![0]!["exercises"]!, json["data"]!["runningTraining"]!["exercises"]! })
+        {
+            Assert.True(list[0]!.AsObject().Remove("target"));
+        }
+
+        Assert.Equal(12, BackupFile.Read(BackupFile.Write(ranged, Now), CatalogIds).Data!.TrainingDays.Days[0].Exercises[0].Main.MaxAmount);
+        Assert.Equal(BackupProblem.None, BackupFile.Read(json.ToJsonString(), CatalogIds).Problem);
+    }
+
     private static AppData Sample()
     {
         var exercise = new TrainingExercise("own", "Meine Übung", CountingMode.Repetitions, [new(10, 20)]) { IsDone = true };

@@ -4,6 +4,8 @@ namespace FitnessTracker.Domain.Trainings;
 
 public sealed record TrainingSet(int Amount, decimal? Weight);
 
+public sealed record AmountRange(int Min, int Max);
+
 public sealed record TrainingExercise(
     string ExerciseId,
     string Name,
@@ -11,6 +13,8 @@ public sealed record TrainingExercise(
     IReadOnlyList<TrainingSet> Sets)
 {
     public string? Note { get; init; }
+
+    public AmountRange? Target { get; init; }
 
     public bool IsDone { get; init; }
 

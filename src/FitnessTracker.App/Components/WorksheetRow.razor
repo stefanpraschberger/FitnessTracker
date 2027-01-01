@@ -3,6 +3,10 @@
             aria-expanded="@(_isOpen ? "true" : "false")" @onclick="() => _isOpen = !_isOpen">
         @Exercise.RowText()
     </button>
+    @if (Exercise.Target is { } target && target.Max > target.Min)
+    {
+        <div class="text-secondary" data-testid="target">Soll: @PlanTexts.RangeText(target.Min, target.Max) @Unit</div>
+    }
     @if (Exercise.Note is null)
     {
         <HintLine Hint="Hint" Today="Today" />
@@ -102,7 +106,7 @@
 
     private string Prefix => $"exercise-{Number}";
 
-    private string Unit => Exercise.CountingMode == CountingMode.Seconds ? "Sek." : "Wdh.";
+    private string Unit => Exercise.CountingMode.UnitText();
 
     private static string InputText(decimal? weight) =>
         weight?.ToString("0.########", CultureInfo.GetCultureInfo("de-DE")) ?? "";

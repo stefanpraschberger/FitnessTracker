@@ -7,6 +7,7 @@ public enum DayProblem
     DuplicateName,
     DuplicateExercise,
     InvalidTarget,
+    InvalidRange,
 }
 
 public sealed record TrainingDays(IReadOnlyList<TrainingDay> Days)
@@ -33,6 +34,11 @@ public sealed record TrainingDays(IReadOnlyList<TrainingDay> Days)
         if (day.Targets().GroupBy(target => target.ExerciseId).Any(group => group.Count() > 1))
         {
             return DayProblem.DuplicateExercise;
+        }
+
+        if (day.Targets().Any(target => target.MaxAmount < target.Amount))
+        {
+            return DayProblem.InvalidRange;
         }
 
         return day.Targets().Any(target => target.Sets < 1 || target.Amount < 1)

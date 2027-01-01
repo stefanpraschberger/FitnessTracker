@@ -116,6 +116,46 @@ public class StartTrainingTests
         Assert.Equal(5, Start(changed with { RunningTraining = null }).Exercises[0].Sets.Count);
     }
 
+    [Theory]
+    [InlineData(3, 10, 12, "12 11 10")]
+    [InlineData(4, 10, 12, "12 11 10 10")]
+    [InlineData(3, 11, 11, "11 11 11")]
+    [InlineData(3, 6, 8, "8 8 8")]
+    [InlineData(3, 12, 20, "12 12 12")]
+    public void AC142_with_a_range_amounts_come_from_the_last_training_within_the_range(int sets, int min, int max, string expected)
+    {
+        var last = Finished(Today.AddDays(-2), isDone: true, 20);
+        var data = DataWith(new PlannedExercise(new("press", sets, min) { MaxAmount = max })) with
+        {
+            FinishedTrainings = [last with { Exercises = [last.Exercises[0] with { Sets = [new(12, 20), new(11, 20), new(10, 20)] }] }],
+        };
+
+        var exercise = Start(data).Exercises[0];
+
+        Assert.Equal(expected, string.Join(" ", exercise.Sets.Select(set => set.Amount)));
+        Assert.All(exercise.Sets, set => Assert.Equal(20, set.Weight));
+        Assert.Equal(new AmountRange(min, max), exercise.Target);
+    }
+
+    [Fact]
+    public void AC142_with_a_range_the_lower_limit_is_used_without_a_matching_unit()
+    {
+        var last = Finished(Today.AddDays(-2), isDone: true, 20);
+        var data = DataWith(
+            new PlannedExercise(new("press", 2, 10) { MaxAmount = 12 }, new("squat", 2, 12) { MaxAmount = 20 }),
+            new PlannedExercise(new("plank", 1, 30) { MaxAmount = 60 })) with
+        {
+            FinishedTrainings = [last with { Exercises = [new("plank", "Plank", CountingMode.Repetitions, [new(50, null)]) { IsDone = true }] }],
+        };
+
+        var exercises = Start(data).Exercises;
+
+        Assert.Equal([10, 10], exercises[0].Sets.Select(set => set.Amount));
+        Assert.Equal([12, 12], exercises[0].Alternative!.Sets.Select(set => set.Amount));
+        Assert.Equal(new AmountRange(12, 20), exercises[0].Alternative!.Target);
+        Assert.Equal(30, exercises[1].Sets[0].Amount);
+    }
+
     [Fact]
     public void AC017_second_training_cannot_be_started()
     {

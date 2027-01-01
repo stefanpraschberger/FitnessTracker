@@ -58,7 +58,21 @@ public sealed record RunningTraining(
     private static TrainingExercise Prefill(ExerciseTarget target, ExerciseLibrary library, TrainingHistory history)
     {
         var exercise = Find(library, target.ExerciseId);
-        return new(exercise.Id, exercise.Name, exercise.CountingMode, history.PrefillSets(exercise.Id, target.Sets, target.Amount));
+        var sets = history.PrefillSets(exercise.Id, target.Sets, target.Amount);
+        if (target.MaxAmount is not { } max)
+        {
+            return new(exercise.Id, exercise.Name, exercise.CountingMode, sets);
+        }
+
+        if (history.LastDone(exercise.Id) is { } last && last.CountingMode == exercise.CountingMode)
+        {
+            sets = [.. sets.Select((set, index) => set with
+            {
+                Amount = Math.Clamp(last.Sets[Math.Min(index, last.Sets.Count - 1)].Amount, target.Amount, max),
+            })];
+        }
+
+        return new(exercise.Id, exercise.Name, exercise.CountingMode, sets) { Target = new(target.Amount, max) };
     }
 
     private static Exercise Find(ExerciseLibrary library, string exerciseId) =>

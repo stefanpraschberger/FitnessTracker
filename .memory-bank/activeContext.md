@@ -14,6 +14,7 @@ Spec 0003 (Dashboard) ist umgesetzt. Der Projekteigner prüft Spec 0001 bis 0003
 - Acceptance criteria in focus: Abnahme laut §9 (0001, 0002) und §8 (0003); AC-015, AC-041 bis AC-043
 
 ## Changed Recently
+- Bereich für Wiederholungen („10–12“) am Trainingstag, Vorbelegung vom letzten Mal (Spec 0002, R111).
 - Startseite als Dashboard: Plankarte, Wochenkalender mit Tagesansicht, Diagramm über acht Wochen, vergangene Wochen.
 - Eintragen mit Datum auf „Aktivitäten“; Startseite aktualisiert sich bei Rückkehr an einem neuen Tag.
 - Trainingstage eigenständig: Liste, Ansicht mit letzten Einheiten und Start, Editor, Kopieren; Pläne verweisen nur darauf.
@@ -22,7 +23,7 @@ Spec 0003 (Dashboard) ist umgesetzt. Der Projekteigner prüft Spec 0001 bis 0003
 - Alte Pläne und Trainings werden beim ersten Start einmalig entfernt; Sicherung im Format 2.
 
 ## Decisions in Flight
-- A-005 bis A-007 in Spec 0001 sowie A-007 und A-008 in Spec 0002 warten auf Bestätigung.
+- A-005 bis A-007 in Spec 0001 sowie A-007 bis A-009 in Spec 0002 warten auf Bestätigung.
 - A-202, A-204 und A-205 in Spec 0003 warten auf Bestätigung.
 - Dunkles Farbschema danach als Spec 0004 ([Ideen](../.specs/backlog/ideen-ausbaustufen.md)).
 
@@ -35,6 +36,6 @@ Spec 0003 (Dashboard) ist umgesetzt. Der Projekteigner prüft Spec 0001 bis 0003
 3. `/sdd-specify` für Spec 0004 (dunkles Farbschema).
 
 ## Validation
-- Done: Build, Format und 316 von 316 Tests grün (2027-01-01).
+- Done: Build, Format und 326 von 326 Tests grün (2027-01-01).
 - Pending: Handprüfung und Abnahme am Handy.
 - Known issues: Browsertests brechen unter Last gelegentlich an der Zeitgrenze ab.

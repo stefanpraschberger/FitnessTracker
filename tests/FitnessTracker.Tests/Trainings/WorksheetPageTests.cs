@@ -95,6 +95,24 @@ public sealed class WorksheetPageTests : IDisposable
         Assert.Contains("Press the dumbbells up.", page.Markup);
     }
 
+    [Fact]
+    public async Task AC143_range_of_the_training_day_is_shown_in_the_row()
+    {
+        var page = await RenderAsync();
+        Assert.Empty(page.FindAll("[data-testid=target]"));
+
+        await _store.SaveAsync(_store.Data with
+        {
+            RunningTraining = _store.Data.RunningTraining! with
+            {
+                Exercises = [Press with { Target = new(10, 12) }, Plank with { Target = new(45, 45) }],
+            },
+        });
+        var changed = _context.Render<TrainingPage>();
+
+        Assert.Equal("Soll: 10–12 Wdh.", Assert.Single(changed.FindAll("[data-testid=target]")).TextContent.Trim());
+    }
+
     [Theory]
     [InlineData("#exercise-1-weight-1", "-5", "Bitte gib ein Gewicht ab 0 ein, z. B. 22,5, oder lass das Feld leer.")]
     [InlineData("#exercise-1-weight-1", "abc", "Bitte gib ein Gewicht ab 0 ein, z. B. 22,5, oder lass das Feld leer.")]

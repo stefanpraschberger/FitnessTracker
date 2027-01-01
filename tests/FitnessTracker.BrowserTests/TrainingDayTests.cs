@@ -89,12 +89,18 @@ public class TrainingDayTests(PublishedApp app)
         await ExpectFitsAsync(page, server, "trainingstage", "[data-testid=training-day]");
         await ExpectFitsAsync(page, server, day, "[data-testid=hint]");
         await ExpectFitsAsync(page, server, $"{day}/bearbeiten", "[data-testid=planned]");
+        await page.GetByTestId("planned").First.ClickAsync();
+        await page.Locator("#exercise-1-max-amount").FillAsync("12");
+        await ExpectNoHorizontalScrollingAsync(page, "range");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Speichern" }).ClickAsync();
+        await Assertions.Expect(page.GetByText("3 × 10–12 Wdh.")).ToBeVisibleAsync();
         await ExpectFitsAsync(page, server, plan!, "[data-testid=assigned-day]");
         await ExpectFitsAsync(page, server, "uebungen/Plank", "[data-testid=unit]");
         await page.GotoAsync($"{server.Url}{day}");
         await page.Locator("#start").ClickAsync();
         await page.Locator("#exercise-1-open").ClickAsync();
         await Assertions.Expect(page.GetByTestId("unit")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("target")).ToHaveTextAsync("Soll: 10–12 Wdh.");
         await ExpectNoHorizontalScrollingAsync(page, "training");
     }
 

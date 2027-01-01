@@ -63,6 +63,37 @@ public sealed class TrainingDayEditorTests : IDisposable
         Assert.Equal("3", page.Find("#exercise-1-substitute-sets").GetAttribute("value"));
     }
 
+    [Fact]
+    public async Task AC140_range_is_saved_shown_and_removed_again()
+    {
+        var page = await RenderDayAsync(new PlannedExercise(new("press", 3, 10), new("plank", 2, 30)));
+        page.Find("[data-testid=planned]").Click();
+
+        page.Find("#exercise-1-max-amount").Change("12");
+        page.Find("#exercise-1-substitute-max-amount").Change("45");
+
+        Assert.Equal("Shoulder Press: 3 × 10–12 Wdh.", page.Find("[data-testid=planned]").TextContent.Trim());
+        Assert.Equal("Ersatz: Plank: 2 × 30–45 Sek.", page.Find("[data-testid=substitute]").TextContent.Trim());
+        page.Find("#exercise-1-substitute-max-amount").Change("");
+        page.Find("form").Submit();
+        Assert.Equal(
+            new PlannedExercise(new("press", 3, 10) { MaxAmount = 12 }, new("plank", 2, 30)),
+            Assert.Single(SavedDay().Exercises));
+    }
+
+    [Fact]
+    public async Task AC141_upper_limit_below_the_lower_one_is_rejected_with_the_reason()
+    {
+        var page = await RenderDayAsync(new PlannedExercise(new("press", 3, 10)));
+        page.Find("[data-testid=planned]").Click();
+
+        page.Find("#exercise-1-max-amount").Change("8");
+        page.Find("form").Submit();
+
+        Assert.Contains("Die obere Grenze darf nicht kleiner als die untere sein.", page.Markup);
+        Assert.Null(SavedDay().Exercises[0].Main.MaxAmount);
+    }
+
     [Theory]
     [InlineData("#add", "plank", "Plank")]
     [InlineData("#add", "squat", "Squat")]
