@@ -20,16 +20,16 @@ Spec 0002 ist umgesetzt. Der Projekteigner prüft jetzt Spec 0001 und 0002 gemei
 
 ## Decisions in Flight
 - A-005 bis A-007 in Spec 0001 sowie A-007 und A-008 in Spec 0002 warten auf Bestätigung.
-- Das Dashboard folgt als Spec 0003 ([Ideen](../.specs/backlog/ideen-ausbaustufen.md)).
+- Dashboard: [Spec 0003](../.specs/backlog/0003-dashboard-startseite.md) (Draft); dunkles Farbschema danach als Spec 0004 ([Ideen](../.specs/backlog/ideen-ausbaustufen.md)).
 
 ## Blockers / Questions
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. Projekteigner prüft die App lokal.
-2. Nach Zustimmung committen und pushen (veröffentlicht auf GitHub Pages).
-3. Abnahme am Handy, dann `/sdd-compile` für beide Specs in einer neuen Sitzung.
-4. `/sdd-specify` für Spec 0003 (Dashboard).
+1. Projekteigner prüft die App am Handy (veröffentlicht mit 5245483).
+2. `/sdd-clarify` für Spec 0003 in einer neuen Sitzung, danach `/sdd-plan`.
+3. Nach der Abnahme `/sdd-compile` für beide Specs in einer neuen Sitzung.
+4. `/sdd-specify` für Spec 0004 (dunkles Farbschema).
 
 ## Validation
 - Done: Build, Format und 276 von 276 Tests grün (2027-01-01).

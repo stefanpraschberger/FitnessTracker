@@ -40,10 +40,9 @@ Siehe [Spec 0001](../active/0001-trainingsplan-und-gym-protokoll.md).
   erreicht, Wasser getrunken
 - Woche: Zusammenfassung
 
-## 7. Dashboard auf der Startseite (vorgesehen als Spec 0003)
-Wünsche des Projekteigners vom 2027-01-01, noch nicht befragt. Überschneidet sich mit der Woche aus
-Abschnitt 6.
-- Wochenübersicht als Kalenderwoche, in der die Aktivitäten dargestellt werden
-- Anzeige des aktuell laufenden Plans
-- Übersicht aller vergangenen Wochen mit Aufzählung der geleisteten Aktivitäten
-- Ansprechend gestaltetes Dashboard
+## 7. Dashboard auf der Startseite
+Siehe [Spec 0003](0003-dashboard-startseite.md).
+
+## 8. Dunkles Farbschema (vorgesehen als Spec 0004)
+Wunsch des Projekteigners vom 2027-01-01, noch nicht befragt.
+- Die ganze App folgt der Hell/Dunkel-Einstellung des Handys; betrifft alle Masken
