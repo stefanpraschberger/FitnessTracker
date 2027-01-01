@@ -1,12 +1,9 @@
 @page "/plaene/neu"
 @page "/plaene/{Id}"
-@using FitnessTracker.App.Catalog
 @using FitnessTracker.Domain
-@using FitnessTracker.Domain.Exercises
 @using FitnessTracker.Domain.Plans
 @using FitnessTracker.Storage
 @inject IAppDataStore Store
-@inject IExerciseCatalog Catalog
 @inject NavigationManager Navigation
 
 <PageTitle>Plan</PageTitle>
@@ -130,7 +127,6 @@ else
 
 @code {
     private AppData _data = AppData.Empty;
-    private ExerciseLibrary _library = ExerciseLibrary.Empty;
     private TrainingPlan? _plan;
     private bool _isLoaded;
     private string _name = "";
@@ -148,9 +144,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var catalog = await Catalog.LoadAsync();
         _data = await Store.LoadAsync();
-        _library = new(catalog, _data.OwnExercises);
         if (Id is null)
         {
             _plan = new(NewId(), "", default, default, WeeklyGoals.Default, []);
@@ -209,7 +203,7 @@ else
             return;
         }
 
-        var plan = (_plan! with { Name = _name.Trim(), Start = start, End = end, Goals = Goals() });
+        var plan = _plan! with { Name = _name.Trim(), Start = start, End = end, Goals = Goals() };
         _reason = _data.TrainingPlans.ProblemText(plan);
         if (_reason is not null)
         {

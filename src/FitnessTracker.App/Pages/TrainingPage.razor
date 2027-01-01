@@ -12,6 +12,7 @@
 }
 else if (_data.RunningTraining is { } training)
 {
+    var history = _data.HistoryFor(training.Date, _today);
     <SaveError Failed="_retry is not null" Retried="() => _retry!()" />
     <h1>@training.DayName</h1>
     <p class="text-secondary">@training.Date.DateText()</p>
@@ -20,7 +21,6 @@ else if (_data.RunningTraining is { } training)
         {
             var exercise = training.Exercises[index];
             var number = index + 1;
-            var history = _data.HistoryFor(training.Date, _today);
             var key = exercise.IsSubstitute ? exercise.Alternative!.ExerciseId : exercise.ExerciseId;
             <WorksheetRow @key="key" Exercise="exercise" Number="number" Today="_today"
                           Hint="history.Hint(exercise.ExerciseId)" Units="history.Units(exercise.ExerciseId)"
