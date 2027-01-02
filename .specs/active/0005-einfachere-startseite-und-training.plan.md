@@ -80,7 +80,9 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
   aber nicht erneut geprüft, weil danach auch `FitnessTracker.BrowserTests.dll` blockiert war. Ansicht bei
   360 Pixel an Bildern geprüft. Nachtrag 2027-01-02: Testbibliotheken weiter blockiert. Ersatzweise Trainingstag und
   Training per Playwright-Skript in Chrome gegen den Entwicklungsserver geprüft (18 von 18 Prüfungen; AC-308, AC-309,
-  AC-310, AC-311, AC-313, AC-314, AC-318 ohne Startseite; Zahlenfelder nicht mehr abgeschnitten). Ersetzt `dotnet test` nicht.
+  AC-310, AC-311, AC-313, AC-314, AC-318 ohne Startseite; zweistellige Zahlen). Ersetzt `dotnet test` nicht.
+  Browsertests laufen seitdem auf GitHub (`tests.yml`, Job `browser`). Lauf 53320383769 fand bei 360 Pixel ein
+  abgeschnittenes „100“ im Feld für Wiederholungen: Bootstrap überstimmte den Innenabstand; behoben in `app.css`.
 
 ## Traceability
 
