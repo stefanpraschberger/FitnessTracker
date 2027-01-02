@@ -3,7 +3,7 @@
 **Spec:** [0005-einfachere-startseite-und-training.md](0005-einfachere-startseite-und-training.md)
 **Status:** Blocked
 **Last updated:** 2027-01-02
-**Current step:** T-001 bis T-005 umgesetzt, grüner Unit-Test-Lauf fehlt
+**Current step:** T-005, Browsertests und Abnahme offen
 
 ## Approach
 
@@ -39,17 +39,17 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
 - **Covers:** AC-314, AC-317 (R301)
 - **Do:** `AppData.ClearedHints`, `TrainingHistory` berücksichtigt sie.
 - **Verify:** `dotnet test tests/FitnessTracker.Tests --filter "ClearedHintTests|BackupTests"`
-- [ ] **Verified (T-001):** —
+- [x] **Verified (T-001):** 2027-01-02, GitHub Actions Lauf 53317148088 (e8716cc): Build, Format und alle Unit-Tests grün
 - **Notes:** Gilt für T-001 bis T-004: Rot belegt am 2027-01-02 (17 Tests, „Not implemented“ oder fehlende Elemente).
-  Danach blockierte Smart App Control `FitnessTracker.Tests.dll` in jedem Lauf; ein grüner Lauf fehlt, die Schritte
-  bleiben daher offen.
+  Smart App Control blockiert `FitnessTracker.Tests.dll` lokal; grün belegt über `.github/workflows/tests.yml`. Der erste
+  Lauf fand in AC-302 ein fehlendes Leerzeichen vor der Anmerkung (`DayDetails`), behoben in e8716cc.
 
 ### T-002 — Gewicht und Wiederholungen je Satz direkt ändern
 
 - **Covers:** AC-310 bis AC-316
 - **Do:** `WorksheetRow`, `HintLine`, `UnitList`, `TrainingPage`.
 - **Verify:** `dotnet test tests/FitnessTracker.Tests --filter "WorksheetPageTests|TrainingNoteTests"`
-- [ ] **Verified (T-002):** —
+- [x] **Verified (T-002):** 2027-01-02, GitHub Actions Lauf 53317148088 (e8716cc): Build, Format und alle Unit-Tests grün
 - **Notes:** —
 
 ### T-003 — Trainingstag als kompakte Liste
@@ -57,7 +57,7 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
 - **Covers:** AC-308, AC-309
 - **Do:** `TrainingDayPage`.
 - **Verify:** `dotnet test tests/FitnessTracker.Tests --filter TrainingDayPageTests`
-- [ ] **Verified (T-003):** —
+- [x] **Verified (T-003):** 2027-01-02, GitHub Actions Lauf 53317148088 (e8716cc): Build, Format und alle Unit-Tests grün
 - **Notes:** —
 
 ### T-004 — Startseite neu ordnen
@@ -65,7 +65,7 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
 - **Covers:** AC-301 bis AC-307
 - **Do:** `Home`, `DayDetails`, `PlanCard`, `PastWeeks`, `WeekChart`, neu `ActivityEntry`.
 - **Verify:** `dotnet test tests/FitnessTracker.Tests --filter "DashboardTests|HomePageTests"`
-- [ ] **Verified (T-004):** —
+- [x] **Verified (T-004):** 2027-01-02, GitHub Actions Lauf 53317148088 (e8716cc): Build, Format und alle Unit-Tests grün
 - **Notes:** —
 
 ### T-005 — Browsertests, Doku und alle Prüfungen
@@ -94,8 +94,8 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
 
 ## Session handoff
 
-- **Done so far:** T-001 bis T-005 umgesetzt, Nachweis unvollständig
-- **Next action:** Unit- und Browsertests ausführen, sobald Smart App Control sie zulässt oder GitHub Actions läuft
+- **Done so far:** T-001 bis T-004 belegt; T-005 umgesetzt, Browsertests nicht erneut gelaufen
+- **Next action:** Browsertests ausführen, sobald Smart App Control sie zulässt; danach Abnahme am Handy
 - **Open decisions:** A-301 bis A-303 der Spec bestätigen
 - **Baseline:** e3e27ff
 - **Environment:** Smart App Control kann frisch gebaute Testbibliotheken blockieren (0x800711C7).
