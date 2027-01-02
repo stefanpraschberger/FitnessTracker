@@ -38,7 +38,10 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    env:
+      MSBUILDDISABLENODEREUSE: 1
+      UseSharedCompilation: false
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-dotnet@v6.1.0
@@ -47,9 +50,10 @@ jobs:
       - run: dotnet build tests/FitnessTracker.BrowserTests -warnaserror
       - id: browser
         shell: bash
-        run: dotnet test tests/FitnessTracker.BrowserTests --no-build | tee test.log
+        run: timeout -k 10 300 dotnet test tests/FitnessTracker.BrowserTests --no-build --logger "console;verbosity=normal" | tee test.log
       - if: failure() && steps.browser.outcome == 'failure'
         shell: bash
         run: |
-          details=$(grep -A 12 -E '^ +Failed ' test.log | head -c 12000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          failed=$(grep -A 12 -E '^ +Failed ' test.log || tail -n 40 test.log)
+          details=$(echo "$failed" | head -c 12000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=Rote Browsertests::$details"
