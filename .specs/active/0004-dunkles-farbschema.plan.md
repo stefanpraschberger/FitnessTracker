@@ -70,7 +70,8 @@ Parallel: Stufe 1.
   vor den Stilen. Der Test gibt das Geräteschema über Playwright vor und stellt es bei offener Seite um.
 - **Verify:** `dotnet test tests/FitnessTracker.BrowserTests --filter DeviceSchemeTests`
 - [ ] **Verified (T-002):** —
-- **Notes:** —
+- **Notes:** Rot belegt am 2027-01-02, GitHub Actions Lauf 53330389702 (36aebc2): AC-403 und beide AC-406-Fälle scheitern
+  mit `Expected: "dark", Received: ""`, weil das Attribut `data-bs-theme` noch nicht gesetzt wird. Grün folgt mit `color-scheme.js`.
 
 ### T-003 — Auswahl im Menü
 
