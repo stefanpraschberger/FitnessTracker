@@ -16,4 +16,18 @@ internal static class StoredDocument
         })
         """,
         json);
+
+    public static Task WaitForClearedHintAsync(IPage page) => page.WaitForFunctionAsync(
+        """
+        () => new Promise(resolve => {
+            const open = indexedDB.open('fitness-tracker');
+            open.onsuccess = () => {
+                const request = open.result.transaction('documents').objectStore('documents').get('data');
+                request.onsuccess = () => {
+                    open.result.close();
+                    resolve(JSON.parse(request.result).clearedHints?.length > 0);
+                };
+            };
+        })
+        """);
 }

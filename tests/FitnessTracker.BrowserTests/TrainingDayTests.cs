@@ -114,6 +114,7 @@ public class TrainingDayTests(PublishedApp app)
             "() => [...document.querySelectorAll('.set-grid input')].filter(element => element.scrollWidth > element.clientWidth + 1).map(element => `${element.id}: ${element.scrollWidth} > ${element.clientWidth}`)");
         Assert.Empty(clipped);
         await page.Locator("#exercise-1-clear-hint").ClickAsync();
+        await StoredDocument.WaitForClearedHintAsync(page);
         await page.ReloadAsync();
         await Assertions.Expect(page.Locator("#exercise-1-done")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("hint")).ToHaveCountAsync(0);

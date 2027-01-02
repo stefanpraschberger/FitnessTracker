@@ -83,6 +83,7 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
   AC-310, AC-311, AC-313, AC-314, AC-318 ohne Startseite; zweistellige Zahlen). Ersetzt `dotnet test` nicht.
   Browsertests laufen seitdem auf GitHub (`tests.yml`, Job `browser`). Lauf 53320383769 fand bei 360 Pixel ein
   abgeschnittenes „100“ im Feld für Wiederholungen: Bootstrap überstimmte den Innenabstand; behoben in `app.css`.
+  Lauf 53321025061: Derselbe Test lud neu, bevor der geleerte Hinweis gespeichert war; er wartet nun auf das Speichern.
 
 ## Traceability
 
