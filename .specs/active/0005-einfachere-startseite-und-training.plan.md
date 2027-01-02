@@ -1,9 +1,9 @@
 # Plan — Einfachere Startseite und direktere Eingabe im Training
 
 **Spec:** [0005-einfachere-startseite-und-training.md](0005-einfachere-startseite-und-training.md)
-**Status:** Blocked
+**Status:** In Progress
 **Last updated:** 2027-01-02
-**Current step:** T-005, Browsertests und Abnahme offen
+**Current step:** T-005, nur die Abnahme am Handy ist offen
 
 ## Approach
 
@@ -85,22 +85,22 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
   abgeschnittenes „100“ im Feld für Wiederholungen: Bootstrap überstimmte den Innenabstand; behoben in `app.css`.
   Lauf 53321025061: Derselbe Test lud neu, bevor der geleerte Hinweis gespeichert war; er wartet nun auf das Speichern.
   Lauf 53321724464: zwei andere Tests rot, vermutlich aus demselben Grund; alle drei warten nun über
-  `StoredDocument.WaitUntilAsync`.
+  `StoredDocument.WaitUntilAsync`. Lauf 53322407103 (4d8823c): alle Quality Gates samt Browsertests grün. Offen bleibt die Abnahme.
 
 ## Traceability
 
 | Acceptance criterion | Steps | Code / files | Test | State |
 | --- | --- | --- | --- | --- |
-| AC-301 bis AC-307 | T-004 | `Home`, `DayDetails`, `PlanCard`, `PastWeeks`, `ActivityEntry`, `TrainingTexts.cs` | `Activities/DashboardTests.cs`, Browser `DashboardTests` | built |
-| AC-308, AC-309 | T-003 | `TrainingDayPage`, `UnitList` | `TrainingDayPageTests` | built |
-| AC-310 bis AC-316 | T-001, T-002 | `WorksheetRow`, `HintLine`, `TrainingPage`, `ClearedHint.cs`, `TrainingHistory.cs` | `WorksheetPageTests`, `TrainingNoteTests`, `ClearedHintTests` | built |
-| AC-317 | T-001 | `AppData.cs`, `DataCheck.cs` | `BackupTests` | built |
-| AC-318 | T-005 | `app.css` | Browser `TrainingDayTests`, `DashboardTests` | built |
+| AC-301 bis AC-307 | T-004 | `Home`, `DayDetails`, `PlanCard`, `PastWeeks`, `ActivityEntry`, `TrainingTexts.cs` | `Activities/DashboardTests.cs`, Browser `DashboardTests` | verified |
+| AC-308, AC-309 | T-003 | `TrainingDayPage`, `UnitList` | `TrainingDayPageTests` | verified |
+| AC-310 bis AC-316 | T-001, T-002 | `WorksheetRow`, `HintLine`, `TrainingPage`, `ClearedHint.cs`, `TrainingHistory.cs` | `WorksheetPageTests`, `TrainingNoteTests`, `ClearedHintTests` | verified |
+| AC-317 | T-001 | `AppData.cs`, `DataCheck.cs` | `BackupTests` | verified |
+| AC-318 | T-005 | `app.css` | Browser `TrainingDayTests`, `DashboardTests` | verified |
 
 ## Session handoff
 
-- **Done so far:** T-001 bis T-004 belegt; T-005 umgesetzt, Browsertests nicht erneut gelaufen
-- **Next action:** Browsertests ausführen, sobald Smart App Control sie zulässt; danach Abnahme am Handy
+- **Done so far:** T-001 bis T-004; T-005 bis auf die Abnahme, nach main übernommen
+- **Next action:** Abnahme am Handy durch den Projekteigner (Spec §9)
 - **Open decisions:** A-301 bis A-303 der Spec bestätigen
 - **Baseline:** e3e27ff
 - **Environment:** Smart App Control kann frisch gebaute Testbibliotheken blockieren (0x800711C7).

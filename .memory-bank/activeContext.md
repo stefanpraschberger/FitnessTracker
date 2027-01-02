@@ -1,14 +1,14 @@
 # Active Context
 
 Last updated: 2027-01-02
-Current branch: spec-0005-einfachere-startseite
+Current branch: main
 Current phase: act
 
 ## Now
-Spec 0005 ist umgesetzt und auf dem Branch `spec-0005-einfachere-startseite` committet, nicht in main; Unit-Tests sind auf GitHub grün, Browsertests lokal durch Smart App Control blockiert. Der Projekteigner prüft Spec 0001 bis 0005.
+Spec 0005 ist umgesetzt, auf GitHub vollständig grün getestet und in main. Der Projekteigner prüft Spec 0001 bis 0005.
 
 ## Active Spec
-- Spec: [0005 Einfachere Startseite und Training](../.specs/active/0005-einfachere-startseite-und-training.md) · [Plan](../.specs/active/0005-einfachere-startseite-und-training.plan.md), Blocked: Browsertests und Abnahme offen
+- Spec: [0005 Einfachere Startseite und Training](../.specs/active/0005-einfachere-startseite-und-training.md) · [Plan](../.specs/active/0005-einfachere-startseite-und-training.plan.md), offen: T-005 (Abnahme)
 - Spec: [0003 Dashboard auf der Startseite](../.specs/active/0003-dashboard-startseite.md) · [Plan](../.specs/active/0003-dashboard-startseite.plan.md), offen: T-006 (Abnahme)
 - Spec: [0002 Trainingstage und Übungsverlauf](../.specs/active/0002-trainingstage-und-uebungsverlauf.md) · [Plan](../.specs/active/0002-trainingstage-und-uebungsverlauf.plan.md), offen: T-008 (Abnahme)
 - Spec: [0001 Trainingsplan und Gym-Protokoll](../.specs/active/0001-trainingsplan-und-gym-protokoll.md) · [Plan](../.specs/active/0001-trainingsplan-und-gym-protokoll.plan.md), offen: T-013 (Handprüfung) und T-023 (Abnahme)
@@ -31,18 +31,16 @@ Spec 0005 ist umgesetzt und auf dem Branch `spec-0005-einfachere-startseite` com
 - Dunkles Farbschema danach als Spec 0004 ([Ideen](../.specs/backlog/ideen-ausbaustufen.md)).
 
 ## Blockers / Questions
-- Smart App Control blockiert seit 2027-01-02 lokal gebaute Testbibliotheken (0x800711C7); Quality Gates lokal unzuverlässig.
+- Smart App Control blockiert seit 2027-01-02 lokal gebaute Testbibliotheken (0x800711C7); Tests laufen daher auf GitHub (`tests.yml`, auf jedem Branch außer main).
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. Browsertests für Spec 0005 grün nachweisen, dann nach main übernehmen (veröffentlicht die App).
-2. Projekteigner prüft die veröffentlichte App am Handy (Spec 0001 bis 0003).
-3. Nach der Abnahme `/sdd-compile` für alle Specs in einer neuen Sitzung.
-4. `/sdd-specify` für Spec 0004 (dunkles Farbschema).
+1. Projekteigner prüft die veröffentlichte App am Handy (Spec 0001 bis 0003 und 0005).
+2. Nach der Abnahme `/sdd-compile` für alle Specs in einer neuen Sitzung.
+3. `/sdd-specify` für Spec 0004 (dunkles Farbschema).
 
 ## Validation
-- Done: Build und Format (2027-01-02); letzter vollständig grüner Testlauf 326 von 326 am 2027-01-01 für e3e27ff.
+- Done: Build, Format, Unit- und Browsertests grün für 4d8823c (GitHub, Lauf 53322407103, 2027-01-02).
 - Done: Trainingstag und Training (Spec 0005) per Skript in Chrome geprüft, 18 von 18 (2027-01-02).
-- Done: Unit-Tests für Spec 0005 auf GitHub grün (e8716cc, `tests.yml`, 2027-01-02).
-- Pending: Browsertests für Spec 0005, Abnahme am Handy.
+- Pending: Abnahme am Handy.
 - Known issues: Browsertests brechen unter Last gelegentlich an der Zeitgrenze ab.
