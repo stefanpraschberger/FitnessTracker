@@ -35,7 +35,7 @@ Spec 0005 ist umgesetzt und auf dem Branch `spec-0005-einfachere-startseite` com
 - IT-Freigabe fürs Firmenhandy: PWA-Installation und Google-Konto erlaubt? (kein Blocker für die Entwicklung)
 
 ## Next
-1. Unit- und Browsertests für Spec 0005 grün nachweisen (Workflow läuft nur für main und veröffentlicht dabei), dann nach main übernehmen.
+1. Unit- und Browsertests für Spec 0005 grün nachweisen (Unit-Tests über `tests.yml` auf dem Branch, Browsertests lokal), dann nach main übernehmen.
 2. Projekteigner prüft die veröffentlichte App am Handy (Spec 0001 bis 0003).
 3. Nach der Abnahme `/sdd-compile` für alle Specs in einer neuen Sitzung.
 4. `/sdd-specify` für Spec 0004 (dunkles Farbschema).
