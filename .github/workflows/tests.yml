@@ -27,4 +27,11 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet build -warnaserror
       - run: dotnet format --verify-no-changes --no-restore
-      - run: dotnet test tests/FitnessTracker.Tests --no-build
+      - id: unit
+        shell: bash
+        run: dotnet test tests/FitnessTracker.Tests --no-build | tee test.log
+      - if: failure() && steps.unit.outcome == 'failure'
+        shell: bash
+        run: |
+          details=$(grep -A 12 -E '^ +Failed ' test.log | head -c 12000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Rote Unit-Tests::$details"
