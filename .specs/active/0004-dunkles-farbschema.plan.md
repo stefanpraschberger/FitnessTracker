@@ -1,7 +1,7 @@
 # Plan — Dunkles Farbschema
 
 **Spec:** [0004-dunkles-farbschema.md](0004-dunkles-farbschema.md)
-**Status:** Not started
+**Status:** In Progress
 **Last updated:** 2027-01-02
 **Current step:** T-001
 
@@ -57,7 +57,8 @@ Parallel: Stufe 1.
   Bilder ohne Filter, helle Farben mit festen Sollwerten.
 - **Verify:** `dotnet test tests/FitnessTracker.BrowserTests --filter DarkColorsTests`
 - [ ] **Verified (T-001):** —
-- **Notes:** —
+- **Notes:** Auch `text-secondary` passt Bootstrap nicht an (3,29:1); kommt zu den Farben dazu. Rot belegt am 2027-01-02
+  lokal mit denselben Prüfungen per Skript in Chrome: 21 von 23 Ansichten unter 4,5:1 oder mit heller Fläche.
 
 ### T-002 — App folgt dem Gerät
 
@@ -117,6 +118,6 @@ Parallel: Stufe 1.
 - **Done so far:** —
 - **Next action:** T-001
 - **Open decisions:** Bestätigung der Tests je Schritt (Regel TDD in `AGENTS.md`); A-401 bis A-404 der Spec
-- **Baseline:** _(Commit vor dem ersten Schritt; wird beim Start gesetzt)_
+- **Baseline:** 8f12fc6
 - **Environment:** Smart App Control blockiert lokale Testläufe (0x800711C7). Rot und Grün werden daher auf GitHub über
   `tests.yml` belegt; dafür braucht jeder Lauf einen Commit und Push auf den Branch.

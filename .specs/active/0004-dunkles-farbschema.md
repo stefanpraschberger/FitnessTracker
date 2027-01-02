@@ -1,6 +1,6 @@
 # Dunkles Farbschema
 
-**Status:** Draft
+**Status:** In Progress
 **Plan:** [0004-dunkles-farbschema.plan.md](0004-dunkles-farbschema.plan.md)
 
 ## 1. Zusammenfassung

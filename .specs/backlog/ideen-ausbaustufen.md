@@ -44,4 +44,4 @@ Siehe [Spec 0001](../active/0001-trainingsplan-und-gym-protokoll.md).
 Siehe [Spec 0003](../active/0003-dashboard-startseite.md).
 
 ## 8. Dunkles Farbschema
-Siehe [Spec 0004](0004-dunkles-farbschema.md).
+Siehe [Spec 0004](../active/0004-dunkles-farbschema.md).
