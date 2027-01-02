@@ -39,6 +39,7 @@ public class DashboardTests(PublishedApp app)
         await page.GetByTestId("calendar-day").First.ClickAsync();
         await page.Locator("#activity-skiing").ClickAsync();
         await Assertions.Expect(page.GetByTestId("calendar-day").First).ToContainTextAsync("S");
+        await StoredDocument.WaitUntilAsync(page, "data.activities.some(activity => activity.typeId === 'skiing' && activity.date === '2026-12-28')");
 
         await page.ReloadAsync();
         await Assertions.Expect(page.GetByTestId("past-week").Nth(1)).ToContainTextAsync("Skifahren 1");

@@ -54,6 +54,6 @@ jobs:
       - if: failure() && steps.browser.outcome == 'failure'
         shell: bash
         run: |
-          failed=$(grep -A 12 -E '^ +Failed ' test.log || tail -n 40 test.log)
+          failed=$(grep -A 30 -E '^ +Failed ' test.log || tail -n 40 test.log)
           details=$(echo "$failed" | head -c 12000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=Rote Browsertests::$details"

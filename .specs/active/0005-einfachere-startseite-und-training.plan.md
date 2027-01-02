@@ -84,6 +84,8 @@ No parallel stage: Die Schritte teilen `app.css`, `AppData` und Komponenten.
   Browsertests laufen seitdem auf GitHub (`tests.yml`, Job `browser`). Lauf 53320383769 fand bei 360 Pixel ein
   abgeschnittenes „100“ im Feld für Wiederholungen: Bootstrap überstimmte den Innenabstand; behoben in `app.css`.
   Lauf 53321025061: Derselbe Test lud neu, bevor der geleerte Hinweis gespeichert war; er wartet nun auf das Speichern.
+  Lauf 53321724464: zwei andere Tests rot, vermutlich aus demselben Grund; alle drei warten nun über
+  `StoredDocument.WaitUntilAsync`.
 
 ## Traceability
 

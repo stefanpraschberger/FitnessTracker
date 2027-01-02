@@ -40,6 +40,7 @@ public class TrainingTests(PublishedApp app)
         await Assertions.Expect(weight).ToHaveValueAsync("22,5");
         await page.Locator("#exercise-1-done").ClickAsync();
         await Assertions.Expect(page.Locator("#exercise-1-done")).ToHaveAttributeAsync("aria-pressed", "true");
+        await StoredDocument.WaitUntilAsync(page, "data.runningTraining.exercises[0].isDone");
 
         await page.ReloadAsync();
 
