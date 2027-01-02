@@ -27,7 +27,7 @@
                                         <span>@exercise.Name</span> <span class="text-nowrap ms-auto">@exercise.CompactSetsText()</span>
                                         @if (exercise.Note is not null)
                                         {
-                                            <span class="w-100 text-secondary fst-italic">@exercise.Note</span>
+                                            @(" ")<span class="w-100 text-secondary fst-italic">@exercise.Note</span>
                                         }
                                     </li>
                                 }
