@@ -3,7 +3,7 @@
 **Spec:** [0004-dunkles-farbschema.md](0004-dunkles-farbschema.md)
 **Status:** In Progress
 **Last updated:** 2027-01-02
-**Current step:** T-003
+**Current step:** T-003 (Tests warten auf Bestätigung)
 
 ## Approach
 
@@ -84,7 +84,7 @@ Parallel: Stufe 1.
   Sieben Kriterien, weil alle an derselben kleinen Komponente und demselben Skript hängen.
 - **Verify:** `dotnet test --filter ColorSchemeChoiceTests`
 - [ ] **Verified (T-003):** —
-- **Notes:** —
+- **Notes:** Rot belegt am 2027-01-02, GitHub Actions Lauf 53348496986 (93bd3ab): Unit- und Browsertests scheitern, weil die Komponente `ColorSchemeChoice` nur einen Stub mit „Not implemented“ hat. AC-408 ist schon grün (Negativkontrolle: Sicherung enthält kein Schema).
 
 ### T-004 — Doku und alle Prüfungen
 
@@ -117,7 +117,7 @@ Parallel: Stufe 1.
 ## Session handoff
 
 - **Done so far:** T-001 und T-002 belegt (Farben, Gerät folgen)
-- **Next action:** T-003, Auswahl im Menü: Tests schreiben und zur Bestätigung anhalten
+- **Next action:** Tests T-003 bestätigen, dann Auswahl umsetzen
 - **Open decisions:** Bestätigung der Tests je Schritt (Regel TDD in `AGENTS.md`); A-401 bis A-404 der Spec
 - **Baseline:** 8f12fc6
 - **Environment:** Smart App Control blockiert lokale Testläufe (0x800711C7). Rot und Grün werden daher auf GitHub über
