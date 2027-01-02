@@ -35,3 +35,21 @@ jobs:
         run: |
           details=$(grep -A 12 -E '^ +Failed ' test.log | head -c 12000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=Rote Unit-Tests::$details"
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build tests/FitnessTracker.BrowserTests -warnaserror
+      - id: browser
+        shell: bash
+        run: dotnet test tests/FitnessTracker.BrowserTests --no-build | tee test.log
+      - if: failure() && steps.browser.outcome == 'failure'
+        shell: bash
+        run: |
+          details=$(grep -A 12 -E '^ +Failed ' test.log | head -c 12000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Rote Browsertests::$details"
