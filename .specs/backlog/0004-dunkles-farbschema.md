@@ -1,7 +1,7 @@
 # Dunkles Farbschema
 
 **Status:** Draft
-**Plan:** _none yet_
+**Plan:** [0004-dunkles-farbschema.plan.md](0004-dunkles-farbschema.plan.md)
 
 ## 1. Zusammenfassung
 Die App erhält ein dunkelgraues Farbschema. Sie folgt der Hell/Dunkel-Einstellung des Geräts; im Menü kann der

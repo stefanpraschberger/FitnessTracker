@@ -37,7 +37,7 @@ Spec 0005 ist umgesetzt, auf GitHub vollständig grün getestet und in main. Der
 ## Next
 1. Projekteigner prüft die veröffentlichte App am Handy (Spec 0001 bis 0003 und 0005).
 2. Nach der Abnahme `/sdd-compile` für alle Specs in einer neuen Sitzung.
-3. Spec 0004 (dunkles Farbschema): `/sdd-clarify`, dann `/sdd-plan`.
+3. [Plan 0004](../.specs/backlog/0004-dunkles-farbschema.plan.md) (dunkles Farbschema) prüfen, danach T-001 auf einem Branch.
 
 ## Validation
 - Done: Build, Format, Unit- und Browsertests grün für 4d8823c (GitHub, Lauf 53322407103, 2027-01-02).
