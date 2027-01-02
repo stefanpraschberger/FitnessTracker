@@ -3,7 +3,7 @@
 **Spec:** [0004-dunkles-farbschema.md](0004-dunkles-farbschema.md)
 **Status:** In Progress
 **Last updated:** 2027-01-02
-**Current step:** T-001
+**Current step:** T-002
 
 ## Approach
 
@@ -56,7 +56,7 @@ Parallel: Stufe 1.
   und nennt jede Stelle unter 4,5:1. Verläufe (Menü) prüft er gegen beide Endfarben. Weitere Fälle: dunkle Flächen,
   Bilder ohne Filter, helle Farben mit festen Sollwerten.
 - **Verify:** `dotnet test tests/FitnessTracker.BrowserTests --filter DarkColorsTests`
-- [ ] **Verified (T-001):** —
+- [x] **Verified (T-001):** 2027-01-02, GitHub Actions Lauf 53325765119 (b5d2b06): Browsertests DarkColorsTests grün; zuvor rot in 0b5388e
 - **Notes:** Auch `text-secondary` passt Bootstrap nicht an (3,29:1); kommt zu den Farben dazu. Rot belegt am 2027-01-02
   lokal mit denselben Prüfungen per Skript in Chrome: 21 von 23 Ansichten unter 4,5:1 oder mit heller Fläche.
 
@@ -115,8 +115,8 @@ Parallel: Stufe 1.
 
 ## Session handoff
 
-- **Done so far:** —
-- **Next action:** T-001
+- **Done so far:** T-001 belegt (Farben im dunklen Schema)
+- **Next action:** T-002, Gerät folgen
 - **Open decisions:** Bestätigung der Tests je Schritt (Regel TDD in `AGENTS.md`); A-401 bis A-404 der Spec
 - **Baseline:** 8f12fc6
 - **Environment:** Smart App Control blockiert lokale Testläufe (0x800711C7). Rot und Grün werden daher auf GitHub über
