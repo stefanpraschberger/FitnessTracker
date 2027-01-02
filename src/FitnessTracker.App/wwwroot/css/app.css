@@ -426,3 +426,78 @@ code {
     white-space: nowrap;
     color: var(--bs-secondary-color);
 }
+
+:where([data-bs-theme=dark]) a, :where([data-bs-theme=dark]) .btn-link {
+    color: var(--bs-link-color);
+}
+
+[data-bs-theme=dark] .text-secondary {
+    color: var(--bs-secondary-color) !important;
+}
+
+[data-bs-theme=dark] .text-danger {
+    color: var(--bs-danger-text-emphasis) !important;
+}
+
+[data-bs-theme=dark] .text-success {
+    color: var(--bs-success-text-emphasis) !important;
+}
+
+[data-bs-theme=dark] .validation-message, [data-bs-theme=dark] code {
+    color: var(--bs-danger-text-emphasis);
+}
+
+[data-bs-theme=dark] .invalid {
+    outline-color: var(--bs-danger-text-emphasis);
+}
+
+[data-bs-theme=dark] .btn-outline-primary {
+    --bs-btn-color: var(--bs-primary-text-emphasis);
+    --bs-btn-border-color: var(--bs-primary-text-emphasis);
+}
+
+[data-bs-theme=dark] .btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-text-emphasis);
+    --bs-btn-border-color: var(--bs-secondary-text-emphasis);
+}
+
+[data-bs-theme=dark] .btn-outline-success {
+    --bs-btn-color: var(--bs-success-text-emphasis);
+    --bs-btn-border-color: var(--bs-success-text-emphasis);
+}
+
+[data-bs-theme=dark] .btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+    --bs-btn-border-color: var(--bs-danger-text-emphasis);
+}
+
+[data-bs-theme=dark] :is(.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus) {
+    box-shadow: 0 0 0 0.1rem var(--bs-body-bg), 0 0 0 0.25rem #258cfb;
+}
+
+[data-bs-theme=dark] .card {
+    --bs-card-bg: var(--bs-tertiary-bg);
+}
+
+[data-bs-theme=dark] .list-group {
+    --bs-list-group-bg: var(--bs-tertiary-bg);
+    --bs-list-group-disabled-bg: var(--bs-tertiary-bg);
+    --bs-list-group-action-hover-bg: var(--bs-secondary-bg);
+}
+
+[data-bs-theme=dark] .exercise-hint, [data-bs-theme=dark] .backup-reminder > summary {
+    background-color: var(--bs-warning-bg-subtle);
+}
+
+[data-bs-theme=dark] .kind-0 {
+    color: #000;
+}
+
+[data-bs-theme=dark] #blazor-error-ui {
+    color-scheme: dark;
+    background: var(--bs-warning-bg-subtle);
+}
+
+[data-bs-theme=dark] .loading-progress circle:first-child {
+    stroke: var(--bs-border-color);
+}
