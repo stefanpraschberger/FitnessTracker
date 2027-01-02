@@ -34,6 +34,8 @@ public class TrainingDayTests(PublishedApp app)
         await page.GetByTestId("day").GetByRole(AriaRole.Link).ClickAsync();
 
         await Assertions.Expect(page.GetByTestId("hint")).ToHaveTextAsync("Hinweis 15.01.: mehr Gewicht");
+        await Assertions.Expect(page.GetByTestId("unit")).ToHaveCountAsync(0);
+        await page.Locator("#show-units").CheckAsync();
         await Assertions.Expect(page.GetByTestId("unit")).ToContainTextAsync("10 Wdh. × 22,5 / – / – kg");
         await page.GetByRole(AriaRole.Link, new() { Name = "Plank", Exact = true }).ClickAsync();
         await Assertions.Expect(page.GetByTestId("unit")).ToContainTextAsync("Gesamt 225 kg");
@@ -68,7 +70,7 @@ public class TrainingDayTests(PublishedApp app)
     }
 
     [Fact]
-    public async Task AC132_all_pages_fit_into_360_pixels_without_horizontal_scrolling()
+    public async Task AC132_AC314_AC318_all_pages_fit_into_360_pixels_without_horizontal_scrolling()
     {
         await using var context = await app.Browser.NewContextAsync();
         context.SetDefaultTimeout(5000);
@@ -88,6 +90,8 @@ public class TrainingDayTests(PublishedApp app)
         await ExpectFitsAsync(page, server, "", "[data-testid=day]");
         await ExpectFitsAsync(page, server, "trainingstage", "[data-testid=training-day]");
         await ExpectFitsAsync(page, server, day, "[data-testid=hint]");
+        await page.Locator("#show-units").CheckAsync();
+        await ExpectNoHorizontalScrollingAsync(page, "units");
         await ExpectFitsAsync(page, server, $"{day}/bearbeiten", "[data-testid=planned]");
         await page.GetByTestId("planned").First.ClickAsync();
         await page.Locator("#exercise-1-max-amount").FillAsync("12");
@@ -99,9 +103,20 @@ public class TrainingDayTests(PublishedApp app)
         await page.GotoAsync($"{server.Url}{day}");
         await page.Locator("#start").ClickAsync();
         await page.Locator("#exercise-1-open").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("unit")).ToBeHiddenAsync();
+        await page.Locator("#exercise-1-units summary").ClickAsync();
         await Assertions.Expect(page.GetByTestId("unit")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("target")).ToHaveTextAsync("Soll: 10–12 Wdh.");
+        await page.Locator("#exercise-1-amount-1").FillAsync("100");
+        await page.Locator("#exercise-1-weight-1").FillAsync("122,5");
         await ExpectNoHorizontalScrollingAsync(page, "training");
+        var clipped = await page.EvaluateAsync<string[]>(
+            "() => [...document.querySelectorAll('.set-grid input')].filter(element => element.scrollWidth > element.clientWidth + 1).map(element => `${element.id}: ${element.scrollWidth} > ${element.clientWidth}`)");
+        Assert.Empty(clipped);
+        await page.Locator("#exercise-1-clear-hint").ClickAsync();
+        await page.ReloadAsync();
+        await Assertions.Expect(page.Locator("#exercise-1-done")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("hint")).ToHaveCountAsync(0);
     }
 
     private static async Task FinishWithNoteAsync(IPage page, string note)

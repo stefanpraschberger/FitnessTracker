@@ -23,7 +23,8 @@ else if (_data.RunningTraining is { } training)
             var number = index + 1;
             var key = exercise.IsSubstitute ? exercise.Alternative!.ExerciseId : exercise.ExerciseId;
             <WorksheetRow @key="key" Exercise="exercise" Number="number" Today="_today"
-                          Hint="history.Hint(exercise.ExerciseId)" Units="history.Units(exercise.ExerciseId)"
+                          Hint="history.Hint(exercise.ExerciseId)" HintCleared="() => ClearHintAsync(exercise.ExerciseId)"
+                          Units="history.Units(exercise.ExerciseId)"
                           Description="@_library.Find(exercise.ExerciseId)?.Description"
                           ImageUrls="CatalogImages.UrlsFor(_library.Find(exercise.ExerciseId))" ExerciseChanged="ChangeAsync">
                 @if (exercise.Alternative is { } alternative)
@@ -92,6 +93,8 @@ else
 
     private Task ChangeAsync(TrainingExercise changed) =>
         KeepAsync(_data! with { RunningTraining = _data.RunningTraining!.Change(changed) });
+
+    private Task ClearHintAsync(string exerciseId) => KeepAsync(_data!.ClearHint(exerciseId, _today));
 
     private Task SwitchAsync(string exerciseId) =>
         KeepAsync(_data! with { RunningTraining = _data.RunningTraining!.Switch(exerciseId) });

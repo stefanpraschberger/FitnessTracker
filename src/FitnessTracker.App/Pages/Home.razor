@@ -9,7 +9,18 @@
 
 <PageTitle>FitnessTracker</PageTitle>
 
-<h1>FitnessTracker</h1>
+<div class="page-head">
+    <h1>FitnessTracker</h1>
+    @if (_data?.NeedsBackup(_today) == true)
+    {
+        <details id="backup-reminder" class="backup-reminder">
+            <summary aria-label="Sicherung fehlt" title="Sicherung fehlt">!</summary>
+            <div class="alert alert-warning mb-0">
+                Die letzte Sicherung ist länger als 7 Tage her oder fehlt. <a href="sicherung">Jetzt sichern</a>
+            </div>
+        </details>
+    }
+</div>
 
 @if (_data?.RunningTraining is { } running)
 {
@@ -40,44 +51,46 @@
 {
     <p>Daten werden geladen …</p>
 }
-else if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
-{
-    <PlanCard Data="_data" Plan="plan" Today="_today" />
-}
-else if (_data.RunningTraining is null && _data.TrainingPlans.NextAfter(_today) is { } nextPlan)
-{
-    <p>Plan beginnt am @nextPlan.Start.DateText()</p>
-    <p><a href="@($"plaene/{nextPlan.Id}")">@nextPlan.Name</a></p>
-}
-else if (_data.RunningTraining is null)
-{
-    <p>@(_data.TrainingPlans.Plans.Count == 0 ? "Noch kein Plan" : "Kein aktiver Plan")</p>
-    if (_data.TrainingPlans.LatestExpired(_today) is { } expired)
-    {
-        <div id="expired-plan" class="alert alert-info">
-            <p>„@expired.Name“ ist am @expired.End.DateText() abgelaufen.</p>
-            <a class="btn btn-outline-primary me-2" href="@($"plaene/{expired.Id}/verlaengern")">Verlängern</a>
-            <a class="btn btn-outline-primary" href="@($"plaene/{expired.Id}/kopieren")">Als Vorlage kopieren</a>
-        </div>
-    }
-    <p><a class="btn btn-primary" href="plaene/neu">Plan anlegen</a></p>
-}
-
-@if (_data is not null)
+else
 {
     var summary = new WeekSummary(_data, _today);
-    @if (_data.NeedsBackup(_today))
-    {
-        <div id="backup-reminder" class="alert alert-warning mt-3">
-            Die letzte Sicherung ist länger als 7 Tage her oder fehlt. <a href="sicherung">Jetzt sichern</a>
-        </div>
-    }
     <WeekOverview @ref="_overview" Summary="summary" Week="_week" Today="_today" SelectedDay="_selectedDay"
                   DaySelected="date => _selectedDay = date" CurrentWeekRequested="ShowToday" />
-    <DayDetails Summary="summary" Types="_data.AllActivityTypes()" Date="_selectedDay" Today="_today"
-                Picked="AddAsync" Removed="id => SaveAsync(_data.RemoveActivity(id))" />
-    <WeekChart Summary="summary" Today="_today" />
-    <PastWeeks Summary="summary" Today="_today" WeekSelected="ShowPastWeekAsync" />
+    <DayDetails Summary="summary" Trainings="_data.FinishedTrainings" Date="_selectedDay" Today="_today"
+                Removed="id => SaveAsync(_data.RemoveActivity(id))" />
+    <details id="past" class="disclosure my-3">
+        <summary>Vergangene Wochen</summary>
+        <WeekChart Summary="summary" Today="_today" />
+        <PastWeeks Summary="summary" Today="_today" WeekSelected="ShowPastWeekAsync" />
+    </details>
+
+    if (_data.TrainingPlans.ActiveOn(_today) is { } plan)
+    {
+        <PlanCard Data="_data" Plan="plan" Today="_today" />
+    }
+    else if (_data.RunningTraining is null && _data.TrainingPlans.NextAfter(_today) is { } nextPlan)
+    {
+        <p>Plan beginnt am @nextPlan.Start.DateText()</p>
+        <p><a href="@($"plaene/{nextPlan.Id}")">@nextPlan.Name</a></p>
+    }
+    else if (_data.RunningTraining is null)
+    {
+        <p>@(_data.TrainingPlans.Plans.Count == 0 ? "Noch kein Plan" : "Kein aktiver Plan")</p>
+        if (_data.TrainingPlans.LatestExpired(_today) is { } expired)
+        {
+            <div id="expired-plan" class="alert alert-info">
+                <p>„@expired.Name“ ist am @expired.End.DateText() abgelaufen.</p>
+                <a class="btn btn-outline-primary me-2" href="@($"plaene/{expired.Id}/verlaengern")">Verlängern</a>
+                <a class="btn btn-outline-primary" href="@($"plaene/{expired.Id}/kopieren")">Als Vorlage kopieren</a>
+            </div>
+        }
+        <p><a class="btn btn-primary" href="plaene/neu">Plan anlegen</a></p>
+    }
+
+    if (_selectedDay is { } selectedDay)
+    {
+        <ActivityEntry Types="_data.AllActivityTypes()" Date="selectedDay" Today="_today" Picked="AddAsync" />
+    }
 }
 
 @code {

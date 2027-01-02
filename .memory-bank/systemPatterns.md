@@ -23,6 +23,8 @@ Diese Datei hält das *Warum*: Entscheidungen und Muster.
 - Wochenstände und Ziele werden aus Einträgen und Plänen abgeleitet; es zählt der letzte Plan, der in der Woche galt · 2027-01-01 · Ziele früherer Pläne bleiben im Rückblick richtig · provenance: human (/sdd-clarify) · [Plan 0003](../.specs/active/0003-dashboard-startseite.plan.md)
 - Farben der Aktivitätsarten nur als CSS-Variablen in `app.css` · 2027-01-01 · das dunkle Farbschema (Spec 0004) kann sie zentral tauschen · provenance: /sdd-plan · [Plan 0003](../.specs/active/0003-dashboard-startseite.plan.md)
 - Rückkehr in die App meldet der Dienst `IAppResume` aus Storage · 2027-01-01 · die UI greift nicht direkt auf Browser-APIs zu · provenance: /sdd-plan · [Plan 0003](../.specs/active/0003-dashboard-startseite.plan.md)
+- Aufklappbare Teile sind `<details>`-Elemente ohne eigenen Zustand · 2027-01-02 · einfach und mit Tastatur bedienbar · provenance: /sdd-plan · [Plan 0005](../.specs/active/0005-einfachere-startseite-und-training.plan.md)
+- Neue Felder im Datendokument sind nullbar · 2027-01-02 · die strenge Prüfung verlangt sonst das Feld und lehnt ältere Sicherungen ab · provenance: Umsetzung T-001 · [Plan 0005](../.specs/active/0005-einfachere-startseite-und-training.plan.md)
 
 ## Muster
 - Vier Bausteine: UI, Domain, Storage (Schnittstelle plus lokale Implementierung), Sync (Google Drive, später). Domain hängt von nichts ab; UI kennt nur Domain und die Storage-Schnittstelle.

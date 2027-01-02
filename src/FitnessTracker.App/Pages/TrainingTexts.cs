@@ -8,11 +8,20 @@ public static class TrainingTexts
 {
     private static readonly CultureInfo _german = CultureInfo.GetCultureInfo("de-DE");
 
-    public static string RowText(this TrainingExercise exercise) =>
-        $"{exercise.Name}: {exercise.SetsText()}";
-
     public static string SetsText(this TrainingExercise exercise) =>
         SetsText(exercise.Sets, exercise.CountingMode == CountingMode.Seconds ? "Sek." : "Wdh.");
+
+    public static string CompactSetsText(this TrainingExercise exercise)
+    {
+        var amounts = exercise.Sets.Select(set => set.Amount).Distinct().Count() == 1
+            ? $"{exercise.Sets.Count} × {exercise.Sets[0].Amount}"
+            : string.Join("/", exercise.Sets.Select(set => set.Amount));
+        var text = $"{amounts} {exercise.CountingMode.UnitText()}";
+        var weights = exercise.Sets.Select(set => set.Weight).ToArray();
+        return weights.All(weight => weight is null)
+            ? text
+            : $"{text} × {string.Join("/", (weights.Distinct().Count() == 1 ? weights[..1] : weights).Select(WeightText))} kg";
+    }
 
     public static string TotalText(this TrainingExercise exercise) =>
         exercise.TotalWeight is { } total ? $"Gesamt {total.ToString("#,0.###", _german)} kg" : "Gesamt –";

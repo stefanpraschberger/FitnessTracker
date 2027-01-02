@@ -9,16 +9,31 @@
         <h3 class="h6">@date.WeekdayText(), @date.ShortDateText(Today)</h3>
         @if (units.Count == 0)
         {
-            <p class="text-secondary">Keine Einträge</p>
+            <p class="text-secondary mb-0">Keine Einträge</p>
         }
-        <ul class="list-group mb-3">
+        <ul class="list-group">
             @foreach (var unit in units)
             {
-                <li class="list-group-item d-flex align-items-center gap-2" data-testid="day-unit" @key="unit.Id">
+                <li class="list-group-item d-flex align-items-start gap-2" data-testid="day-unit" @key="unit.Id">
                     <KindBadge Kind="unit.Kind" />
                     @if (unit.Kind.Id == ActivityKind.GymId)
                     {
-                        <a class="unit-name day-name me-auto" href="@($"trainings/{unit.Id}")">@unit.Name</a>
+                        <details class="disclosure flex-grow-1 day-name">
+                            <summary class="unit-name">@unit.Name</summary>
+                            <ul class="done-exercises">
+                                @foreach (var exercise in DoneExercises(unit.Id))
+                                {
+                                    <li data-testid="done-exercise" @key="exercise.ExerciseId">
+                                        <span>@exercise.Name</span> <span class="text-nowrap ms-auto">@exercise.CompactSetsText()</span>
+                                        @if (exercise.Note is not null)
+                                        {
+                                            <span class="w-100 text-secondary fst-italic">@exercise.Note</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                            <a class="btn btn-sm btn-outline-primary mt-2" href="@($"trainings/{unit.Id}")">Training bearbeiten</a>
+                        </details>
                     }
                     else
                     {
@@ -29,9 +44,6 @@
                 </li>
             }
         </ul>
-        <p class="mb-2">Eintragen:</p>
-        <ActivityButtons Types="Types" Picked="Picked" />
-        <p class="mt-3 mb-0"><a href="aktivitaeten">Einträge und eigene Arten</a></p>
     }
 </section>
 
@@ -40,7 +52,7 @@
     public WeekSummary Summary { get; set; } = null!;
 
     [Parameter, EditorRequired]
-    public IEnumerable<ActivityType> Types { get; set; } = [];
+    public IReadOnlyList<FinishedTraining> Trainings { get; set; } = [];
 
     [Parameter, EditorRequired]
     public DateOnly? Date { get; set; }
@@ -49,8 +61,8 @@
     public DateOnly Today { get; set; }
 
     [Parameter]
-    public EventCallback<ActivityType> Picked { get; set; }
-
-    [Parameter]
     public EventCallback<string> Removed { get; set; }
+
+    private IEnumerable<TrainingExercise> DoneExercises(string trainingId) =>
+        Trainings.First(training => training.Id == trainingId).Exercises.Where(exercise => exercise.IsDone);
 }

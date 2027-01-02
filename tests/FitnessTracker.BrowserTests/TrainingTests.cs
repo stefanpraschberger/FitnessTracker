@@ -13,12 +13,12 @@ public class TrainingTests(PublishedApp app)
         await using var server = await StaticFileServer.StartAsync(app.WebRootPath);
         var page = await context.NewPageAsync();
         await StartTrainingAsync(page, server);
-        await Assertions.Expect(page.GetByTestId("exercise")).ToContainTextAsync("Plank: 3 × 10 Wdh.");
+        await Assertions.Expect(page.Locator("#exercise-1-amount-3")).ToHaveValueAsync("10");
 
         await page.GotoAsync(server.Url);
         await page.GetByRole(AriaRole.Link, new() { Name = "Training fortsetzen" }).ClickAsync();
 
-        await Assertions.Expect(page.GetByTestId("exercise")).ToContainTextAsync("Plank: 3 × 10 Wdh.");
+        await Assertions.Expect(page.Locator("#exercise-1-amount-3")).ToHaveValueAsync("10");
     }
 
     [Fact]
@@ -32,6 +32,7 @@ public class TrainingTests(PublishedApp app)
         var weight = page.Locator("#exercise-1-weight-1");
 
         await weight.FillAsync("22,5");
+        await page.Locator("#exercise-1-amount-1-plus").ClickAsync();
         await page.Locator("#exercise-1-add-set").ClickAsync();
         await weight.FillAsync("abc");
         await weight.BlurAsync();
@@ -42,7 +43,9 @@ public class TrainingTests(PublishedApp app)
 
         await page.ReloadAsync();
 
-        await Assertions.Expect(page.GetByTestId("exercise")).ToContainTextAsync("Plank: 10 Wdh. × 22,5 / – / – / – kg");
+        await Assertions.Expect(weight).ToHaveValueAsync("22,5");
+        await Assertions.Expect(page.Locator("#exercise-1-amount-1")).ToHaveValueAsync("11");
+        await Assertions.Expect(page.Locator("#exercise-1-amount-4")).ToHaveValueAsync("10");
         await Assertions.Expect(page.Locator("#exercise-1-done")).ToHaveAttributeAsync("aria-pressed", "true");
     }
 

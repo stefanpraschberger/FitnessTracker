@@ -24,13 +24,13 @@ public sealed class SecondsTests
                 [new("plank", "Plank", CountingMode.Seconds, [new(45, null), new(45, null), new(45, null)])]),
         });
         var training = context.Render<TrainingPage>();
-        Assert.Contains("Plank: 3 × 45 Sek.", training.Markup);
+        Assert.Equal("45", training.Find("input[aria-label='Sek. Satz 3']").GetAttribute("value"));
         training.Find("#exercise-1-done").Click();
         training.Find("#finish").Click();
 
         var record = context.Render<TrainingDetailsPage>(
             parameters => parameters.Add(p => p.Id, store.Data.FinishedTrainings[0].Id));
 
-        Assert.Contains("Plank: 3 × 45 Sek.", record.Markup);
+        Assert.Equal("45", record.Find("input[aria-label='Sek. Satz 3']").GetAttribute("value"));
     }
 }

@@ -66,7 +66,7 @@ public sealed class WorksheetPageTests : IDisposable
 
         Assert.Equal([new(10, 20), new(10, 24.5m), new(10, 25), new(10, 25)], Saved()[0].Sets);
         Assert.True(Saved()[0].IsDone);
-        Assert.Contains("10 Wdh. × 20 / 24,5 / 25 / 25 kg", page.FindAll("[data-testid=exercise]")[0].TextContent);
+        Assert.Equal("24,5", page.Find("#exercise-1-weight-2").GetAttribute("value"));
         page.Find("#exercise-1-remove-set").Click();
         Assert.Equal(3, Saved()[0].Sets.Count);
     }
@@ -111,6 +111,52 @@ public sealed class WorksheetPageTests : IDisposable
         var changed = _context.Render<TrainingPage>();
 
         Assert.Equal("Soll: 10–12 Wdh.", Assert.Single(changed.FindAll("[data-testid=target]")).TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task AC310_AC311_repetitions_change_by_one_without_opening_the_row()
+    {
+        var page = await RenderAsync();
+
+        page.Find("#exercise-1-amount-2-plus").Click();
+        page.Find("#exercise-1-amount-3-minus").Click();
+        page.Find("#exercise-2-amount-1-plus").Click();
+
+        Assert.Equal([10, 11, 9], Saved()[0].Sets.Select(set => set.Amount));
+        Assert.Equal([20, 22.5m, 25], Saved()[0].Sets.Select(set => set.Weight));
+        Assert.Equal(46, Saved()[1].Sets[0].Amount);
+        page.Find("#exercise-1-amount-1").Change("1");
+        Assert.True(page.Find("#exercise-1-amount-1-minus").HasAttribute("disabled"));
+    }
+
+    [Theory]
+    [InlineData("7")]
+    [InlineData("15")]
+    public async Task AC312_repetitions_outside_the_range_are_kept(string amount)
+    {
+        await _store.SaveAsync(AppData.Empty with
+        {
+            RunningTraining = new("winter", "push", "Push-Day", new(2027, 1, 15), [Press with { Target = new(10, 12) }]),
+        });
+        var page = _context.Render<TrainingPage>();
+
+        page.Find("#exercise-1-amount-1").Change(amount);
+
+        Assert.Equal(int.Parse(amount), Saved()[0].Sets[0].Amount);
+    }
+
+    [Fact]
+    public async Task AC316_failed_save_is_reported_and_can_be_repeated()
+    {
+        var page = await RenderAsync();
+        _store.FailsOnSave = true;
+
+        page.Find("#exercise-1-amount-1-plus").Click();
+        Assert.Equal("11", page.Find("#exercise-1-amount-1").GetAttribute("value"));
+        _store.FailsOnSave = false;
+        page.Find("#save-retry").Click();
+
+        Assert.Equal(11, Saved()[0].Sets[0].Amount);
     }
 
     [Theory]

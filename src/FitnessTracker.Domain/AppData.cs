@@ -27,6 +27,8 @@ public sealed record AppData
 
     public DateOnly? LastBackup { get; init; }
 
+    public IReadOnlyList<ClearedHint>? ClearedHints { get; init; }
+
     public bool NeedsBackup(DateOnly today) =>
         (TrainingPlans.Plans.Count > 0 || FinishedTrainings.Count > 0 || RunningTraining is not null)
         && (LastBackup is not { } last || today.DayNumber - last.DayNumber > 7);
@@ -134,6 +136,14 @@ public sealed record AppData
 
     public AppData DiscardTraining() => this with { RunningTraining = null };
 
+    public AppData ClearHint(string exerciseId, DateOnly today)
+    {
+        var shown = HistoryFor(RequireRunningTraining().Date, today).ShownHint(exerciseId);
+        return shown is null
+            ? this
+            : this with { ClearedHints = [.. (ClearedHints ?? []).Where(hint => hint.ExerciseId != exerciseId), shown] };
+    }
+
     public AppData DeletePlan(string planId) =>
         this with { TrainingPlans = new([.. TrainingPlans.Plans.Where(plan => plan.Id != planId)]) };
 
@@ -196,7 +206,8 @@ public sealed record AppData
     public TrainingHistory HistoryFor(DateOnly trainingDate, DateOnly today) => new(
         trainingDate < today
             ? [.. FinishedTrainings.Where(training => training.Date < trainingDate)]
-            : FinishedTrainings);
+            : FinishedTrainings,
+        ClearedHints);
 
     private static IEnumerable<TrainingExercise> WithNotedAlternative(TrainingExercise exercise)
     {

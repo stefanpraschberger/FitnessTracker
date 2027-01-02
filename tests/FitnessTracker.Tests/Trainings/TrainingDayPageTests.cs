@@ -30,24 +30,30 @@ public sealed class TrainingDayPageTests : IDisposable
     public void Dispose() => _context.Dispose();
 
     [Fact]
-    public async Task AC110_AC111_exercises_show_hint_and_last_five_units_of_all_days()
+    public async Task AC308_AC309_AC111_exercises_show_hint_and_the_last_two_units_on_request()
     {
         await SeedAsync([.. Enumerable.Range(1, 7).Select(day => Done(day, day % 3 == 0 ? "full" : "push", 20 + day))]);
 
         var page = Render("push");
 
+        Assert.Empty(page.FindAll("[data-testid=unit], [data-testid=no-unit]"));
+        page.Find("#show-units").Change(true);
+
         var exercises = page.FindAll("[data-testid=exercise]");
         Assert.Equal(["Bankdrücken", "Rudern"], exercises.Select(item => item.QuerySelector("h2")!.TextContent.Trim()));
         Assert.Contains("3 × 10 Wdh.", exercises[0].TextContent);
         var units = exercises[0].QuerySelectorAll("[data-testid=unit]").Select(unit => unit.TextContent).ToArray();
-        Assert.Equal(5, units.Length);
+        Assert.Equal(2, units.Length);
         Assert.Contains("07.01.", units[0]);
         Assert.Contains("10 Wdh. × 27 kg", units[0]);
         Assert.Contains("Notiz 7", units[0]);
-        Assert.Contains("03.01.", units[4]);
+        Assert.Contains("06.01.", units[1]);
         Assert.Equal("Hinweis 07.01.: Notiz 7", exercises[0].QuerySelector("[data-testid=hint]")!.TextContent.Trim());
         Assert.Equal("Ersatz: Dips: 2 × 8 Wdh.", exercises[0].QuerySelector("[data-testid=substitute]")!.TextContent.Trim());
         Assert.Equal("Noch keine Einheit", exercises[1].QuerySelector("[data-testid=no-unit]")!.TextContent.Trim());
+
+        page.Find("#show-units").Change(false);
+        Assert.Empty(page.FindAll("[data-testid=unit], [data-testid=no-unit]"));
     }
 
     [Fact]

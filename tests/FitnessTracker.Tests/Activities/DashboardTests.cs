@@ -4,6 +4,7 @@ using FitnessTracker.App.Catalog;
 using FitnessTracker.App.Pages;
 using FitnessTracker.Domain;
 using FitnessTracker.Domain.Activities;
+using FitnessTracker.Domain.Exercises;
 using FitnessTracker.Domain.Plans;
 using FitnessTracker.Domain.Trainings;
 using FitnessTracker.Storage;
@@ -74,7 +75,7 @@ public sealed class DashboardTests : IDisposable
     }
 
     [Fact]
-    public async Task AC205_parts_follow_the_fixed_order()
+    public async Task AC301_parts_follow_the_fixed_order()
     {
         var home = await RenderAsync(WithPlan with
         {
@@ -83,7 +84,7 @@ public sealed class DashboardTests : IDisposable
             FinishedTrainings = [Training("1", new(2027, 1, 5), "pull")],
         });
 
-        string[] parts = ["data-testid=\"running\"", "id=\"update-notice\"", "id=\"plan-card\"", "id=\"backup-reminder\"", "id=\"week\"", "id=\"day-details\"", "id=\"week-chart\"", "id=\"past-weeks\""];
+        string[] parts = ["data-testid=\"running\"", "id=\"update-notice\"", "id=\"week\"", "id=\"day-details\"", "id=\"past\"", "id=\"week-chart\"", "id=\"past-weeks\"", "id=\"plan-card\"", "id=\"activity-entry\""];
         var positions = parts.Select(part => home.Markup.IndexOf(part, StringComparison.Ordinal)).ToArray();
         Assert.DoesNotContain(-1, positions);
         Assert.Equal(positions.Order(), positions);
@@ -128,7 +129,7 @@ public sealed class DashboardTests : IDisposable
     }
 
     [Fact]
-    public async Task AC210_AC211_AC214_AC232_today_is_selected_and_lists_its_units()
+    public async Task AC210_AC211_AC303_AC307_AC232_today_is_selected_and_lists_its_units()
     {
         var home = await RenderAsync(AppData.Empty with
         {
@@ -140,8 +141,53 @@ public sealed class DashboardTests : IDisposable
         Assert.Contains("Freitag, 15.01.", home.Find("#day-details").TextContent);
         Assert.Equal(["push-Name", "HIIT"], home.FindAll("[data-testid=day-unit] .unit-name").Select(Text));
         Assert.Equal("trainings/t1", home.Find("[data-testid=day-unit] a").GetAttribute("href"));
-        Assert.Equal(5, home.FindAll("#day-details [data-testid=activity-type]").Count);
-        Assert.Equal("aktivitaeten", home.Find("#day-details a[href=aktivitaeten]").GetAttribute("href"));
+        Assert.Contains("Eintragen für Freitag, 15.01.", home.Find("#activity-entry").TextContent);
+        Assert.Equal(5, home.FindAll("#activity-entry [data-testid=activity-type]").Count);
+        Assert.Equal("aktivitaeten", home.Find("#activity-entry a[href=aktivitaeten]").GetAttribute("href"));
+    }
+
+    [Fact]
+    public async Task AC302_training_of_a_day_unfolds_done_exercises_with_sets_and_weights()
+    {
+        var training = Training("t1", Friday, "push") with
+        {
+            Exercises =
+            [
+                new("press", "Press", CountingMode.Repetitions, [new(12, 95), new(11, 95)]) { IsDone = true, Note = "gut" },
+                new("plank", "Plank", CountingMode.Seconds, [new(45, null), new(45, null)]) { IsDone = true },
+                new("dips", "Dips", CountingMode.Repetitions, [new(10, 5), new(10, 7.5m)]) { IsDone = true },
+                new("row", "Row", CountingMode.Repetitions, [new(10, 20)]),
+            ],
+        };
+        var home = await RenderAsync(AppData.Empty with { FinishedTrainings = [training] });
+
+        var details = home.Find("[data-testid=day-unit] details");
+        Assert.False(details.HasAttribute("open"));
+        Assert.Equal(
+            ["Press 12/11 Wdh. × 95 kg gut", "Plank 2 × 45 Sek.", "Dips 2 × 10 Wdh. × 5/7,5 kg"],
+            details.QuerySelectorAll("[data-testid=done-exercise]").Select(Text));
+    }
+
+    [Fact]
+    public async Task AC304_AC306_past_weeks_and_other_days_start_collapsed()
+    {
+        var home = await RenderAsync(WithPlan);
+
+        Assert.False(home.Find("details#past").HasAttribute("open"));
+        Assert.False(home.Find("details#other-days").HasAttribute("open"));
+        Assert.Equal(2, home.FindAll("#other-days [data-testid=day]").Count);
+        Assert.Contains("Woche 3 von 10", home.Find("#plan-card").TextContent);
+    }
+
+    [Fact]
+    public async Task AC305_missing_backup_is_an_icon_that_unfolds_the_text()
+    {
+        var home = await RenderAsync(WithPlan);
+
+        var reminder = home.Find("details#backup-reminder");
+        Assert.False(reminder.HasAttribute("open"));
+        Assert.Equal("Sicherung fehlt", reminder.QuerySelector("summary")!.GetAttribute("aria-label"));
+        Assert.Equal("sicherung", reminder.QuerySelector("a")!.GetAttribute("href"));
     }
 
     [Fact]

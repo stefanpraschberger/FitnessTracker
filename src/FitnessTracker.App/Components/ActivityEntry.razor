@@ -1,0 +1,19 @@
+<section id="activity-entry" class="mt-4">
+    <h2 class="h6">Eintragen für @Date.WeekdayText(), @Date.ShortDateText(Today)</h2>
+    <ActivityButtons Types="Types" Picked="Picked" />
+    <p class="mt-3 mb-0"><a href="aktivitaeten">Einträge und eigene Arten</a></p>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<ActivityType> Types { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public DateOnly Date { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    [Parameter]
+    public EventCallback<ActivityType> Picked { get; set; }
+}

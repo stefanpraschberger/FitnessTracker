@@ -46,24 +46,34 @@ else
         <div class="text-danger mb-3" role="alert">Das Training konnte nicht gespeichert werden.</div>
     }
 
-    @foreach (var planned in day.Exercises)
+    @if (day.Exercises.Count > 0)
     {
-        var exerciseId = planned.Main.ExerciseId;
-        <section class="card mb-3" data-testid="exercise" @key="exerciseId">
-            <div class="card-body">
+        <div class="form-check form-switch mb-2">
+            <input id="show-units" type="checkbox" role="switch" class="form-check-input" @bind="_showsUnits" />
+            <label class="form-check-label" for="show-units">Letzte zwei Einheiten zeigen</label>
+        </div>
+    }
+    <ul class="list-group mb-3">
+        @foreach (var planned in day.Exercises)
+        {
+            var exerciseId = planned.Main.ExerciseId;
+            <li class="list-group-item" data-testid="exercise" @key="exerciseId">
                 <div class="d-flex justify-content-between align-items-baseline gap-2">
-                    <h2 class="h5 mb-0 day-name"><a href="@($"uebungen/{exerciseId}")">@_library.Find(exerciseId)?.Name</a></h2>
+                    <h2 class="h6 mb-0 day-name"><a href="@($"uebungen/{exerciseId}")">@_library.Find(exerciseId)?.Name</a></h2>
                     <span class="text-nowrap">@_library.AmountText(planned.Main)</span>
                 </div>
-                <HintLine Hint="history.Hint(exerciseId)" Today="_today" />
-                <UnitList Units="history.Units(exerciseId)" Today="_today" />
                 @if (planned.Substitute is { } substitute)
                 {
-                    <div class="text-secondary mt-2" data-testid="substitute">Ersatz: @_library.TargetText(substitute)</div>
+                    <div class="text-secondary small" data-testid="substitute">Ersatz: @_library.TargetText(substitute)</div>
                 }
-            </div>
-        </section>
-    }
+                <HintLine Hint="history.Hint(exerciseId)" Today="_today" />
+                @if (_showsUnits)
+                {
+                    <UnitList Units="history.Units(exerciseId)" Today="_today" MaxUnits="2" />
+                }
+            </li>
+        }
+    </ul>
 
     <p><a class="btn btn-outline-secondary" href="@($"trainingstage/{day.Id}/kopieren")">Trainingstag kopieren</a></p>
 }
@@ -73,6 +83,7 @@ else
     private ExerciseLibrary _library = ExerciseLibrary.Empty;
     private DateOnly _today;
     private bool _saveFailed;
+    private bool _showsUnits;
 
     [Parameter]
     public string Id { get; set; } = "";

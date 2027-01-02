@@ -71,7 +71,9 @@ public sealed class TrainingPageTests : IDisposable
 
         Assert.Equal("Push-Day", page.Find("h1").TextContent.Trim());
         var row = Assert.Single(page.FindAll("[data-testid=exercise]")).TextContent;
-        Assert.Contains("Schulterdrücken: 10 Wdh. × 20 / 22,5 / 25 kg", row);
+        Assert.Contains("Schulterdrücken", row);
+        Assert.Equal(["20", "22,5", "25"], Enumerable.Range(1, 3).Select(set => page.Find($"#exercise-1-weight-{set}").GetAttribute("value")));
+        Assert.Equal(["10", "10", "10"], Enumerable.Range(1, 3).Select(set => page.Find($"#exercise-1-amount-{set}").GetAttribute("value")));
         Assert.Contains("langsam", row);
     }
 
@@ -80,17 +82,14 @@ public sealed class TrainingPageTests : IDisposable
     [InlineData("10 10 10", "- - -", "3 × 10 Wdh.")]
     [InlineData("10 8", "- -", "10 / 8 Wdh.")]
     [InlineData("10 10", "- 20", "10 Wdh. × – / 20 kg")]
-    public async Task AC011_row_shows_one_value_for_equal_sets_and_omits_missing_weights(
+    public void AC011_text_shows_one_value_for_equal_sets_and_omits_missing_weights(
         string amounts, string weights, string expected)
     {
         var sets = amounts.Split(' ').Zip(weights.Split(' '), (amount, weight) => new TrainingSet(
             int.Parse(amount),
             weight == "-" ? null : decimal.Parse(weight, System.Globalization.CultureInfo.InvariantCulture)));
-        await _store.SaveAsync(AppData.Empty with { RunningTraining = Running([.. sets]) });
 
-        var page = _context.Render<TrainingPage>();
-
-        Assert.Contains($"Schulterdrücken: {expected}", page.Find("[data-testid=exercise]").TextContent);
+        Assert.Equal(expected, Running([.. sets]).Exercises[0].SetsText());
     }
 
     [Fact]

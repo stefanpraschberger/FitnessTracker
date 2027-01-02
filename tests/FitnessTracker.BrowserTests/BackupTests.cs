@@ -33,6 +33,6 @@ public class BackupTests(PublishedApp app)
         await other.GetByRole(AriaRole.Link, new() { Name = "Start", Exact = true }).ClickAsync();
         await other.GetByRole(AriaRole.Link, new() { Name = "Training fortsetzen" }).ClickAsync();
 
-        await Assertions.Expect(other.GetByTestId("exercise")).ToContainTextAsync("Plank: 3 × 10 Wdh.");
+        await Assertions.Expect(other.Locator("#exercise-1-amount-3")).ToHaveValueAsync("10");
     }
 }

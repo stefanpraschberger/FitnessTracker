@@ -113,12 +113,93 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
-.weight-input {
-    width: 5rem;
-    text-align: center;
+.page-head {
+    position: relative;
 }
 
+.backup-reminder > summary {
+    position: absolute;
+    top: 0.25rem;
+    right: 0;
+    width: 2.25rem;
+    border: 2px solid #e0a100;
+    border-radius: 50%;
+    background-color: #fff6dc;
+    font-weight: 700;
+    line-height: 2rem;
+    text-align: center;
+    list-style: none;
+    cursor: pointer;
+}
+
+    .backup-reminder > summary::-webkit-details-marker {
+        display: none;
+    }
+
+.backup-reminder[open] {
+    margin-bottom: 1rem;
+}
+
+.disclosure > summary {
+    padding: 0.4rem 0;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+#past > summary {
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.disclosure > summary.unit-name {
+    padding: 0;
+}
+
+.done-exercises {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.925rem;
+}
+
+    .done-exercises li {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.5rem;
+        padding: 0.3rem 0;
+        border-top: 1px solid var(--bs-border-color);
+    }
+
+.set-grid {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1.7fr);
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    max-width: 28rem;
+}
+
+    .set-grid > span {
+        color: var(--bs-secondary-color);
+        text-align: center;
+    }
+
+    .set-grid .btn {
+        min-width: 2.75rem;
+        padding-right: 0.5rem;
+        padding-left: 0.5rem;
+    }
+
+    .set-grid input {
+        min-width: 0;
+        padding-right: 0.25rem;
+        padding-left: 0.25rem;
+        text-align: center;
+    }
+
 .exercise-hint {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
     margin-top: 0.25rem;
     padding: 0.25rem 0.6rem;
     border-left: 0.25rem solid #e0a100;

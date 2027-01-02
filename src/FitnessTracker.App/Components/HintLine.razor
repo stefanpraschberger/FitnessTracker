@@ -1,6 +1,12 @@
 @if (Hint is not null)
 {
-    <div class="exercise-hint" data-testid="hint">Hinweis @Hint.Date.ShortDateText(Today): @Hint.Note</div>
+    <div class="exercise-hint">
+        <span data-testid="hint">Hinweis @Hint.Date.ShortDateText(Today): @Hint.Note</span>
+        @if (Cleared.HasDelegate)
+        {
+            <button id="@ClearId" type="button" class="btn-close" aria-label="Hinweis leeren" @onclick="() => Cleared.InvokeAsync()"></button>
+        }
+    </div>
 }
 
 @code {
@@ -9,4 +15,10 @@
 
     [Parameter, EditorRequired]
     public DateOnly Today { get; set; }
+
+    [Parameter]
+    public string? ClearId { get; set; }
+
+    [Parameter]
+    public EventCallback Cleared { get; set; }
 }

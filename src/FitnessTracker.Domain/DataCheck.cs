@@ -45,6 +45,7 @@ public static class DataCheck
         data.OwnExercises.Exercises.Any(entry => entry is null)
         || data.OwnActivityTypes.Any(entry => entry is null)
         || data.Activities.Any(entry => entry is null)
+        || data.ClearedHints?.Any(entry => entry is null) == true
         || data.FinishedTrainings.Any(training => training is null || training.Exercises.Any(entry => entry is null))
         || (data.RunningTraining?.Exercises.Any(entry => entry is null) ?? false)
         || data.TrainingPlans.Plans.Any(plan =>

@@ -105,19 +105,46 @@ public sealed class TrainingNoteTests : IDisposable
     }
 
     [Fact]
-    public async Task AC122_AC127_opened_row_shows_the_last_five_units_and_images_last()
+    public async Task AC313_AC127_last_two_units_are_collapsed_and_images_come_last()
     {
         var page = await StartAsync(
             Today, [.. Enumerable.Range(1, 6).Select(day => Done("press", day, day, null))]);
-        Assert.Empty(page.FindAll("[data-testid=unit]"));
+        Assert.False(page.Find("#exercise-1-units").HasAttribute("open"));
+        Assert.Equal(2, page.FindAll("#exercise-1-units [data-testid=unit]").Count);
+        Assert.Contains("06.01.", page.Find("[data-testid=unit]").TextContent);
 
         page.Find("#exercise-1-open").Click();
 
-        Assert.Equal(5, page.FindAll("[data-testid=unit]").Count);
-        string[] order = ["id=\"exercise-1-note\"", "id=\"exercise-1-amount-1\"", "id=\"exercise-1-switch\"", "data-testid=\"unit\"", "Langsam senken.", "<img"];
+        string[] order = ["id=\"exercise-1-amount-1\"", "data-testid=\"unit\"", "id=\"exercise-1-note\"", "id=\"exercise-1-switch\"", "Langsam senken.", "<img"];
         var positions = order.Select(text => page.Markup.IndexOf(text, StringComparison.Ordinal)).ToArray();
         Assert.DoesNotContain(-1, positions);
         Assert.Equal(positions.Order(), positions);
+    }
+
+    [Fact]
+    public async Task AC314_hint_can_be_cleared_for_good()
+    {
+        var page = await StartAsync(Today, Done("press", 4, 20, "alt"));
+
+        page.Find("#exercise-1-clear-hint").Click();
+
+        Assert.Empty(page.FindAll("[data-testid=hint]"));
+        Assert.Empty(_context.Render<TrainingPage>().FindAll("[data-testid=hint]"));
+        Assert.Equal("alt", _store.Data.FinishedTrainings[0].Exercises[0].Note);
+    }
+
+    [Fact]
+    public async Task AC315_clearing_the_own_note_brings_the_hint_back()
+    {
+        var page = await StartAsync(Today, Done("press", 4, 20, "alt"));
+        page.Find("#exercise-1-open").Click();
+        page.Find("#exercise-1-note").Change("neu");
+        page.Find("#exercise-1-open").Click();
+
+        page.Find("#exercise-1-clear-note").Click();
+
+        Assert.Null(_store.Data.RunningTraining!.Exercises[0].Note);
+        Assert.Equal("Hinweis 04.01.: alt", page.Find("[data-testid=hint]").TextContent.Trim());
     }
 
     [Fact]

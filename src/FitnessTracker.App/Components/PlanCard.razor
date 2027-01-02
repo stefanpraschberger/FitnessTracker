@@ -1,14 +1,5 @@
 <section id="plan-card" class="card plan-card mb-3">
     <div class="card-body">
-        <div class="d-flex justify-content-between gap-2">
-            <span class="day-name fw-semibold">@Plan.Name</span>
-            <span class="text-secondary text-nowrap">Woche @_week von @_weeks</span>
-        </div>
-        <div class="progress mt-1 mb-3" role="progressbar" aria-label="Fortschritt des Plans"
-             aria-valuenow="@_percent" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-bar" style="width: @(_percent)%"></div>
-        </div>
-
         @foreach (var day in _days.Where(day => day.Id == _nextId))
         {
             <div class="next-day" data-testid="day" aria-current="true">
@@ -29,7 +20,9 @@
 
         @if (_days.Count > 1)
         {
-            <div class="d-flex flex-wrap gap-2 mt-3">
+            <details id="other-days" class="disclosure mt-2">
+                <summary>Anderer Trainingstag</summary>
+                <div class="d-flex flex-wrap gap-2 mt-2">
                 @foreach (var day in _days.Where(day => day.Id != _nextId))
                 {
                     <div class="other-day" data-testid="day" @key="day.Id">
@@ -42,8 +35,18 @@
                         }
                     </div>
                 }
-            </div>
+                </div>
+            </details>
         }
+
+        <div class="d-flex justify-content-between gap-2 mt-3 small text-secondary">
+            <span class="day-name">@Plan.Name</span>
+            <span class="text-nowrap">Woche @_week von @_weeks</span>
+        </div>
+        <div class="progress mt-1" role="progressbar" aria-label="Fortschritt des Plans"
+             aria-valuenow="@_percent" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: @(_percent)%"></div>
+        </div>
     </div>
 </section>
 

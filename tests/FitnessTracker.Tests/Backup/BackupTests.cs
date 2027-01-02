@@ -236,6 +236,17 @@ public sealed class BackupTests : IDisposable
         Assert.Equal(BackupProblem.None, BackupFile.Read(json.ToJsonString(), CatalogIds).Problem);
     }
 
+    [Fact]
+    public void AC317_backup_keeps_cleared_hints_and_may_lack_them()
+    {
+        var data = Sample() with { ClearedHints = [new("press", "t", Today)] };
+        var json = JsonNode.Parse(BackupFile.Write(Sample(), Now))!;
+        Assert.True(json["data"]!.AsObject().Remove("clearedHints"));
+
+        Assert.Equal(data.ClearedHints, BackupFile.Read(BackupFile.Write(data, Now), CatalogIds).Data!.ClearedHints);
+        Assert.Equal(BackupProblem.None, BackupFile.Read(json.ToJsonString(), CatalogIds).Problem);
+    }
+
     private static AppData Sample()
     {
         var exercise = new TrainingExercise("own", "Meine Übung", CountingMode.Repetitions, [new(10, 20)]) { IsDone = true };

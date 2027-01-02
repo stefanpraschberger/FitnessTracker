@@ -32,8 +32,6 @@ else
 }
 
 @code {
-    private const int MaxUnits = 5;
-
     private bool _showsAll;
 
     [Parameter, EditorRequired]
@@ -41,6 +39,9 @@ else
 
     [Parameter, EditorRequired]
     public DateOnly Today { get; set; }
+
+    [Parameter]
+    public int MaxUnits { get; set; } = 5;
 
     [Parameter]
     public bool ShowsTotal { get; set; }

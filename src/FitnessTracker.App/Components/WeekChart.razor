@@ -1,7 +1,7 @@
 @if (_highest > 0)
 {
-    <section id="week-chart" class="mt-4">
-        <h2 class="h5">Letzte @WeekCount Wochen</h2>
+    <section id="week-chart" class="mt-3">
+        <h3 class="h6">Letzte @WeekCount Wochen</h3>
         <ul class="chart">
             @foreach (var (week, entries, total) in _bars)
             {

@@ -45,7 +45,8 @@ public sealed class SubstituteAndUnplannedTests : IDisposable
         var exercise = Assert.Single(_store.Data.RunningTraining!.Exercises);
         Assert.Equal("dips", exercise.ExerciseId);
         Assert.Equal([new(8, 5), new(8, 5)], exercise.Sets);
-        Assert.Contains("Dips: 8 Wdh. × 5 / 5 kg", page.Find("[data-testid=exercise]").TextContent);
+        Assert.Equal("Dips", page.Find("[data-testid=exercise] h2").TextContent.Trim());
+        Assert.Equal(("5", "8"), (page.Find("#exercise-1-weight-2").GetAttribute("value"), page.Find("#exercise-1-amount-2").GetAttribute("value")));
 
         page.Find("#exercise-1-switch").Click();
         Assert.Equal("press", _store.Data.RunningTraining!.Exercises[0].ExerciseId);

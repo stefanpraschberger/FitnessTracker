@@ -10,7 +10,7 @@ public class DashboardTests(PublishedApp app)
     private static readonly DateTime Sunday = new(2027, 1, 17, 10, 0, 0, DateTimeKind.Utc);
 
     [Fact]
-    public async Task AC222_AC229_dashboard_can_be_read_and_changed_without_network()
+    public async Task AC222_AC229_AC302_AC304_dashboard_can_be_read_and_changed_without_network()
     {
         await using var context = await app.Browser.NewContextAsync();
         context.SetDefaultTimeout(5000);
@@ -27,6 +27,12 @@ public class DashboardTests(PublishedApp app)
         await page.GetByRole(AriaRole.Button, new() { Name = "Laufen löschen" }).ClickAsync();
         await Assertions.Expect(page.GetByTestId("day-unit")).ToHaveCountAsync(5);
 
+        await Assertions.Expect(page.GetByTestId("done-exercise")).ToBeHiddenAsync();
+        await page.Locator("#day-details summary").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("done-exercise")).ToContainTextAsync("1 × 10 Wdh. × 20 kg");
+
+        await Assertions.Expect(page.GetByTestId("past-week").First).ToBeHiddenAsync();
+        await page.Locator("#past > summary").ClickAsync();
         await page.GetByTestId("past-week").Nth(1).ClickAsync();
         await Assertions.Expect(page.Locator("#week .week-title")).ToBeInViewportAsync();
         await Assertions.Expect(page.Locator("#week")).ToContainTextAsync("KW 53 · 28.12.2026–03.01.");
@@ -47,6 +53,12 @@ public class DashboardTests(PublishedApp app)
         var page = await OpenAsync(context, server);
         await Assertions.Expect(page.GetByTestId("calendar-day").Last.Locator(".kind")).ToHaveCountAsync(4);
         await Assertions.Expect(page.GetByTestId("day").First).ToContainTextAsync(LongDay);
+
+        await page.Locator("#past > summary").ClickAsync();
+        await page.Locator("#other-days > summary").ClickAsync();
+        await page.Locator("#day-details summary").ClickAsync();
+        await page.Locator("#backup-reminder > summary").ClickAsync();
+        await Assertions.Expect(page.Locator("#backup-reminder a")).ToBeVisibleAsync();
 
         Assert.Equal(50, LongDay.Length);
         Assert.Equal(360, await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth"));
